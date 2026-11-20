@@ -1,5 +1,6 @@
-// 新しいトップページ（index-a.html・top.css・top.js）の見張り。
-// 掛け替えの日まで、今のHP（index.html・app.js）と食い違っていないこと／壊してはいけない物が揃っていることを見る。
+// 新しいトップページ（掛け替え後は index.html／掛け替え前は index-a.html・top.css・top.js）の見張り。
+// 前のトップ（掛け替え後は控え tests/fixtures/index-old.html・app.js）と食い違っていないこと／壊してはいけない物が揃っていることを見る。
+// 「今のHP」と書いてある所は、掛け替え後は「前のトップ（控え）」のこと。控えと app.js を消す片付けの日まで、同じ見張りが働く。
 //   ・top.js が探す部品（id）・HTMLから呼ぶ関数が全部ある
 //   ・検索用の情報（title・説明・canonical・OGP・構造化データ）が今のHPと一字一句同じ
 //   ・アレルゲン・値段が今のHPと同じ
@@ -21,7 +22,11 @@ const html = read(PAGE);
 const js = read('top.js');
 const css = read('top.css');
 const swapped = PAGE === 'index.html';
-const old = swapped ? null : read('index.html');   // 今のHP（掛け替え前だけ比べる）
+// 比べる相手（前のトップ）：掛け替え前は index.html、掛け替え後は控え tests/fixtures/index-old.html。
+// 控えは、掛け替えの時に前の index.html をそのまま動かした物（戻す時はこれを index.html に戻す）。片付けで控えを消したら、比べる見張りは休む。
+const OLD_PAGE = swapped ? 'tests/fixtures/index-old.html' : 'index.html';
+const old = exists(OLD_PAGE) ? read(OLD_PAGE) : null;
+const noOld = !old && '片付け後（前のトップの控えが無い）';
 
 const strip = s => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
@@ -78,7 +83,7 @@ test('催事アプリの毎日の健康診断が見る物：「愛華楼」「�
   assert.match(html, /<meta property="og:url" content="https:\/\/aikaro\.jp\/">/);
 });
 
-test('検索用の情報（title〜構造化データ）は今のHPと一字一句同じ', { skip: swapped && '掛け替え後は比べる相手が無い' }, () => {
+test('検索用の情報（title〜構造化データ）は今のHPと一字一句同じ', { skip: noOld }, () => {
   const block = s => s.slice(s.indexOf('<title>'), s.indexOf('</script>', s.indexOf('application/ld+json')) + 9);
   assert(block(old).includes('"@type": "Restaurant"'));
   assert.equal(block(html), block(old));
@@ -97,7 +102,25 @@ test('掛け替えの印：隠しページの間は検索除外と「見るだ�
   }
 });
 
-// ── 今のHPと同じ中身（掛け替え前だけ比べる）──
+test('掛け替え後：トップは1つだけ（index-a.html が残っていない）・GA4 は本番で読む形のまま', { skip: !swapped && '掛け替え前' }, () => {
+  assert.equal(exists('index-a.html'), false);
+  // 本番（aikaro.jp・印なし）で GA4 を読みに行く条件が、そのまま残っている
+  assert.match(html, /if \(\['aikaro\.jp', 'www\.aikaro\.jp'\]\.indexOf\(location\.hostname\) !== -1 && !document\.querySelector\('meta\[name="aikaro-preview"\]'\)\) \{\n    var gaScript = document\.createElement\('script'\);/);
+  assert.match(html, /gaScript\.src = 'https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-H5MT5P6XZH';/);
+  // 検索に出す：robots の meta がどこにも無い
+  assert.doesNotMatch(html, /<meta name="robots"/);
+});
+
+test('掛け替え後：前のトップの控えは、置き場所が違うので注文ページとしては動かない（styles.css・app.js を隣から読む作りのまま）', { skip: (!swapped || noOld) && '掛け替え前か片付け後' }, () => {
+  // 控えは tests/fixtures/ の下。前のトップは見た目と動きを「同じ場所の styles.css・app.js」から読むので、
+  // 控えの場所で開いても動かない（本番につながる注文ページが2つにならない）。
+  assert.match(old, /<link rel="stylesheet" href="styles\.css\?v=[^"]+">/);
+  assert.match(old, /<script src="app\.js\?v=[^"]+"[^>]*><\/script>/);
+  assert.equal(exists('tests/fixtures/styles.css'), false);
+  assert.equal(exists('tests/fixtures/app.js'), false);
+});
+
+// ── 今のHP（前のトップ）と同じ中身 ──
 function oldCards() {
   return old.split('<div class="menu-card ').slice(1).map(block => {
     const name = block.match(/<div class="menu-card-name">([^<]*)<\/div>/)[1];
@@ -118,7 +141,7 @@ function newCards() {
       sizes: [...block.matchAll(/<button type="button" class="sz[^>]*>(.*?)<\/button>/g)].map(m => strip(m[1])) };
   });
 }
-test('メニューの10品：品名・説明・アレルゲン・値段・入数ごとの値段が今のHPと同じ', { skip: swapped && '掛け替え後は比べる相手が無い' }, () => {
+test('メニューの10品：品名・説明・アレルゲン・値段・入数ごとの値段が今のHPと同じ', { skip: noOld }, () => {
   const a = oldCards(), b = newCards();
   assert.equal(a.length, 10); assert.equal(b.length, 10);
   const norm = c => ({ ...c, allergen: c.allergen.replace(/\s/g, ''), price: c.price.replace(/\s/g, ''), sizes: c.sizes.map(s => s.replace(/\s/g, '')) });
@@ -134,7 +157,7 @@ function oldRows() {
       teas: [...block.matchAll(/data-tea-price="(\d+)" data-tea-bags="(\d+)"/g)].map(m => [m[2], m[1]]) };
   });
 }
-test('注文フォームの値段（基準の値段・元値・個数、ザーサイ・モンゴル茶の実額）が今のHPと同じ', { skip: swapped && '掛け替え後は比べる相手が無い' }, () => {
+test('注文フォームの値段（基準の値段・元値・個数、ザーサイ・モンゴル茶の実額）が今のHPと同じ', { skip: noOld }, () => {
   const rows = html.split('<div class="order-product-row ').slice(1).map(block => {
     const tag = block.slice(0, block.indexOf('>'));
     const get = k => (tag.match(new RegExp('data-' + k + '="([^"]*)"')) || [])[1];
@@ -314,7 +337,7 @@ test('催事アプリへの通信は、どれも HP_CONFIG のつなぎ先を使
   assert.match(js, /const PAYMENT_API_BASE = HP_CONFIG\.apiBase \+ '\/payment';/);
 });
 
-test('今のHPのファイルは、新しいページのために書き換えていない（styles.css・app.js は名前を分けた）', { skip: swapped && '掛け替え後' }, () => {
+test('今のHPのファイルは、新しいページのために書き換えていない（styles.css・app.js は名前を分けた）', { skip: noOld }, () => {
   assert.doesNotMatch(old, /top\.css|top\.js/);
   assert.match(old, /<link rel="stylesheet" href="styles\.css/);
   assert.match(old, /<script src="app\.js/);

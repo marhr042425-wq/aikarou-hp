@@ -22,7 +22,10 @@ const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+// 掛け替えの後は、前のトップは tests/fixtures/index-old.html に控えてある（戻す時はこれを index.html に戻す）。
+// 控えが有ればそれを、無ければ（掛け替え前・戻した後）index.html を読む。app.js と前のトップの組は、戻した時にそのまま動く物として見張り続ける。
+const OLD_PAGE = fs.existsSync(path.join(__dirname, 'fixtures', 'index-old.html')) ? path.join(__dirname, 'fixtures', 'index-old.html') : path.join(root, 'index.html');
+const html = fs.readFileSync(OLD_PAGE, 'utf8');
 const GOLDEN_PATH = path.join(__dirname, 'fixtures', 'line_items_golden.json');
 
 function segment(start, end) {
