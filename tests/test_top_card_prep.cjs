@@ -75,7 +75,7 @@ test('「注文内容を確認する」を押した時は、欄の中にいて�
 });
 
 test('待つ守りは mountCardPaymentElement の中で、催事アプリに尋ねるより前にある', () => {
-  const a = js.indexOf('  async function mountCardPaymentElement(orderData) {');
+  const a = js.indexOf('  async function createCardPaymentElement(orderData) {');
   const body = js.slice(a, js.indexOf('\n  }\n', a));
   const keyGuard = body.indexOf('if (!HP_CONFIG.stripeKey) throw new Error(HP_CONFIG.blockedMessage);');
   const wait = body.indexOf('const waitReason = cardPrepWaitReason();');
@@ -86,7 +86,7 @@ test('待つ守りは mountCardPaymentElement の中で、催事アプリに尋�
 test('欄から離れた時・送信を押した時に見直す仕掛けがある', () => {
   assert.match(js, /orderFormEl\.addEventListener\('focusout', \(\) => setTimeout\(scheduleCardRemount, 0\)\);/);
   assert.match(js, /orderFormEl\.addEventListener\('input', \(\) => \{ cardPrepAsked = false; \}\);/);
-  assert.match(js, /document\.addEventListener\('submit', event => \{\n\s+if \(event\.target === orderFormEl\) cardPrepAsked = true;\n\s+\}, true\);/);
+  assert.match(js, /document\.addEventListener\('submit', event => \{\n\s+if \(event\.target === orderFormEl\) cardPrepAsked = true;\n\s+if \(event\.target === orderFormEl\) waitCardPrepOnSubmit\(event\);\n\s+\}, true\);/);
   // 待つ守りが見る必須の欄は、どれも新しいページに有る。カード欄は備考の下（一番下）にある
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const ids = js.match(/const CARD_PREP_REQUIRED_IDS = \[([\s\S]*?)\];/)[1].match(/'([^']+)'/g).map(s => s.slice(1, -1));
@@ -95,7 +95,7 @@ test('欄から離れた時・送信を押した時に見直す仕掛けがあ�
 });
 
 test('同じ中身の準備が走っている間は、もう1回は尋ねない／途中で中身が変わったら古い答えは使わない', () => {
-  const a = js.indexOf('  async function mountCardPaymentElement(orderData) {');
+  const a = js.indexOf('  async function createCardPaymentElement(orderData) {');
   const body = js.slice(a, js.indexOf('\n  }\n', a));
   const dedup = body.indexOf('if (cardPrepInFlightJson === orderJson) return;');
   assert(dedup > 0 && dedup < body.indexOf('fetch('), '走っている最中の守りは、尋ねる前');
@@ -105,4 +105,100 @@ test('同じ中身の準備が走っている間は、もう1回は尋ねない�
   assert(stale[1] < body.indexOf('unmountCardPaymentElement();\n    currentClientSecret'), '古い答えは入力欄を作り直す前に捨てる');
   assert.match(body, /finally \{\n\s+if \(cardPrepInFlightJson === orderJson\) cardPrepInFlightJson = '';\n\s+\}/);
   assert.match(body, /mountedPayloadJson = orderJson;/);
+});
+
+// ── 「注文内容を確認する」は1回押せば進む（2026-11-20 社長承認）──
+// カード払いでお支払い欄の準備がまだの時（備考から離れずに押した時）は、準備を待ってから確認画面へ。
+function submitHarness({ payment = 'credit', valid = true, ready = false, fail = false } = {}) {
+  const seg = (start, end) => {
+    const a = js.indexOf(start), b = js.indexOf(end, a);
+    assert(a >= 0 && b > a, start);
+    return js.slice(a, b);
+  };
+  const code = [
+    seg('  let cardPrepActive = 0;', '\n\n'),
+    seg('  const CARD_PREP_BUSY_MSG', '  function buildOrderPayload()'),
+    seg('  async function mountCardPaymentElement(orderData) {', '  async function createCardPaymentElement('),
+  ].join('\n');
+  const el = id => ({ id, textContent: '', style: { display: 'none' }, attrs: {},
+    setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; },
+    scrollIntoView() { this.scrolled = true; } });
+  const els = { orderPayment: el('orderPayment'), orderSubmitBtn: el('orderSubmitBtn'),
+    cardPaymentError: el('cardPaymentError'), cardPaymentBox: el('cardPaymentBox') };
+  els.orderPayment.value = payment;
+  els.orderSubmitBtn.textContent = '注文内容を確認する';
+  const barLabel = el('cb-t');
+  barLabel.textContent = '注文内容を確認する';
+  const log = { mounts: 0, reviews: 0 };
+  let finish;
+  const ctx = {
+    document: { activeElement: null, getElementById: id => els[id] || null, querySelector: () => barLabel },
+    orderFormEl: { checkValidity: () => valid },
+    orderSubmissionInProgress: false, shippingAddressPending: false, cartBarConfirm: true,
+    MIN_ORDER_SUBTOTAL: 2000, stripePaymentElement: ready ? {} : null, cardChargeQuote: ready ? { amount: 5760 } : null,
+    mountedPayloadJson: '', updateTotal() {}, getOrderSubtotal: () => 4560,
+    calcShipping: () => ({ pref: '福岡県', separate: false, fee: 1200 }),
+    buildOrderPayload: () => ({ items: ['肉焼売'], name: '確認 太郎', phone: '090-1111-2222' }),
+    isOrderReviewOpen: () => false, isTypingInOrderForm: () => false,
+    showCardError(m) { els.cardPaymentError.textContent = m; els.cardPaymentError.style.display = ''; },
+    clearCardError() { els.cardPaymentError.textContent = ''; els.cardPaymentError.style.display = 'none'; },
+    handleOrderSubmit() { log.reviews++; },
+  };
+  if (ready) ctx.mountedPayloadJson = JSON.stringify(ctx.buildOrderPayload());
+  ctx.createCardPaymentElement = () => { log.mounts++; return new Promise((res, rej) => { finish = () => (fail ? rej(new Error('決済の準備に失敗しました')) : res()); }); };
+  ctx.updateCardPaymentUI = () => {
+    ctx.clearCardError();
+    ctx.mountCardPaymentElement(ctx.buildOrderPayload()).catch(e => ctx.showCardError(e.message));
+  };
+  vm.createContext(ctx);
+  vm.runInContext(code.replace(/\n  let /g, '\n  var ').replace(/\n  const /g, '\n  var ')
+    + '\nthis.submit = waitCardPrepOnSubmit; this.mountCardPaymentElement = mountCardPaymentElement;'
+    + '\nthis.setReady = () => { stripePaymentElement = {}; };', ctx);
+  const press = () => {
+    const ev = { prevented: false, stopped: false, preventDefault() { this.prevented = true; }, stopImmediatePropagation() { this.stopped = true; } };
+    ctx.submit(ev);
+    return ev;
+  };
+  const settle = async ok => { if (ok) ctx.setReady(); finish(); for (let i = 0; i < 5; i++) await Promise.resolve(); };
+  return { ctx, els, barLabel, log, press, settle };
+}
+
+test('カード払いで準備がまだの時は、1回押せば準備を待って確認画面へ進む（2回押さなくてよい）', async () => {
+  const h = submitHarness();
+  const ev = h.press();
+  assert(ev.prevented && ev.stopped, '準備が済むまで確認画面へは進まない（いつもの「もう一度押して」に流さない）');
+  assert.equal(h.log.mounts, 1);
+  assert.equal(h.els.orderSubmitBtn.textContent, 'お支払い欄を準備中…');
+  assert.equal(h.els.orderSubmitBtn.attrs['aria-busy'], 'true');
+  assert.equal(h.barLabel.textContent, 'お支払い欄を準備中…');
+  assert.match(h.els.cardPaymentError.textContent, /準備しています/);
+  const again = h.press();   // 待っている間にもう一度押しても、準備は増えない
+  assert(again.prevented);
+  assert.equal(h.log.mounts, 1);
+  assert.equal(h.log.reviews, 0);
+  await h.settle(true);
+  assert.equal(h.log.reviews, 1, '準備が済んだら、そのまま確認画面へ');
+  assert.equal(h.log.mounts, 1);
+  assert.equal(h.els.orderSubmitBtn.textContent, '注文内容を確認する');
+  assert.equal(h.els.orderSubmitBtn.attrs['aria-busy'], undefined);
+  assert.equal(h.els.cardPaymentError.style.display, 'none');
+});
+
+test('準備に失敗した時は、確認画面へ進まず失敗の案内を出す', async () => {
+  const h = submitHarness({ fail: true });
+  h.press();
+  await h.settle(false);
+  assert.equal(h.log.reviews, 0);
+  assert.equal(h.els.cardPaymentError.textContent, '決済の準備に失敗しました');
+  assert(h.els.cardPaymentBox.scrolled);
+  assert.equal(h.els.orderSubmitBtn.textContent, '注文内容を確認する');
+});
+
+test('銀行振込・準備済みのカード・空き欄のある時は、これまで通りの道（準備しない・止めない）', () => {
+  for (const opts of [{ payment: 'bank' }, { payment: 'cod' }, { ready: true }, { valid: false }]) {
+    const h = submitHarness(opts);
+    const ev = h.press();
+    assert(!ev.prevented && !ev.stopped, JSON.stringify(opts));
+    assert.equal(h.log.mounts, 0, JSON.stringify(opts));
+  }
 });

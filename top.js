@@ -1009,6 +1009,11 @@
   let mountedPayloadJson = ''; // いま表示中のカード入力欄（PaymentIntent）が対応している注文内容
   let cardRemountTimer = null; // 注文内容変更時の再マウント用（連打・入力中対策のデバウンス）
   let cardChargeQuote = null; // 確認画面でもサーバーが返した請求額を照合する
+  let cardPrepActive = 0; // 走っているカード欄の準備の数（「注文内容を確認する」が終わりを待つため）
+  let cardPrepIdleWaiters = [];
+  function whenCardPrepIdle() {
+    return cardPrepActive ? new Promise(resolve => cardPrepIdleWaiters.push(resolve)) : Promise.resolve();
+  }
 
   function getStripe() {
     if (!stripeInstance && window.Stripe && HP_CONFIG.stripeKey) {
@@ -1190,7 +1195,81 @@
     // 「注文内容を確認する」（Enter での送信も含む）は handleOrderSubmit より先に拾う
     document.addEventListener('submit', event => {
       if (event.target === orderFormEl) cardPrepAsked = true;
+      if (event.target === orderFormEl) waitCardPrepOnSubmit(event);
     }, true);
+  }
+
+  // ── 「注文内容を確認する」は、押せば必ず1歩先へ（2026-11-20 社長承認）──
+  // カード払いで、まだお支払い欄の準備ができていない時（備考などから離れずにそのまま押した時）は、
+  // 押した所で準備を始め、終わるのを待ってから確認画面へ進む（2回押さなくてよい）。
+  // 準備に失敗した時は、その失敗の案内（updateCardPaymentUI が出す）のまま止まる。
+  // 確認画面へ進む所の守り（getOrderReviewDetails の中身と金額の一致）はそのまま通る。
+  // 待つのは、準備さえ済めば確認画面へ進める時だけ。それ以外（空き欄・金額不足・送料別途など）は
+  // これまで通り handleOrderSubmit に渡して、いつもの案内を出す。
+  const CARD_PREP_BUSY_MSG = 'お支払い欄を準備しています。少しお待ちください…';
+  const CARD_PREP_BUSY_LABEL = 'お支払い欄を準備中…';
+  let cardPrepSubmitWaiting = false;
+
+  function isCardPrepNeededBeforeReview() {
+    const paymentSelect = document.getElementById('orderPayment');
+    if (!paymentSelect || paymentSelect.value !== 'credit') return false;
+    if (!orderFormEl.checkValidity()) return false;
+    const subtotal = getOrderSubtotal();
+    if (subtotal < MIN_ORDER_SUBTOTAL) return false;
+    const ship = calcShipping(subtotal);
+    if (shippingAddressPending || !ship.pref || ship.separate) return false;
+    const payload = buildOrderPayload();
+    if (!payload.items.length || !String(payload.name).trim() || !String(payload.phone).trim()) return false;
+    return !(stripePaymentElement && cardChargeQuote && mountedPayloadJson === JSON.stringify(payload));
+  }
+
+  function showCardPrepBusy(on) {
+    const btn = document.getElementById('orderSubmitBtn');
+    const label = document.querySelector('#floatingCart .cb-t');
+    if (on) {
+      if (btn) { btn.textContent = CARD_PREP_BUSY_LABEL; btn.setAttribute('aria-busy', 'true'); }
+      if (label && cartBarConfirm) label.textContent = CARD_PREP_BUSY_LABEL;
+      return;
+    }
+    if (btn) {
+      btn.removeAttribute('aria-busy');
+      if (btn.textContent === CARD_PREP_BUSY_LABEL) btn.textContent = '注文内容を確認する';
+    }
+    if (label && label.textContent === CARD_PREP_BUSY_LABEL) {
+      label.innerHTML = cartBarConfirm ? '<span class="nw">注文内容を</span><span class="nw">確認する</span>' : '注文へ進む';
+    }
+    const cardError = document.getElementById('cardPaymentError');
+    if (cardError && cardError.textContent === CARD_PREP_BUSY_MSG) clearCardError();
+  }
+
+  function waitCardPrepOnSubmit(event) {
+    if (orderSubmissionInProgress) return;
+    if (cardPrepSubmitWaiting) {   // 待っている間にもう一度押された：同じ準備を待つだけ
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    updateTotal();
+    if (!isCardPrepNeededBeforeReview()) return;   // 準備済み・カード以外・空き欄など → いつもの道
+    event.preventDefault();
+    event.stopImmediatePropagation();   // handleOrderSubmit（onsubmit）は、準備が終わってから呼ぶ
+    cardPrepSubmitWaiting = true;
+    showCardPrepBusy(true);
+    updateCardPaymentUI();   // 準備を始める（同じ中身の準備が走っていれば、それに相乗り）
+    const cardError = document.getElementById('cardPaymentError');
+    if (cardPrepActive && cardError && cardError.style.display === 'none') showCardError(CARD_PREP_BUSY_MSG);
+    whenCardPrepIdle().then(() => {
+      cardPrepSubmitWaiting = false;
+      showCardPrepBusy(false);
+      if (orderSubmissionInProgress || isOrderReviewOpen()) return;
+      if (!stripePaymentElement) {   // 準備に失敗した：失敗の案内のところを見せて止まる
+        const box = document.getElementById('cardPaymentBox');
+        if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      if (isTypingInOrderForm(document.activeElement)) return;   // 待つ間にまた打ち始めた
+      handleOrderSubmit({ preventDefault() {} });   // 「注文内容を確認する」を押したのと同じ道（守りも通る）
+    });
   }
 
   function buildOrderPayload() {
@@ -1488,6 +1567,21 @@
   }
 
   async function mountCardPaymentElement(orderData) {
+    // 走っている準備を数える（0 になったら、待っている「注文内容を確認する」に知らせる）
+    cardPrepActive++;
+    try {
+      return await createCardPaymentElement(orderData);
+    } finally {
+      cardPrepActive--;
+      if (!cardPrepActive) {
+        const waiters = cardPrepIdleWaiters;
+        cardPrepIdleWaiters = [];
+        waiters.forEach(resolve => resolve());
+      }
+    }
+  }
+
+  async function createCardPaymentElement(orderData) {
     // 手元（テスト用の鍵が無い時）・確認用ページでは、お支払い欄を作らない（催事アプリにも尋ねない）。
     await HP_CONFIG.ready;
     if (!HP_CONFIG.stripeKey) throw new Error(HP_CONFIG.blockedMessage);

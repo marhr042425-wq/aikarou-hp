@@ -314,7 +314,7 @@ test('手元で受け取る Stripe の鍵はテスト用（pk_test_）だけ。�
 });
 
 test('鍵が無い時・見るだけの時は、お支払い欄を作らず催事アプリにも尋ねない', () => {
-  const a = js.indexOf('  async function mountCardPaymentElement(orderData) {');
+  const a = js.indexOf('  async function createCardPaymentElement(orderData) {');
   const body = js.slice(a, js.indexOf('\n  }\n', a));
   const guard = body.indexOf('if (!HP_CONFIG.stripeKey) throw new Error(HP_CONFIG.blockedMessage);');
   assert(guard > 0 && guard < body.indexOf('fetch('), '守りが fetch より前に無い');
