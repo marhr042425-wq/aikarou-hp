@@ -109,7 +109,7 @@ test('同じ中身の準備が走っている間は、もう1回は尋ねない�
 
 // ── 「注文内容を確認する」は1回押せば進む（2026-11-20 社長承認）──
 // カード払いでお支払い欄の準備がまだの時（備考から離れずに押した時）は、準備を待ってから確認画面へ。
-function submitHarness({ payment = 'credit', valid = true, ready = false, fail = false } = {}) {
+function submitHarness({ payment = 'credit', valid = true, ready = false, fail = false, complete = false, reduce = false } = {}) {
   const seg = (start, end) => {
     const a = js.indexOf(start), b = js.indexOf(end, a);
     assert(a >= 0 && b > a, start);
@@ -124,18 +124,29 @@ function submitHarness({ payment = 'credit', valid = true, ready = false, fail =
     setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; },
     scrollIntoView() { this.scrolled = true; } });
   const els = { orderPayment: el('orderPayment'), orderSubmitBtn: el('orderSubmitBtn'),
-    cardPaymentError: el('cardPaymentError'), cardPaymentBox: el('cardPaymentBox') };
+    cardPaymentError: el('cardPaymentError'), cardPaymentBox: el('cardPaymentBox'), cardNumberHint: el('cardNumberHint') };
   els.orderPayment.value = payment;
   els.orderSubmitBtn.textContent = '注文内容を確認する';
   const barLabel = el('cb-t');
   barLabel.textContent = '注文内容を確認する';
-  const log = { mounts: 0, reviews: 0 };
+  const log = { mounts: 0, reviews: 0, focus: 0 };
   let finish;
+  // Stripe のお支払い欄の代役：on で受けた知らせ（ready・change）を、試験から起こせる
+  const fakeElement = () => {
+    const on = {};
+    return { on(name, fn) { (on[name] = on[name] || []).push(fn); return this; },
+      emit(name, ev) { (on[name] || []).forEach(fn => fn(ev)); }, focus() { log.focus++; } };
+  };
+  const timers = [];
+  const winEvents = [];
   const ctx = {
     document: { activeElement: null, getElementById: id => els[id] || null, querySelector: () => barLabel },
     orderFormEl: { checkValidity: () => valid },
     orderSubmissionInProgress: false, shippingAddressPending: false, cartBarConfirm: true,
-    MIN_ORDER_SUBTOTAL: 2000, stripePaymentElement: ready ? {} : null, cardChargeQuote: ready ? { amount: 5760 } : null,
+    MIN_ORDER_SUBTOTAL: 2000, stripePaymentElement: null, cardChargeQuote: ready ? { amount: 5760 } : null,
+    prefersReducedMotion: () => reduce,
+    setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
+    window: { addEventListener(name, fn) { winEvents.push({ name, fn }); } },
     mountedPayloadJson: '', updateTotal() {}, getOrderSubtotal: () => 4560,
     calcShipping: () => ({ pref: '福岡県', separate: false, fee: 1200 }),
     buildOrderPayload: () => ({ items: ['肉焼売'], name: '確認 太郎', phone: '090-1111-2222' }),
@@ -153,14 +164,27 @@ function submitHarness({ payment = 'credit', valid = true, ready = false, fail =
   vm.createContext(ctx);
   vm.runInContext(code.replace(/\n  let /g, '\n  var ').replace(/\n  const /g, '\n  var ')
     + '\nthis.submit = waitCardPrepOnSubmit; this.mountCardPaymentElement = mountCardPaymentElement;'
-    + '\nthis.setReady = () => { stripePaymentElement = {}; };', ctx);
+    + '\nthis.setReady = el => { stripePaymentElement = el; watchCardInput(el);'
+    + ' mountedPayloadJson = JSON.stringify(buildOrderPayload()); cardChargeQuote = { amount: 5760 }; };'
+    + '\nthis.state = () => cardInputState; this.current = () => stripePaymentElement;', ctx);
+  if (ready) {
+    const el0 = fakeElement();
+    ctx.setReady(el0);
+    el0.emit('ready');
+    if (complete) el0.emit('change', { complete: true, empty: false, value: { type: 'card' } });
+  }
   const press = () => {
     const ev = { prevented: false, stopped: false, preventDefault() { this.prevented = true; }, stopImmediatePropagation() { this.stopped = true; } };
     ctx.submit(ev);
     return ev;
   };
-  const settle = async ok => { if (ok) ctx.setReady(); finish(); for (let i = 0; i < 5; i++) await Promise.resolve(); };
-  return { ctx, els, barLabel, log, press, settle };
+  // ok＝準備ができて新しい欄が出る。filled＝その欄に番号が打ち終わっている体（PayPay を選んだ時も complete）
+  const settle = async (ok, filled = false) => {
+    if (ok) { const el1 = fakeElement(); ctx.setReady(el1); el1.emit('ready'); if (filled) el1.emit('change', { complete: true, empty: false, value: { type: 'card' } }); }
+    finish(); for (let i = 0; i < 5; i++) await Promise.resolve();
+  };
+  const runTimers = () => { while (timers.length) timers.shift().fn(); };
+  return { ctx, els, barLabel, log, press, settle, timers, runTimers, winEvents, fakeElement };
 }
 
 test('カード払いで準備がまだの時は、1回押せば準備を待って確認画面へ進む（2回押さなくてよい）', async () => {
@@ -176,8 +200,8 @@ test('カード払いで準備がまだの時は、1回押せば準備を待っ�
   assert(again.prevented);
   assert.equal(h.log.mounts, 1);
   assert.equal(h.log.reviews, 0);
-  await h.settle(true);
-  assert.equal(h.log.reviews, 1, '準備が済んだら、そのまま確認画面へ');
+  await h.settle(true, true);
+  assert.equal(h.log.reviews, 1, '準備が済み、欄が打ち終わりの知らせ（complete）なら、そのまま確認画面へ');
   assert.equal(h.log.mounts, 1);
   assert.equal(h.els.orderSubmitBtn.textContent, '注文内容を確認する');
   assert.equal(h.els.orderSubmitBtn.attrs['aria-busy'], undefined);
@@ -195,10 +219,107 @@ test('準備に失敗した時は、確認画面へ進まず失敗の案内を�
 });
 
 test('銀行振込・準備済みのカード・空き欄のある時は、これまで通りの道（準備しない・止めない）', () => {
-  for (const opts of [{ payment: 'bank' }, { payment: 'cod' }, { ready: true }, { valid: false }]) {
+  for (const opts of [{ payment: 'bank' }, { payment: 'cod' }, { ready: true, complete: true }, { valid: false }]) {
     const h = submitHarness(opts);
     const ev = h.press();
     assert(!ev.prevented && !ev.stopped, JSON.stringify(opts));
     assert.equal(h.log.mounts, 0, JSON.stringify(opts));
   }
+});
+
+// ── カード番号が空・途中なら、確認画面へは進まずカード欄へ（2026-11-20 社長承認）──
+// 番号が打ち終わったかは Stripe の欄の change の complete で知る。PayPay を選んだ時も complete（番号が無い）。
+test('準備済みでカード番号が空なら、確認画面は開かず、カード欄へ動いて注目を移す（準備は増えない）', () => {
+  const h = submitHarness({ ready: true });
+  const ev = h.press();
+  assert(ev.prevented && ev.stopped, '確認画面へは進まない');
+  assert.equal(h.log.mounts, 0, '準備し直さない');
+  assert.equal(h.log.reviews, 0);
+  assert.equal(h.els.cardNumberHint.textContent, 'カード番号をご入力ください');
+  assert.equal(h.els.cardNumberHint.style.display, '', '案内はカード欄のすぐ上に出る');
+  assert(h.els.cardPaymentBox.scrolled, 'カード欄まで動く');
+  assert.equal(h.timers.length, 1);
+  assert.equal(h.timers[0].ms, 650, 'なめらかに動き終わってから注目を移す');
+  h.runTimers();
+  assert.equal(h.log.focus, 1, 'カード欄に注目が移る');
+});
+
+test('番号が途中（complete でない）でも同じ。打ち終わったら案内は消え、1回で確認画面へ', () => {
+  const h = submitHarness({ ready: true });
+  const el = h.ctx.current();
+  el.emit('change', { complete: false, empty: false, value: { type: 'card' } });
+  assert(h.press().prevented);
+  assert.equal(h.log.reviews, 0);
+  el.emit('change', { complete: true, empty: false, value: { type: 'card' } });
+  assert.equal(h.els.cardNumberHint.style.display, 'none', '打ち終わったら「カード番号をご入力ください」は消える');
+  const ev = h.press();
+  assert(!ev.prevented && !ev.stopped, '番号まで済んだら、いつもの道（handleOrderSubmit）で確認画面へ');
+  assert.equal(h.log.mounts, 0);
+});
+
+test('PayPay を選んだ時は番号が無いので、そのまま確認画面へ進める', () => {
+  const h = submitHarness({ ready: true });
+  h.ctx.current().emit('change', { complete: true, empty: false, value: { type: 'paypay' } });
+  const ev = h.press();
+  assert(!ev.prevented && !ev.stopped);
+  assert.equal(h.ctx.state().type, 'paypay');
+});
+
+test('作り直した欄は、前の欄の「打ち終わり」を引き継がない（古い欄の知らせも使わない）', () => {
+  const h = submitHarness({ ready: true, complete: true });
+  const old = h.ctx.current();
+  const fresh = h.fakeElement();
+  h.ctx.setReady(fresh);
+  old.emit('change', { complete: true, empty: false, value: { type: 'card' } });
+  assert(h.press().prevented, '新しい欄はまだ空');
+  assert.equal(h.log.reviews, 0);
+});
+
+test('準備を待って欄が出た時も、番号が空なら確認画面ではなくカード欄へ', async () => {
+  const h = submitHarness();
+  h.press();
+  await h.settle(true);
+  assert.equal(h.log.reviews, 0);
+  assert.equal(h.log.mounts, 1);
+  assert.equal(h.els.cardNumberHint.textContent, 'カード番号をご入力ください');
+  assert(h.els.cardPaymentBox.scrolled);
+  assert.equal(h.els.orderSubmitBtn.textContent, '注文内容を確認する');
+  h.runTimers();
+  assert.equal(h.log.focus, 1);
+  // 番号を打ってから押せば、準備は増えずに1回で確認画面へ
+  h.ctx.current().emit('change', { complete: true, empty: false, value: { type: 'card' } });
+  assert(!h.press().prevented);
+  assert.equal(h.log.mounts, 1);
+});
+
+test('動きを減らす設定の人には、アニメなしで飛び、すぐ注目を移す', () => {
+  const h = submitHarness({ ready: true, reduce: true });
+  let how = null;
+  h.els.cardPaymentBox.scrollIntoView = opt => { how = opt; };
+  h.press();
+  assert.equal(JSON.stringify(how), JSON.stringify({ behavior: 'auto', block: 'start' }));
+  assert.equal(h.timers[0].ms, 0);
+  h.runTimers();
+  assert.equal(h.log.focus, 1);
+});
+
+test('動いている途中にお客様が自分で画面を動かしたら、注目は移さない', () => {
+  const h = submitHarness({ ready: true });
+  h.press();
+  h.winEvents.filter(e => e.name === 'touchstart').forEach(e => e.fn());
+  h.runTimers();
+  assert.equal(h.log.focus, 0);
+});
+
+test('打ち終わりの見張りは、お支払い欄を作った所（mount の前）で付けている', () => {
+  const a = js.indexOf('  async function createCardPaymentElement(orderData) {');
+  const body = js.slice(a, js.indexOf('\n  }\n', a));
+  assert.match(body, /stripePaymentElement = stripeElements\.create\('payment'\);\n\s+watchCardInput\(stripePaymentElement\);\n\s+stripePaymentElement\.mount\('#payment-element'\);/);
+});
+
+test('案内の置き場（cardNumberHint）は、カード欄のすぐ上にある', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const hint = html.indexOf('id="cardNumberHint"');
+  assert(hint > html.indexOf('id="cardChargeAmount"') && hint < html.indexOf('id="payment-element"'));
+  assert.match(html, /<p class="pay-msg" id="cardNumberHint" role="status" style="display:none"><\/p>/);
 });

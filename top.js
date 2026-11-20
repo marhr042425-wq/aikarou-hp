@@ -1014,6 +1014,9 @@
   function whenCardPrepIdle() {
     return cardPrepActive ? new Promise(resolve => cardPrepIdleWaiters.push(resolve)) : Promise.resolve();
   }
+  // いま出ているお支払い欄に、番号などが打ち終わっているか（Stripe の欄の change の complete で知る）。
+  // el が今の stripePaymentElement と違う時（作り直した・まだ一度も知らせが無い）は「まだ」の扱い。
+  let cardInputState = { el: null, complete: false, empty: true, type: '', ready: false };
 
   function getStripe() {
     if (!stripeInstance && window.Stripe && HP_CONFIG.stripeKey) {
@@ -1202,6 +1205,7 @@
   // ── 「注文内容を確認する」は、押せば必ず1歩先へ（2026-11-20 社長承認）──
   // カード払いで、まだお支払い欄の準備ができていない時（備考などから離れずにそのまま押した時）は、
   // 押した所で準備を始め、終わるのを待ってから確認画面へ進む（2回押さなくてよい）。
+  // 準備が済んでもカード番号がまだの時は、確認画面ではなくカード欄へ案内する（guideToCardInput）。
   // 準備に失敗した時は、その失敗の案内（updateCardPaymentUI が出す）のまま止まる。
   // 確認画面へ進む所の守り（getOrderReviewDetails の中身と金額の一致）はそのまま通る。
   // 待つのは、準備さえ済めば確認画面へ進める時だけ。それ以外（空き欄・金額不足・送料別途など）は
@@ -1210,17 +1214,79 @@
   const CARD_PREP_BUSY_LABEL = 'お支払い欄を準備中…';
   let cardPrepSubmitWaiting = false;
 
-  function isCardPrepNeededBeforeReview() {
+  // 確認画面へ進む前に、カード払いで足りないもの：
+  //   'prep'   … お支払い欄がまだ今の中身で準備されていない（準備を待ってから進む）
+  //   'number' … 準備は済んだが、カード番号などがまだ（確認画面へは進まず、カード欄へ案内）
+  //   ''       … 何も無い（カード以外・空き欄・金額不足・送料別途もここ＝いつもの handleOrderSubmit の案内に任せる）
+  function cardReviewBlocker() {
     const paymentSelect = document.getElementById('orderPayment');
-    if (!paymentSelect || paymentSelect.value !== 'credit') return false;
-    if (!orderFormEl.checkValidity()) return false;
+    if (!paymentSelect || paymentSelect.value !== 'credit') return '';
+    if (!orderFormEl.checkValidity()) return '';
     const subtotal = getOrderSubtotal();
-    if (subtotal < MIN_ORDER_SUBTOTAL) return false;
+    if (subtotal < MIN_ORDER_SUBTOTAL) return '';
     const ship = calcShipping(subtotal);
-    if (shippingAddressPending || !ship.pref || ship.separate) return false;
+    if (shippingAddressPending || !ship.pref || ship.separate) return '';
     const payload = buildOrderPayload();
-    if (!payload.items.length || !String(payload.name).trim() || !String(payload.phone).trim()) return false;
-    return !(stripePaymentElement && cardChargeQuote && mountedPayloadJson === JSON.stringify(payload));
+    if (!payload.items.length || !String(payload.name).trim() || !String(payload.phone).trim()) return '';
+    if (!(stripePaymentElement && cardChargeQuote && mountedPayloadJson === JSON.stringify(payload))) return 'prep';
+    return isCardInputComplete() ? '' : 'number';
+  }
+
+  // ── カード番号が空（または途中）なら、確認画面へは進まずカード欄へ（2026-11-20 社長承認）──
+  // 下の帯の「空き欄へ」と同じ考え。番号を打ってから押せば、1回で確認画面が開く。
+  // 打ち終わったかは Stripe の欄の change の complete で知る（PayPay を選んだ時は番号が無いので、そのまま complete になる）。
+  const CARD_NUMBER_MSG = 'カード番号をご入力ください';
+
+  function isCardInputComplete() {
+    return !!stripePaymentElement && cardInputState.el === stripePaymentElement && cardInputState.complete;
+  }
+
+  // 案内はカード欄のすぐ上（id="cardNumberHint"）に出す。下の案内の所（cardPaymentError）は欄が縦に長いと画面の外になるため。
+  function showCardNumberHint(on) {
+    const hint = document.getElementById('cardNumberHint');
+    if (!hint) {   // 置き場が無い時は、いつもの案内の所に
+      if (on) showCardError(CARD_NUMBER_MSG);
+      else if ((document.getElementById('cardPaymentError') || {}).textContent === CARD_NUMBER_MSG) clearCardError();
+      return;
+    }
+    hint.textContent = on ? CARD_NUMBER_MSG : '';
+    hint.style.display = on ? '' : 'none';
+  }
+
+  function watchCardInput(element) {
+    cardInputState = { el: element, complete: false, empty: true, type: '', ready: false };
+    showCardNumberHint(false);   // 作り直した欄では、前の案内を消す（押した時にまた出す）
+    element.on('ready', () => { if (cardInputState.el === element) cardInputState.ready = true; });
+    element.on('change', ev => {
+      if (cardInputState.el !== element || !ev) return;
+      cardInputState.complete = !!ev.complete;
+      cardInputState.empty = !!ev.empty;
+      cardInputState.type = (ev.value && ev.value.type) || '';
+      if (ev.complete) showCardNumberHint(false);
+    });
+  }
+
+  // カード欄までやさしく動かし、打てる状態にする（動きを減らす設定の人には、アニメなしで飛ぶ）。
+  // 動いている途中にお客様が自分で画面を動かした・打ち始めた時は、注目は移さない。
+  function guideToCardInput() {
+    const element = stripePaymentElement;
+    const box = document.getElementById('cardPaymentBox');
+    showCardNumberHint(true);
+    if (!box) return;
+    const reduce = prefersReducedMotion();
+    // 枠の頭（見出し・ご請求額・案内・カード番号）が見えるように。カード欄は Link の欄で縦に長いので、真ん中合わせにしない。
+    box.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    let moved = false;
+    const onMove = () => { moved = true; };
+    ['touchstart', 'wheel', 'keydown'].forEach(name => window.addEventListener(name, onMove, { passive: true, once: true }));
+    const focusCard = () => {
+      if (moved || element !== stripePaymentElement || isOrderReviewOpen()) return;
+      try { element.focus(); } catch (err) { /* 欄に注目を移せない端末もある（画面は動いている） */ }
+    };
+    // なめらかな移動が終わってから注目を移す（先に移すと、ブラウザが途中で飛ばしてしまう）
+    const later = () => setTimeout(focusCard, reduce ? 0 : 650);
+    if (cardInputState.el === element && cardInputState.ready) later();
+    else if (element) element.on('ready', later);
   }
 
   function showCardPrepBusy(on) {
@@ -1250,7 +1316,14 @@
       return;
     }
     updateTotal();
-    if (!isCardPrepNeededBeforeReview()) return;   // 準備済み・カード以外・空き欄など → いつもの道
+    const blocker = cardReviewBlocker();
+    if (blocker === 'number') {   // 準備済みで番号がまだ → 確認画面へは進まず、カード欄へ
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      guideToCardInput();
+      return;
+    }
+    if (blocker !== 'prep') return;   // 番号まで済み・カード以外・空き欄など → いつもの道
     event.preventDefault();
     event.stopImmediatePropagation();   // handleOrderSubmit（onsubmit）は、準備が終わってから呼ぶ
     cardPrepSubmitWaiting = true;
@@ -1268,6 +1341,7 @@
         return;
       }
       if (isTypingInOrderForm(document.activeElement)) return;   // 待つ間にまた打ち始めた
+      if (!isCardInputComplete()) { guideToCardInput(); return; }   // 出たばかりの欄＝番号はこれから
       handleOrderSubmit({ preventDefault() {} });   // 「注文内容を確認する」を押したのと同じ道（守りも通る）
     });
   }
@@ -1646,6 +1720,7 @@
       },
     });
     stripePaymentElement = stripeElements.create('payment');
+    watchCardInput(stripePaymentElement);
     stripePaymentElement.mount('#payment-element');
     mountedPayloadJson = orderJson;
     // サーバーが確定した「実際にカードへ請求される金額」を必ず画面に出す。
