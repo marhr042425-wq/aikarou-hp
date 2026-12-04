@@ -97,7 +97,8 @@
       // 「店長イチオシ」は見出しの商品名で引く（HTML上は海老焼売）
       const featuredTitle = document.querySelector('.feat-tx h2');
       if (featuredTitle) {
-        const p = map[featuredTitle.textContent.trim()];
+        // 画面の品名が外国語に訳されている間は、日本語の元の字（data-ja・i18n.js が付ける）で引く
+        const p = map[(featuredTitle.dataset.ja || featuredTitle.textContent).trim()];
         if (p) {
           const origEl = document.querySelector('.feat-price s');
           const hpEl = document.querySelector('.feat-price b');
@@ -409,7 +410,8 @@
       const addBtn = ad.querySelector('.kago-btn');
       let stp = ad.querySelector('.stp');
       if (kinds.length) ad.hidden = k !== kindOn;
-      const tag = ads.length > 1 && kinds[k] ? kinds[k].textContent.trim() : '';
+      // 種類の名前は日本語の元の字で持つ（言葉の切り替え i18n.js が画面の字を訳している間は、元の字が data-ja にある）
+      const tag = ads.length > 1 && kinds[k] ? (kinds[k].dataset.ja || kinds[k].textContent).trim() : '';
       if (!stp) {
         // その場の「− 数 ＋」を、追加ボタンの置き場の中に作っておく（数が入るまでは隠す）
         stp = document.createElement('div');
