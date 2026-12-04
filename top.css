@@ -420,21 +420,35 @@ a.ev:hover .ar{transform:translateX(6px)}
 @keyframes bump{40%{transform:scale(1.18)}}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 
-/* ---------- Instagram・LINE のボタン ----------
-   スマホ・タブレット：ヘッダーの中に並ぶ（中身の上に浮かせない＝注文欄の「＋」や金額に重ならない）
-   パソコン：右の余白の柱に付いてくる（左の提灯と対。余白の中なので中身に重ならない） */
+/* ---------- Instagram・LINE のボタン（2026-12-04 分かりやすく：本物の形のしるし＋文字をいつも添える） ----------
+   しるしは金（金の決まり4＝線画のしるし）、添える文字は白。ブランドの色（緑・虹色）は使わない
+   スマホ（〜599px）：ヘッダーの中に「しるしの下に小さな文字」で並ぶ（中身の上に浮かせない＝注文欄の「＋」や金額に重ならない）
+   タブレット（600〜1100px）：ヘッダーの中に「しるし＋文字」の横長の札
+   パソコン：右の余白の柱に付いてくる丸＋その下に文字（左の提灯と対。余白の中なので中身に重ならない） */
 .hd-nav{display:flex;align-items:center;gap:8px}
-.fl{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--hl);border-radius:999px;color:var(--gold);transition:background .3s,color .3s,border-color .3s,bottom .5s var(--ease)}
-.fl:hover{background:var(--gold);border-color:var(--gold);color:var(--night)}
-.fl svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
-.fl span{display:none}
-@media (min-width:1101px){
-  .fl{position:fixed;z-index:55;right:calc((var(--m) - 44px) / 2);background:rgba(13,13,15,.94);border-color:var(--gold)}
-  .fl-line{bottom:calc(var(--cb,76px) + 16px)}
-  .fl-ig{bottom:calc(var(--cb,76px) + 72px)}
-  .fl span{display:block;position:absolute;right:54px;top:50%;transform:translate(8px,-50%);padding:4px 14px;background:var(--night);border:1px solid var(--hl);border-radius:999px;color:var(--tx);font-size:16px;line-height:1.6;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
-  .fl:hover span,.fl:focus-visible span{opacity:1;transform:translate(0,-50%)}
+.fl{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;min-height:48px;padding:0 4px;border-radius:8px;color:var(--gold);transition:background .3s,color .3s,border-color .3s,bottom .5s var(--ease)}
+.fl:hover{background:rgba(255,210,122,.08)}
+.fl svg{flex:none;width:24px;height:24px;transition:background .3s,color .3s}
+.fl-ig svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fl-ig svg .dot{fill:currentColor;stroke:none}
+.fl-line svg{fill:currentColor;stroke:none}
+.fl span{display:block;font-family:var(--sans);font-size:11px;line-height:1.25;letter-spacing:.02em;color:var(--tx);white-space:nowrap}
+@media (min-width:600px) and (max-width:1100px){
+  .fl{flex-direction:row;gap:8px;min-height:44px;padding:0 16px 0 12px;border:1px solid var(--hl);border-radius:999px}
+  .fl:hover{border-color:var(--gold)}
+  .fl span{font-size:14px;letter-spacing:.04em}
 }
+@media (min-width:1101px){
+  .fl{position:fixed;z-index:55;right:calc((var(--m) - 60px) / 2);width:60px;min-height:0;padding:0;gap:4px;border-radius:0}
+  .fl:hover{background:none}
+  .fl svg{box-sizing:border-box;width:44px;height:44px;padding:9px;border:1px solid var(--gold);border-radius:50%;background:rgba(13,13,15,.94)}
+  .fl:hover svg{background:var(--gold);color:var(--night)}
+  .fl span{padding:0 4px;border-radius:4px;background:rgba(13,13,15,.94);font-size:12px;letter-spacing:0}
+  .fl-line{bottom:calc(var(--cb,76px) + 14px)}
+  .fl-ig{bottom:calc(var(--cb,76px) + 90px)}
+}
+/* 狭いパソコン（1101〜1279px）：右の余白が60px前後しかない。文字を11pxにして余白の中に収める */
+@media (min-width:1101px) and (max-width:1279px){.fl span{padding:0 1px;font-size:11px}}
 
 /* ---------- 紙の上では、いまいる場所のしるしを墨色に ---------- */
 .rev :focus-visible,.done :focus-visible{outline-color:var(--ink)}
@@ -676,7 +690,7 @@ html{scroll-padding-bottom:120px}
   .row-no{margin-right:.4em;letter-spacing:0}
 }
 @media (max-width:359px){
-  .fl-ig{display:none}   /* Instagram は「ご注文方法」の章にもある。幅320では上の帯に LINE とメニューだけ */
+  .fl-ig{display:none}   /* Instagram は「ご注文方法」の章にもある。幅320では文字を添えると入らないので、上の帯は LINE とメニューだけ（2026-12-04 確認） */
   .row-no{display:none}
   .hero-title .name{font-size:80px}
   .hero-in{gap:16px}
