@@ -189,7 +189,7 @@ test('メニューのカードに書いてある値段は、注文フォーム�
   assert.equal(cards.length, 10);
   for (const block of cards) {
     const id = block.match(/\sid="(p\d+)"/)[1];
-    const first = block.match(/<div class="ad" data-add="([^"]+)"/)[1];
+    const first = block.match(/<div class="kago-row" data-kago="([^"]+)"/)[1];
     const sizes = [...block.matchAll(/<button type="button" class="sz[^>]*data-t="([^"]+)"[^>]*>([^<]*)/g)];
     const mine = rows.filter(r => r.name === first);
     assert.equal(sizes.length, mine.length, id);
@@ -203,11 +203,23 @@ test('メニューのカードに書いてある値段は、注文フォーム�
     const tz = html.match(new RegExp('<a class="tz" href="#' + id + '">.*?<span class="tz-price">([^<]+)</span>'))[1];
     assert.equal(tz, '¥' + mine.find(r => r.index === 0).total.toLocaleString(), id);
     // 追加ボタンの商品名は、どれも注文フォームの行にある
-    for (const m of block.matchAll(/class="add" data-add="([^"]+)" onclick="addToOrder\('([^']+)'\)"/g)) {
+    for (const m of block.matchAll(/class="kago-btn" data-kago="([^"]+)" onclick="addToOrder\('([^']+)'\)"/g)) {
       assert.equal(m[1], m[2]);
       assert(rows.some(r => r.name === m[1] && r.card === id), m[1]);
     }
   }
+});
+
+// Safari の広告よけ（280blocker など）は「.ad」のような広告っぽい名前の部品を隠す。
+// 2026-12-04：カードの「カートに追加」の入れ物が class="ad" で、iPhone の Safari だけボタンが消えた。
+test('広告よけに隠される名前（ad・ads・banner など）を class や data- に使わない', () => {
+  const AD_LIKE = /^(ad|ads|adds|add|advert\w*|banner\w*|sponsor\w*|promo\w*)$|^(ad|ads)[-_]/i;
+  for (const m of html.matchAll(/\sclass="([^"]*)"/g)) {
+    for (const c of m[1].split(/\s+/)) assert(!AD_LIKE.test(c), PAGE + ' の class="' + c + '"');
+  }
+  assert(!/\sdata-(ad|ads|add|adds)[\s=>-]/.test(html), PAGE + ' の data-ad 系');
+  for (const m of css.matchAll(/\.([A-Za-z][\w-]*)/g)) assert(!AD_LIKE.test(m[1]), 'top.css の .' + m[1]);
+  assert(!/dataset\.(ad|ads|add|adds)\b|closest\(['"]\.(ad|ads|add|adds)['"]\)|querySelector(All)?\(['"][^'"]*\.(ad|ads|add|adds)\b/.test(js), 'top.js が広告っぽい名前を探している');
 });
 
 test('書かない言葉（家の流儀）と絵文字が無い', () => {
