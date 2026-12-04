@@ -51,24 +51,24 @@
 <meta name="theme-color" content="#0D0D0F">
 <link rel="preload" href="fonts/smb1-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/smb1-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="top.css?v=20261204b">
+<link rel="stylesheet" href="top.css?v=20261204c">
 </head>
 <body>
-<a class="skip" href="#menu">メニュー</a>
-<a class="skip" href="#orderform">注文する</a>
+<a class="skip" href="#menu" data-i18n>メニュー</a>
+<a class="skip" href="#orderform" data-i18n>注文する</a>
 
 <header class="hd">
   <div class="hd-in">
-    <a href="#top" class="brand">愛華楼</a>
+    <a href="#top" class="brand" lang="ja">愛華楼</a>
     <nav class="hd-nav" aria-label="メインメニュー">
       <ul class="nav-pc">
-        <li><a href="#about">愛華楼について</a></li>
-        <li><a href="#menu">メニュー</a></li>
-        <li><a href="#orderform">注文する</a></li>
-        <li><a href="#cooking">温め方</a></li>
-        <li><a href="#schedule">催事スケジュール</a></li>
-        <li><a href="#order">ご注文方法</a></li>
-        <li><a href="#contact">お問い合わせ</a></li>
+        <li><a href="#about" data-i18n>愛華楼について</a></li>
+        <li><a href="#menu" data-i18n>メニュー</a></li>
+        <li><a href="#orderform" data-i18n>注文する</a></li>
+        <li><a href="#cooking" data-i18n>温め方</a></li>
+        <li><a href="#schedule" data-i18n>催事スケジュール</a></li>
+        <li><a href="#order" data-i18n>ご注文方法</a></li>
+        <li><a href="#contact" data-i18n>お問い合わせ</a></li>
       </ul>
       <!-- Instagram・LINE のボタン（本物の形を金で描いたしるし＋文字）。スマホ・タブレットはヘッダーの中、パソコンは右の余白に付いてくる -->
       <a href="https://www.instagram.com/aika_rou/" class="fl fl-ig" target="_blank" rel="noopener" aria-label="Instagram">
@@ -77,18 +77,31 @@
       </a>
       <a href="https://lin.ee/wbAZif6" class="fl fl-line" id="lineFloat" target="_blank" rel="noopener" aria-label="LINEで注文">
         <svg viewBox="0 0 26 26" aria-hidden="true"><path fill-rule="evenodd" d="M13 2.5C19.35 2.5 24.5 6.3 24.5 11C24.5 15.7 19.35 19.5 13 19.5C12.4 19.5 11.9 19.47 11.4 19.42C11.6 20.8 11.3 22.4 10.5 23.4C10.2 23.8 9.6 23.6 9.7 23.1C9.9 22 10 20.6 9.8 19.2C5.1 18.2 1.5 14.9 1.5 11C1.5 6.3 6.65 2.5 13 2.5Z M5.3 8H6.65V12.65H8.5V14H5.3Z M9.5 8H10.85V14H9.5Z M11.85 14V8H13.15L15.15 11.4V8H16.45V14H15.15L13.15 10.6V14Z M17.45 8H20.65V9.25H18.8V10.4H20.45V11.6H18.8V12.75H20.65V14H17.45Z"/></svg>
-        <span aria-hidden="true">LINE注文</span>
+        <span aria-hidden="true" data-i18n>LINE注文</span>
       </a>
+      <!-- 言葉の切り替え（外国のお客様向け・2026-12-04 社長承認）。動かすのは i18n.js。JSが動かない時は出さない（hidden のまま）。
+           訳すのは「温め方・商品の説明・迷わないための見出し」だけ。注文フォームは日本語のまま -->
+      <details class="lang" id="langBox" hidden>
+        <summary aria-label="Language（言語）"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10"/><path d="M3 13h20M13 3c3.2 3 4.6 6.2 4.6 10s-1.4 7-4.6 10M13 3c-3.2 3-4.6 6.200-4.6 10s1.4 7 4.6 10"/></svg><span aria-hidden="true" lang="en">Language</span></summary>
+        <ul class="lang-list">
+          <li><button type="button" class="lang-b" data-lang="ja" lang="ja" aria-pressed="true">日本語</button></li>
+          <li><button type="button" class="lang-b" data-lang="en" lang="en" aria-pressed="false">English</button></li>
+          <li><button type="button" class="lang-b" data-lang="zh-Hans" lang="zh-Hans" aria-pressed="false">中文</button></li>
+          <li><button type="button" class="lang-b" data-lang="ko" lang="ko" aria-pressed="false">한국어</button></li>
+          <li><button type="button" class="lang-b" data-lang="vi" lang="vi" aria-pressed="false">Tiếng Việt</button></li>
+        </ul>
+      </details>
       <details class="mnav">
-        <summary><span class="mn-ch" aria-hidden="true">華</span>メニュー</summary>
+        <summary data-i18n><span class="mn-ch" aria-hidden="true">華</span>メニュー</summary>
         <ul>
-        <li><a href="#about"><span class="mn-k" aria-hidden="true">壱</span>愛華楼について</a></li>
-        <li><a href="#menu"><span class="mn-k" aria-hidden="true">参</span>メニュー</a></li>
-        <li><a href="#orderform"><span class="mn-k" aria-hidden="true">肆</span>注文する</a></li>
-        <li><a href="#cooking"><span class="mn-k" aria-hidden="true">伍</span>温め方</a></li>
-        <li><a href="#schedule"><span class="mn-k" aria-hidden="true">陸</span>催事スケジュール</a></li>
-        <li><a href="#order"><span class="mn-k" aria-hidden="true">漆</span>ご注文方法</a></li>
-        <li><a href="#contact"><span class="mn-k" aria-hidden="true">捌</span>お問い合わせ</a></li>
+        <li class="mn-lang" id="langRow" hidden><span class="mn-lang-t" lang="en"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10"/><path d="M3 13h20M13 3c3.2 3 4.6 6.2 4.6 10s-1.4 7-4.6 10M13 3c-3.2 3-4.6 6.200-4.6 10s1.4 7 4.6 10"/></svg>Language</span><span class="mn-lang-bs"><button type="button" class="lang-b" data-lang="ja" lang="ja" aria-pressed="true">日本語</button><button type="button" class="lang-b" data-lang="en" lang="en" aria-pressed="false">English</button><button type="button" class="lang-b" data-lang="zh-Hans" lang="zh-Hans" aria-pressed="false">中文</button><button type="button" class="lang-b" data-lang="ko" lang="ko" aria-pressed="false">한국어</button><button type="button" class="lang-b" data-lang="vi" lang="vi" aria-pressed="false">Tiếng Việt</button></span></li>
+        <li><a href="#about" data-i18n><span class="mn-k" aria-hidden="true">壱</span>愛華楼について</a></li>
+        <li><a href="#menu" data-i18n><span class="mn-k" aria-hidden="true">参</span>メニュー</a></li>
+        <li><a href="#orderform" data-i18n><span class="mn-k" aria-hidden="true">肆</span>注文する</a></li>
+        <li><a href="#cooking" data-i18n><span class="mn-k" aria-hidden="true">伍</span>温め方</a></li>
+        <li><a href="#schedule" data-i18n><span class="mn-k" aria-hidden="true">陸</span>催事スケジュール</a></li>
+        <li><a href="#order" data-i18n><span class="mn-k" aria-hidden="true">漆</span>ご注文方法</a></li>
+        <li><a href="#contact" data-i18n><span class="mn-k" aria-hidden="true">捌</span>お問い合わせ</a></li>
         </ul>
       </details>
     </nav>
@@ -103,21 +116,21 @@
 <section class="hero" id="top" data-ch="華">
   <div class="hero-ph"><picture><source type="image/webp" srcset="images/yakishoronpo-480.webp 480w, images/yakishoronpo-800.webp 800w, images/yakishoronpo-960.webp 960w, images/yakishoronpo-1300.webp 1300w" sizes="(max-width:820px) 100vw, 64vw"><img fetchpriority="high" src="images/yakishoronpo.jpg" alt="愛華楼の焼き小籠包" width="1300" height="870"></picture></div>
   <div class="hero-in">
-    <h1 class="hero-title"><span class="pre">本格中華</span><span class="name">愛華楼</span></h1>
+    <h1 class="hero-title" lang="ja"><span class="pre">本格中華</span><span class="name">愛華楼</span></h1>
     <div class="hero-side">
       <div class="hero-rule" aria-hidden="true"></div>
-      <p class="hero-tag">本格的な中華を<br>ご家庭でも</p>
+      <p class="hero-tag" data-i18n="html">本格的な中華を<br>ご家庭でも</p>
       <div class="hero-cta">
-        <a href="#orderform" class="btn btn-red">ご注文はこちら</a>
+        <a href="#orderform" class="btn btn-red" data-i18n>ご注文はこちら</a>
       </div>
     </div>
   </div>
   <div class="scrolldown" aria-hidden="true">SCROLL</div>
 </section>
 
-<section class="about" id="about" data-ch="壱">
+<section class="about" id="about" data-ch="壱" lang="ja">
   <div class="mark rv" aria-hidden="true">壱　ABOUT US</div>
-  <h2 class="h-v rv">愛華楼について</h2>
+  <h2 class="h-v rv" data-i18n>愛華楼について</h2>
   <p class="lead rv">愛華楼は、横浜中華街で培われた伝統の技と厳選素材を用いた<br class="pc">本格中華点心の専門店です。</p>
   <p class="body rv">おうちで、湯気の立つ熱々を楽しんでいただけるよう、<br class="pc">海老焼売をはじめとする自慢の点心をお届けしています。<br class="pc">使っている材料は、各商品ページの「原材料名」でご覧いただけます。</p>
   <div class="badges rv">
@@ -128,15 +141,15 @@
 
 <section class="feat" id="featured" data-ch="弐">
   <div class="feat-ph rv">
-    <div class="feat-flag">店長イチオシ</div>
+    <div class="feat-flag" data-i18n>店長イチオシ</div>
     <picture><source type="image/webp" srcset="images/ebi-shumai-400.webp 400w, images/ebi-shumai-640.webp 640w, images/ebi-shumai-850.webp 850w" sizes="(max-width:820px) 100vw, 43vw"><img decoding="async" src="images/ebi-shumai.jpg" alt="海老焼売" loading="lazy" width="850" height="567"></picture>
   </div>
   <div class="feat-tx rv">
     <div class="mark" aria-hidden="true">弐　RECOMMENDED</div>
-    <h2>海老焼売</h2>
-    <p>海老をふんだんに使った、プリプリ食感がやみつきになる新感覚の焼売。一口噛めば広がる海老の旨みと、ジューシーな肉汁のハーモニー。一度食べたら忘れられない、愛華楼自慢の逸品です。</p>
+    <h2 data-i18n>海老焼売</h2>
+    <p data-i18n>海老をふんだんに使った、プリプリ食感がやみつきになる新感覚の焼売。一口噛めば広がる海老の旨みと、ジューシーな肉汁のハーモニー。一度食べたら忘れられない、愛華楼自慢の逸品です。</p>
     <div class="feat-price"><s>¥800</s><b>¥760</b><small>/ 4個（税込）</small></div>
-    <a href="#order" class="btn btn-red">注文する</a>
+    <a href="#order" class="btn btn-red" data-i18n>注文する</a>
   </div>
 </section>
 
@@ -144,9 +157,9 @@
   <div class="menu-top">
     <div class="rv">
       <div class="mark" aria-hidden="true">参　MENU</div>
-      <h2 class="h-big">メニュー</h2>
+      <h2 class="h-big" data-i18n>メニュー</h2>
     </div>
-    <div class="note rv">
+    <div class="note rv" lang="ja">
       <p class="note-main">催事でお買い上げのお客様へ — HPからのご注文で <strong>5%OFF</strong></p>
       <p class="note-sub">催事会場でお気に召した商品を、ご自宅からお得にリピート注文いただけます</p>
     </div>
@@ -348,14 +361,17 @@
 </section>
 
 <!-- ============ ご注文フォーム ============ -->
-<section class="ord" id="orderform" data-ch="肆">
+<section class="ord" id="orderform" data-ch="肆" lang="ja">
   <div class="ord-top">
     <div class="rv">
       <div class="mark" aria-hidden="true">肆　ORDER FORM</div>
-      <h2 class="h-big">ご注文フォーム</h2>
+      <h2 class="h-big" data-i18n>ご注文フォーム</h2>
     </div>
     <p class="ord-lead rv">催事会場で気に入った商品をご自宅でもう一度。<br>メニューで選んだ品をご確認のうえ、お客様情報をご入力ください。</p>
   </div>
+
+  <!-- 外国語を選んでいる間だけ、その言葉で「ご注文の画面は日本語です」を出す（文は i18n.js） -->
+  <p class="lang-note" id="langNote" hidden></p>
 
   <div class="ship rv">
     <p>商品小計（税込）<strong>8,000円以上</strong>で<span class="big">送料無料</span></p>
@@ -808,57 +824,57 @@
 <section class="cook" id="cooking" data-ch="伍">
   <div class="cook-hd rv">
     <div class="mark" aria-hidden="true">伍　HOW TO REHEAT</div>
-    <h2 class="h-big">温め方</h2>
+    <h2 class="h-big" data-i18n>温め方</h2>
   </div>
   <div class="cook-list">
     <details class="ck rv" id="ck1" open>
-      <summary><h3>調理済商品の温め方</h3><span class="ck-for">焼き小籠包・焼売・にら饅頭など</span></summary>
+      <summary><h3 data-i18n>調理済商品の温め方</h3><span class="ck-for" data-i18n>焼き小籠包・焼売・にら饅頭など</span></summary>
       <ol>
-        <li><strong>電子レンジの場合</strong>：500Wで<strong class="t">1分</strong>温める</li>
-        <li><strong>オーブントースターの場合</strong>：レンジ加熱後、180度で<strong class="t">2〜3分</strong>加熱</li>
-        <li><strong>フライパンの場合</strong>：中火で<strong class="t">5〜6分</strong>加熱</li>
+        <li data-i18n="html"><strong>電子レンジの場合</strong>：500Wで<strong class="t">1分</strong>温める</li>
+        <li data-i18n="html"><strong>オーブントースターの場合</strong>：レンジ加熱後、180度で<strong class="t">2〜3分</strong>加熱</li>
+        <li data-i18n="html"><strong>フライパンの場合</strong>：中火で<strong class="t">5〜6分</strong>加熱</li>
       </ol>
-      <p class="ck-note">※ トースター・フライパンは加熱しすぎると焼き色がつく場合があります</p>
+      <p class="ck-note" data-i18n>※ トースター・フライパンは加熱しすぎると焼き色がつく場合があります</p>
     </details>
     <details class="ck rv" id="ck2" open>
-      <summary><h3>肉にら饅頭の焼き方</h3><span class="ck-for">冷凍商品</span></summary>
+      <summary><h3 data-i18n>肉にら饅頭の焼き方</h3><span class="ck-for" data-i18n>冷凍商品</span></summary>
       <ol>
-        <li>フライパンに油を引き、にら饅頭を<strong>凍ったまま</strong>並べる</li>
-        <li>差し水を少量入れ、<strong>フタをして蒸し焼き</strong>にする</li>
-        <li>皮が<strong>半透明</strong>になったらフタを取る</li>
-        <li>両面を<strong>カリッと焼き上げて</strong>出来上がり</li>
+        <li data-i18n="html">フライパンに油を引き、にら饅頭を<strong>凍ったまま</strong>並べる</li>
+        <li data-i18n="html">差し水を少量入れ、<strong>フタをして蒸し焼き</strong>にする</li>
+        <li data-i18n="html">皮が<strong>半透明</strong>になったらフタを取る</li>
+        <li data-i18n="html">両面を<strong>カリッと焼き上げて</strong>出来上がり</li>
       </ol>
     </details>
     <details class="ck rv" id="ck3" open>
-      <summary><h3>肉焼売・海老焼売の蒸し方</h3><span class="ck-for">冷凍商品</span></summary>
+      <summary><h3 data-i18n>肉焼売・海老焼売の蒸し方</h3><span class="ck-for" data-i18n>冷凍商品</span></summary>
       <ol>
-        <li>蒸し器もしくは鍋に水を入れ、<strong>沸騰</strong>させておく</li>
-        <li>沸騰したら焼売を<strong>凍ったまま</strong>並べる</li>
-        <li>フタをして<strong class="t">15分</strong>蒸して出来上がり</li>
+        <li data-i18n="html">蒸し器もしくは鍋に水を入れ、<strong>沸騰</strong>させておく</li>
+        <li data-i18n="html">沸騰したら焼売を<strong>凍ったまま</strong>並べる</li>
+        <li data-i18n="html">フタをして<strong class="t">15分</strong>蒸して出来上がり</li>
       </ol>
     </details>
     <details class="ck rv" id="ck4" open>
-      <summary><h3>焼き小籠包の温め方</h3><span class="ck-for">冷凍商品 ／ 電子レンジ（ラップ不要）</span></summary>
+      <summary><h3 data-i18n>焼き小籠包の温め方</h3><span class="ck-for" data-i18n>冷凍商品 ／ 電子レンジ（ラップ不要）</span></summary>
       <ol>
-        <li>お皿に移し、<strong>ラップをかけずに</strong>温める</li>
-        <li>2個：<strong class="t">1分10秒</strong> ／ 4個：<strong class="t">2分</strong> が目安</li>
-        <li>温め中に<strong>ふくらんできたら</strong>出来上がりのサイン</li>
+        <li data-i18n="html">お皿に移し、<strong>ラップをかけずに</strong>温める</li>
+        <li data-i18n="html">2個：<strong class="t">1分10秒</strong> ／ 4個：<strong class="t">2分</strong> が目安</li>
+        <li data-i18n="html">温め中に<strong>ふくらんできたら</strong>出来上がりのサイン</li>
       </ol>
-      <p class="ck-note">※ ふくらみすぎると皮が破れてスープが出る場合があります。様子を見ながら温めてください</p>
+      <p class="ck-note" data-i18n>※ ふくらみすぎると皮が破れてスープが出る場合があります。様子を見ながら温めてください</p>
     </details>
     <details class="ck rv" id="ck5" open>
-      <summary><h3>肉まん・角煮まん・叉焼まんの温め方</h3><span class="ck-for">冷凍商品 ／ 電子レンジ</span></summary>
+      <summary><h3 data-i18n>肉まん・角煮まん・叉焼まんの温め方</h3><span class="ck-for" data-i18n>冷凍商品 ／ 電子レンジ</span></summary>
       <ol>
-        <li>皮を軽く<strong>水で濡らす</strong></li>
-        <li><strong>ラップをせずに</strong>電子レンジで<strong class="t">1分</strong>温める（1個あたり）</li>
+        <li data-i18n="html">皮を軽く<strong>水で濡らす</strong></li>
+        <li data-i18n="html"><strong>ラップをせずに</strong>電子レンジで<strong class="t">1分</strong>温める（1個あたり）</li>
       </ol>
-      <p class="ck-note">※ 蒸したようにふっくらと仕上がります</p>
+      <p class="ck-note" data-i18n>※ 蒸したようにふっくらと仕上がります</p>
     </details>
     <details class="ck rv" id="ck6" open>
-      <summary><h3>ちまきの温め方</h3><span class="ck-for">冷凍商品 ／ 電子レンジ</span></summary>
+      <summary><h3 data-i18n>ちまきの温め方</h3><span class="ck-for" data-i18n>冷凍商品 ／ 電子レンジ</span></summary>
       <ol>
-        <li>軽く<strong>水にくぐらせて</strong>お皿に移す</li>
-        <li>電子レンジで<strong class="t">1分30秒</strong>温めて出来上がり（1個あたり）</li>
+        <li data-i18n="html">軽く<strong>水にくぐらせて</strong>お皿に移す</li>
+        <li data-i18n="html">電子レンジで<strong class="t">1分30秒</strong>温めて出来上がり（1個あたり）</li>
       </ol>
     </details>
   </div>
@@ -866,19 +882,19 @@
 
 <!-- ============ 催事スケジュール ============ -->
 <!-- 中身は催事アプリから届く（top.js loadSchedule）。予定が無い時・読み込めない時の案内も top.js が出す -->
-<section class="sch" id="schedule" data-ch="陸">
+<section class="sch" id="schedule" data-ch="陸" lang="ja">
   <div class="mark rv" aria-hidden="true">陸　EVENT SCHEDULE</div>
-  <h2 class="h-v rv">催事スケジュール</h2>
+  <h2 class="h-v rv" data-i18n>催事スケジュール</h2>
   <div class="sch-body" id="scheduleContainer">
     <p class="sch-load">読み込み中...</p>
   </div>
 </section>
 
 <!-- ============ ご注文方法 ============ -->
-<section class="how" id="order" data-ch="漆">
+<section class="how" id="order" data-ch="漆" lang="ja">
   <div class="rv">
     <div class="mark" aria-hidden="true">漆　HOW TO ORDER</div>
-    <h2 class="h-big">ご注文方法</h2>
+    <h2 class="h-big" data-i18n>ご注文方法</h2>
   </div>
   <div class="how-list rv">
     <div class="hw">
@@ -903,10 +919,10 @@
 </section>
 
 <!-- ============ お問い合わせ ============ -->
-<section class="ct" id="contact" data-ch="捌">
+<section class="ct" id="contact" data-ch="捌" lang="ja">
   <div class="rv">
     <div class="mark" aria-hidden="true">捌　CONTACT</div>
-    <h2 class="h-big">お問い合わせ</h2>
+    <h2 class="h-big" data-i18n>お問い合わせ</h2>
   </div>
   <div class="ct-grid">
     <div class="ct-info rv">
@@ -943,7 +959,7 @@
 </section>
 </main>
 
-<footer class="ft" data-ch="華">
+<footer class="ft" data-ch="華" lang="ja">
   <div class="ft-brand" id="ftBrand"><span class="pre">本格中華</span><span class="name">愛華楼</span></div>
   <p class="ft-tag">本格点心をご家庭でも</p>
   <p class="ft-links"><a href="/tokushoho.html">特定商取引法に基づく表記</a></p>
@@ -957,16 +973,18 @@
   <div class="cart-in">
     <svg class="cart-ic" viewBox="0 0 34 34" aria-hidden="true"><path d="M3 5h5l4 17h15l3-12H10"/><circle cx="14" cy="27.5" r="2"/><circle cx="25" cy="27.5" r="2"/></svg>
     <div class="cart-sum">
-      <span class="cart-info"><b id="floatingCartCount">0</b>点 ・ 商品小計 <b id="floatingCartTotal">¥0</b></span>
+      <span class="cart-info" data-i18n><b id="floatingCartCount">0</b>点 ・ 商品小計 <b id="floatingCartTotal">¥0</b></span>
       <span class="cart-ship" id="floatingCartShipping"></span>
-      <span class="cart-shipnote">※北海道・沖縄・離島は別途送料</span>
+      <span class="cart-shipnote" data-i18n>※北海道・沖縄・離島は別途送料</span>
     </div>
     <a class="btn btn-red" href="#orderItems" onclick="proceedToOrder(event)"><span class="cb-t">注文へ進む</span><svg class="ar" viewBox="0 0 22 10" aria-hidden="true"><path d="M0 8h20l-7-7"/></svg></a>
   </div>
 </div>
 
 <script src="https://js.stripe.com/v3/"></script>
-<script src="top.js?v=20261204b" defer></script>
+<script src="top.js?v=20261204c" defer></script>
+<!-- 言葉の切り替え（訳の文もこの中）。top.js の後に読む。日本語のままのお客様には何もしない -->
+<script src="i18n.js?v=20261204c" defer></script>
 
 <!-- Google Analytics (GA4) 測定ID: G-H5MT5P6XZH（今津屋－愛華楼 プロパティ）2026-07-26 有効化。
      掛け替え前のトップと同じ測定ID。手元で開いた時（aikaro.jp 以外）と、「見るだけ」の印（aikaro-preview）を付けた確認用ページでは、

@@ -1151,3 +1151,95 @@ a,button,summary{-webkit-tap-highlight-color:transparent}
 .sch-empty p{margin-top:8px;color:var(--mut)}
 
 /* 帯の文字が「注文内容を確認する」の時（フォームの中にいる間）。見本の .cart.cf と同じ */
+
+/* ============================================================
+   言葉の切り替え（外国のお客様向け・2026-12-04 社長承認）。動かすのは i18n.js。
+   ・上の帯のボタン（地球のしるし＋ Language）。幅374px以下は上の帯に入らないので、スマホのメニューの中の先頭に出す。
+   ・書体：「Aika Mincho」は日本語の画面の字だけを抜いた物で、ハングル・簡体字・ベトナム語の声調の記号・英字の多くが入っていない
+     （混ぜると1字ずつ別の書体になって崩れる）。外国語の間は、言葉ごとに端末の書体の並びを使う。
+     日本語のまま残す所（屋号・注文フォームなど lang="ja" の中）は、日本語の書体のまま。
+   ============================================================ */
+:lang(en){--serif:Georgia,"Times New Roman","Hiragino Mincho ProN","Yu Mincho",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Roboto,Arial,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif}
+:lang(vi){--serif:"Times New Roman",Times,"Noto Serif",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif}
+/* 中文：「Songti SC」の太字には「¥」の字が無く、値段の「¥」が空白になる（2026-12-04 画面で確認）。数字と「¥」は先に欧文の書体で受ける */
+:lang(zh){--serif:"Times New Roman","Songti SC","STSong","SimSun","Noto Serif CJK SC","Source Han Serif SC","PingFang SC","Microsoft YaHei",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",sans-serif}
+:lang(ko){--serif:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --sans:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  word-break:keep-all;overflow-wrap:break-word;line-break:auto}
+:lang(ja){--serif:"Aika Mincho","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;
+  --sans:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif}
+/* 言葉の印（lang）が付いた部品は、その言葉の書体で出し直す（付いていない部品は今までどおり親の書体を受け継ぐ） */
+:where([lang]){font-family:var(--sans)}
+/* 韓国語は単語の途中で折らない（上の keep-all）。日本語のまま残す所には引き継がせない */
+:where([lang="ja"]){word-break:normal;overflow-wrap:normal}
+
+/* --- 上の帯のボタン --- */
+.lang{position:relative;flex:none}
+.lang summary{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;min-height:48px;padding:0 4px;border-radius:8px;color:var(--gold);transition:background .3s,border-color .3s}
+.lang summary:hover{background:rgba(255,210,122,.08)}
+.lang summary svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.lang summary span{display:block;font-family:var(--sans);font-size:11px;line-height:1.25;letter-spacing:.02em;color:var(--tx);white-space:nowrap}
+.lang-list{position:absolute;z-index:60;top:calc(100% + 8px);right:0;min-width:176px;padding:6px;background:var(--night);border:1px solid var(--hl);border-radius:4px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.lang-b{display:flex;align-items:center;width:100%;min-height:48px;padding:0 14px;border-radius:3px;font-family:var(--sans);font-size:16px;line-height:1.4;letter-spacing:0;color:var(--tx);text-align:left;white-space:nowrap;touch-action:manipulation}
+.lang-b:hover{background:rgba(255,210,122,.08)}
+.lang-b.on{color:var(--gold);font-weight:700}
+.lang-b.on::after{content:"";flex:none;width:8px;height:8px;margin-left:auto;border-radius:50%;background:var(--gold)}
+/* 600〜699px は、Instagram・LINE の横長の札と並べると入りきらないので、スマホと同じ「しるしの下に小さな文字」のまま */
+@media (min-width:700px){
+  .lang summary{flex-direction:row;gap:8px;min-height:44px;padding:0 16px 0 12px;border:1px solid var(--hl);border-radius:999px}
+  .lang summary:hover{border-color:var(--gold)}
+  .lang summary span{font-size:14px;letter-spacing:.04em}
+}
+@media (min-width:1101px){
+  .lang{margin-left:clamp(6px,1.2vw,22px)}
+  .lang summary svg{width:20px;height:20px}
+}
+/* スマホ（375〜429px）：ボタンが1つ増える分、上の帯のすき間を少しずつ詰める */
+@media (min-width:375px) and (max-width:429px){
+  .hd-in{padding:0 10px 0 14px}
+  .hd-nav{gap:3px}
+  .brand{letter-spacing:.1em;margin-right:-.1em}
+  .fl,.lang summary{padding:0 1px}
+  .mnav summary{gap:6px;padding-left:3px}
+}
+/* 屋号とメニューの字は、狭くても途中で折らない */
+.brand,.hd-nav{flex:none}
+.brand,.mnav summary{white-space:nowrap}
+/* メニューの中の切り替え（幅374px以下だけ出す） */
+.mn-lang{display:none}
+@media (max-width:374px){
+  .lang{display:none}
+  .mn-lang{display:block;padding:10px 0 12px;border-bottom:1px solid rgba(255,210,122,.12)}
+  .mn-lang-t{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--gold)}
+  .mn-lang-t svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .mn-lang-bs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .mn-lang .lang-b{width:auto;min-height:44px;padding:0 12px;border:1px solid var(--edge);font-size:16px}
+  .mn-lang .lang-b.on{border-color:var(--gold)}
+  .mn-lang .lang-b.on::after{content:none}
+}
+
+/* --- 注文フォームの手前の一文（外国語の間だけ） --- */
+.lang-note{margin:0 0 clamp(28px,4vw,48px);padding:14px 18px;border-left:2px solid var(--gold);background:rgba(255,210,122,.06);font-size:16px;line-height:1.75;color:var(--tx)}
+.lang-note a{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+
+/* --- 外国語の間の組み方 --- */
+/* 入数・種類のボタン：太字にした時の幅の取り置きを、訳した字で行う（i18n.js が data-tl に入れる） */
+.sz[data-tl]::after,.kd[data-tl]::after,.sz[data-b][data-tl]::after{content:attr(data-tl)}
+/* 英語・ベトナム語は縦に組めないので、縦の見出し・札・短冊を横に組む。字間も詰める */
+:lang(en) .h-v,:lang(vi) .h-v{writing-mode:horizontal-tb;letter-spacing:.02em}
+:lang(en) .h-big,:lang(vi) .h-big,:lang(en) .feat h2,:lang(vi) .feat h2{letter-spacing:.01em}
+@media screen{:lang(en) .h-big,:lang(vi) .h-big{font-size:clamp(40px,5.2vw,78px)}}
+:lang(en) .feat-flag,:lang(vi) .feat-flag{letter-spacing:.1em}
+/* 短冊のお品書き：英語・ベトナム語は、横書きの札を並べる（縦では品名が入りきらない） */
+:lang(en) .tzs,:lang(vi) .tzs{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;row-gap:8px}
+:lang(en) .tzs li,:lang(vi) .tzs li{border-top:0;padding-top:0}
+:lang(en) .tzs li::before,:lang(vi) .tzs li::before{content:none}
+:lang(en) .tz,:lang(vi) .tz{flex-direction:row;align-items:baseline;gap:10px;width:100%;height:auto;min-height:56px;padding:12px 14px}
+:lang(en) .tz:hover,:lang(vi) .tz:hover{transform:none}
+:lang(en) .tz-name,:lang(vi) .tz-name{writing-mode:horizontal-tb;white-space:normal;margin:0;font-size:18px;line-height:1.35;letter-spacing:.01em}
+:lang(en) .tz::after,:lang(vi) .tz::after{left:auto;right:5px;bottom:auto;top:5px;margin:0;width:10px;height:10px}
+/* 温め方の時間（「1分钟」「2–3 min」など）は、途中で折らない */
+html:not(:lang(ja)) .ck strong.t{white-space:nowrap}
