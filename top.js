@@ -335,10 +335,10 @@
   let slipSeen = {};               // 伝票に書いてある行（新しく入った行だけ、書き足す動きを付ける）
   let cartViewReady = false;       // 開いた時の1回目は動き・読み上げを付けない
 
-  // メニューのカードの「カートに追加」の置き場（.ad）
+  // メニューのカードの「カートに追加」の置き場（.kago-row）
   function findCardAdd(productName) {
-    const ads = document.querySelectorAll('.card .ad');
-    for (const ad of ads) { if (ad.dataset.add === productName) return ad; }
+    const ads = document.querySelectorAll('.card .kago-row');
+    for (const ad of ads) { if (ad.dataset.kago === productName) return ad; }
     return null;
   }
   // カードでいま選んである入数（何番目か）
@@ -380,12 +380,12 @@
     const hint = card.querySelector('.sz-hint');
     if (hint && on && on.dataset.h) hint.textContent = on.dataset.h;
     const incart = card.querySelector('.incart');
-    const ads = card.querySelectorAll('.ad');
+    const ads = card.querySelectorAll('.kago-row');
     let count = 0, last = null, selected = false;
     if (incart) incart.textContent = '';
     ads.forEach(ad => {
-      const name = ad.dataset.add;
-      const addBtn = ad.querySelector('.add');
+      const name = ad.dataset.kago;
+      const addBtn = ad.querySelector('.kago-btn');
       let stp = ad.querySelector('.stp');
       const tag = ads.length > 1 && addBtn ? addBtn.textContent.replace(/^＋\s*/, '') : '';
       if (!stp) {
@@ -439,9 +439,9 @@
   // 価格同期のあとに呼ぶ。ザーサイ・モンゴル茶は行が実額を持つので、同じやり方で行の値段がそのまま出る。
   function renderCardPrices() {
     document.querySelectorAll('.card').forEach(card => {
-      const ad = card.querySelector('.ad');
+      const ad = card.querySelector('.kago-row');
       if (!ad) return;
-      const name = ad.dataset.add;
+      const name = ad.dataset.kago;
       card.querySelectorAll('.sz').forEach((btn, i) => {
         const row = findOrderRow(name, i);
         if (!row) return;
@@ -732,14 +732,14 @@
 
   // メニューのカードの「− 数 ＋」（カードでいま選んである入数の行を増減する）
   function changeCardQty(btn, delta) {
-    const ad = btn.closest('.ad');
+    const ad = btn.closest('.kago-row');
     if (!ad) return;
-    const row = findOrderRow(ad.dataset.add, getCardSizeIndex(ad.dataset.add));
+    const row = findOrderRow(ad.dataset.kago, getCardSizeIndex(ad.dataset.kago));
     if (!row) return;
     if (setRowQty(row, getRowQty(row) + delta) === 0) {
       // 「− 数 ＋」が「カートに追加」に戻る。続けて押しても、すぐには足さない（押しまちがい防止）
       ad._holdUntil = Date.now() + ROW_MISTAP_HOLD_MS;
-      const addBtn = ad.querySelector('.add');
+      const addBtn = ad.querySelector('.kago-btn');
       if (addBtn) addBtn.focus({ preventScroll: true });
     }
   }

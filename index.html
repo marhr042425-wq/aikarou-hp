@@ -51,7 +51,7 @@
 <meta name="theme-color" content="#0D0D0F">
 <link rel="preload" href="fonts/smb1-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/smb1-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="top.css?v=20261120a">
+<link rel="stylesheet" href="top.css?v=20261204a">
 </head>
 <body>
 <a class="skip" href="#menu">メニュー</a>
@@ -179,7 +179,7 @@
           <div class="alg"><div class="alg-ics" aria-hidden="true"><span class="alg-ic">小麦</span></div><p class="alg-tx"><strong>アレルゲン</strong>小麦・大豆・豚肉・鶏肉・ゼラチン・ごま</p></div>
           <div class="price"><s>¥900</s> <b>¥855</b> <small>/ 4個（税込）</small></div>
           <div class="sizes" role="group" aria-label="焼き小籠包のサイズ"><button type="button" class="sz on" onclick="selectSize(this)" aria-pressed="true" data-n="4" data-t="4個 ¥855">4個 ¥855</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="8" data-t="8個 ¥1,710">8個 ¥1,710</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="12" data-t="12個 ¥2,565">12個 ¥2,565</button></div>
-          <div class="adds"><div class="ad" data-add="焼き小籠包"><button type="button" class="add" data-add="焼き小籠包" onclick="addToOrder('焼き小籠包')" aria-label="焼き小籠包をカートに追加">＋ カートに追加</button></div></div>
+          <div class="kago"><div class="kago-row" data-kago="焼き小籠包"><button type="button" class="kago-btn" data-kago="焼き小籠包" onclick="addToOrder('焼き小籠包')" aria-label="焼き小籠包をカートに追加">＋ カートに追加</button></div></div>
           <p class="incart" hidden></p>
         </div>
       </article>
@@ -198,7 +198,7 @@
           <div class="price"><s>¥800</s> <b>¥760</b> <small>/ 4個（税込）</small></div>
           <div class="sizes" role="group" aria-label="肉焼売のサイズ"><button type="button" class="sz on" onclick="selectSize(this)" aria-pressed="true" data-n="4" data-h="4個入：お弁当に・1人前の目安" data-t="4個 ¥760">4個 ¥760</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="8" data-h="8個入：ふたりの食卓に・2人前の目安" data-t="8個 ¥1,520">8個 ¥1,520</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="12" data-h="12個入：家族で・3人前の目安" data-t="12個 ¥2,280">12個 ¥2,280</button></div>
           <p class="sz-hint">4個入：お弁当に・1人前の目安</p>
-          <div class="adds two"><div class="ad" data-add="肉焼売【生冷凍】"><button type="button" class="add" data-add="肉焼売【生冷凍】" onclick="addToOrder('肉焼売【生冷凍】')" aria-label="肉焼売【生冷凍】をカートに追加">＋ 生冷凍</button></div><div class="ad" data-add="肉焼売【調理済み冷凍】"><button type="button" class="add" data-add="肉焼売【調理済み冷凍】" onclick="addToOrder('肉焼売【調理済み冷凍】')" aria-label="肉焼売【調理済み冷凍】をカートに追加">＋ 調理済み</button></div></div>
+          <div class="kago two"><div class="kago-row" data-kago="肉焼売【生冷凍】"><button type="button" class="kago-btn" data-kago="肉焼売【生冷凍】" onclick="addToOrder('肉焼売【生冷凍】')" aria-label="肉焼売【生冷凍】をカートに追加">＋ 生冷凍</button></div><div class="kago-row" data-kago="肉焼売【調理済み冷凍】"><button type="button" class="kago-btn" data-kago="肉焼売【調理済み冷凍】" onclick="addToOrder('肉焼売【調理済み冷凍】')" aria-label="肉焼売【調理済み冷凍】をカートに追加">＋ 調理済み</button></div></div>
           <p class="incart" hidden></p>
         </div>
       </article>
@@ -216,7 +216,7 @@
           <div class="price"><s>¥800</s> <b>¥760</b> <small>/ 4個（税込）</small></div>
           <div class="sizes" role="group" aria-label="海老焼売のサイズ"><button type="button" class="sz on" onclick="selectSize(this)" aria-pressed="true" data-n="4" data-h="4個入：お弁当に・1人前の目安" data-t="4個 ¥760">4個 ¥760</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="8" data-h="8個入：ふたりの食卓に・2人前の目安" data-t="8個 ¥1,520">8個 ¥1,520</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="12" data-h="12個入：家族で・3人前の目安" data-t="12個 ¥2,280">12個 ¥2,280</button></div>
           <p class="sz-hint">4個入：お弁当に・1人前の目安</p>
-          <div class="adds two"><div class="ad" data-add="海老焼売【生冷凍】"><button type="button" class="add" data-add="海老焼売【生冷凍】" onclick="addToOrder('海老焼売【生冷凍】')" aria-label="海老焼売【生冷凍】をカートに追加">＋ 生冷凍</button></div><div class="ad" data-add="海老焼売【調理済み冷凍】"><button type="button" class="add" data-add="海老焼売【調理済み冷凍】" onclick="addToOrder('海老焼売【調理済み冷凍】')" aria-label="海老焼売【調理済み冷凍】をカートに追加">＋ 調理済み</button></div></div>
+          <div class="kago two"><div class="kago-row" data-kago="海老焼売【生冷凍】"><button type="button" class="kago-btn" data-kago="海老焼売【生冷凍】" onclick="addToOrder('海老焼売【生冷凍】')" aria-label="海老焼売【生冷凍】をカートに追加">＋ 生冷凍</button></div><div class="kago-row" data-kago="海老焼売【調理済み冷凍】"><button type="button" class="kago-btn" data-kago="海老焼売【調理済み冷凍】" onclick="addToOrder('海老焼売【調理済み冷凍】')" aria-label="海老焼売【調理済み冷凍】をカートに追加">＋ 調理済み</button></div></div>
           <p class="incart" hidden></p>
         </div>
       </article>
@@ -234,7 +234,7 @@
           <div class="price"><s>¥800</s> <b>¥760</b> <small>/ 4個（税込）</small></div>
           <div class="sizes" role="group" aria-label="肉にら饅頭のサイズ"><button type="button" class="sz on" onclick="selectSize(this)" aria-pressed="true" data-n="4" data-h="4個入：お弁当に・1人前の目安" data-t="4個 ¥760">4個 ¥760</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="8" data-h="8個入：ふたりの食卓に・2人前の目安" data-t="8個 ¥1,520">8個 ¥1,520</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="12" data-h="12個入：家族で・3人前の目安" data-t="12個 ¥2,280">12個 ¥2,280</button></div>
           <p class="sz-hint">4個入：お弁当に・1人前の目安</p>
-          <div class="adds two"><div class="ad" data-add="肉にら饅頭【生冷凍】"><button type="button" class="add" data-add="肉にら饅頭【生冷凍】" onclick="addToOrder('肉にら饅頭【生冷凍】')" aria-label="肉にら饅頭【生冷凍】をカートに追加">＋ 生冷凍</button></div><div class="ad" data-add="肉にら饅頭【調理済み冷凍】"><button type="button" class="add" data-add="肉にら饅頭【調理済み冷凍】" onclick="addToOrder('肉にら饅頭【調理済み冷凍】')" aria-label="肉にら饅頭【調理済み冷凍】をカートに追加">＋ 調理済み</button></div></div>
+          <div class="kago two"><div class="kago-row" data-kago="肉にら饅頭【生冷凍】"><button type="button" class="kago-btn" data-kago="肉にら饅頭【生冷凍】" onclick="addToOrder('肉にら饅頭【生冷凍】')" aria-label="肉にら饅頭【生冷凍】をカートに追加">＋ 生冷凍</button></div><div class="kago-row" data-kago="肉にら饅頭【調理済み冷凍】"><button type="button" class="kago-btn" data-kago="肉にら饅頭【調理済み冷凍】" onclick="addToOrder('肉にら饅頭【調理済み冷凍】')" aria-label="肉にら饅頭【調理済み冷凍】をカートに追加">＋ 調理済み</button></div></div>
           <p class="incart" hidden></p>
         </div>
       </article>
@@ -251,7 +251,7 @@
           <div class="alg"><div class="alg-ics" aria-hidden="true"><span class="alg-ic">小麦</span><span class="alg-ic">えび</span><span class="alg-ic">かに</span></div><p class="alg-tx"><strong>アレルゲン</strong>小麦・えび・かに・豚肉・大豆・鶏肉・りんご・ゼラチン・ごま</p></div>
           <div class="price"><s>¥784</s> <b>¥744</b> <small>/ 2個（税込）</small></div>
           <div class="sizes" role="group" aria-label="ちまきのサイズ"><button type="button" class="sz on" onclick="selectSize(this)" aria-pressed="true" data-n="2" data-t="2個 ¥744">2個 ¥744</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="4" data-t="4個 ¥1,488">4個 ¥1,488</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="6" data-t="6個 ¥2,232">6個 ¥2,232</button></div>
-          <div class="adds"><div class="ad" data-add="ちまき"><button type="button" class="add" data-add="ちまき" onclick="addToOrder('ちまき')" aria-label="ちまきをカートに追加">＋ カートに追加</button></div></div>
+          <div class="kago"><div class="kago-row" data-kago="ちまき"><button type="button" class="kago-btn" data-kago="ちまき" onclick="addToOrder('ちまき')" aria-label="ちまきをカートに追加">＋ カートに追加</button></div></div>
           <p class="incart" hidden></p>
         </div>
       </article>
@@ -268,7 +268,7 @@
           <div class="alg"><div class="alg-ics" aria-hidden="true"><span class="alg-ic">小麦</span><span class="alg-ic">乳</span></div><p class="alg-tx"><strong>アレルゲン</strong>小麦・大豆・乳・豚肉・ごま・ゼラチン</p></div>
           <div class="price"><s>¥540</s> <b>¥513</b> <small>/ 1個（税込）</small></div>
           <div class="sizes" role="group" aria-label="肉まんのサイズ"><button type="button" class="sz on" onclick="selectSize(this)" aria-pressed="true" data-n="1" data-t="1個 ¥513">1個 ¥513</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="2" data-t="2個 ¥1,026">2個 ¥1,026</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="3" data-t="3個 ¥1,539">3個 ¥1,539</button></div>
-          <div class="adds"><div class="ad" data-add="肉まん"><button type="button" class="add" data-add="肉まん" onclick="addToOrder('肉まん')" aria-label="肉まんをカートに追加">＋ カートに追加</button></div></div>
+          <div class="kago"><div class="kago-row" data-kago="肉まん"><button type="button" class="kago-btn" data-kago="肉まん" onclick="addToOrder('肉まん')" aria-label="肉まんをカートに追加">＋ カートに追加</button></div></div>
           <p class="incart" hidden></p>
         </div>
       </article>
@@ -285,7 +285,7 @@
           <div class="alg"><div class="alg-ics" aria-hidden="true"><span class="alg-ic">小麦</span><span class="alg-ic">卵</span><span class="alg-ic">かに</span></div><p class="alg-tx"><strong>アレルゲン</strong>小麦・卵・かに・豚肉・大豆・ゼラチン</p></div>
           <div class="price"><s>¥540</s> <b>¥513</b> <small>/ 1個（税込）</small></div>
           <div class="sizes" role="group" aria-label="角煮バーガーのサイズ"><button type="button" class="sz on" onclick="selectSize(this)" aria-pressed="true" data-n="1" data-t="1個 ¥513">1個 ¥513</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="2" data-t="2個 ¥1,026">2個 ¥1,026</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="3" data-t="3個 ¥1,539">3個 ¥1,539</button></div>
-          <div class="adds"><div class="ad" data-add="角煮バーガー"><button type="button" class="add" data-add="角煮バーガー" onclick="addToOrder('角煮バーガー')" aria-label="角煮バーガーをカートに追加">＋ カートに追加</button></div></div>
+          <div class="kago"><div class="kago-row" data-kago="角煮バーガー"><button type="button" class="kago-btn" data-kago="角煮バーガー" onclick="addToOrder('角煮バーガー')" aria-label="角煮バーガーをカートに追加">＋ カートに追加</button></div></div>
           <p class="incart" hidden></p>
         </div>
       </article>
@@ -302,7 +302,7 @@
           <div class="alg"><div class="alg-ics" aria-hidden="true"><span class="alg-ic">小麦</span><span class="alg-ic">卵</span></div><p class="alg-tx"><strong>アレルゲン</strong>小麦・卵・豚肉・大豆・ごま</p></div>
           <div class="price"><s>¥784</s> <b>¥744</b> <small>/ 2個（税込）</small></div>
           <div class="sizes" role="group" aria-label="チャーシューまんのサイズ"><button type="button" class="sz on" onclick="selectSize(this)" aria-pressed="true" data-n="2" data-t="2個 ¥744">2個 ¥744</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="4" data-t="4個 ¥1,488">4個 ¥1,488</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="6" data-t="6個 ¥2,232">6個 ¥2,232</button></div>
-          <div class="adds"><div class="ad" data-add="チャーシューまん"><button type="button" class="add" data-add="チャーシューまん" onclick="addToOrder('チャーシューまん')" aria-label="チャーシューまんをカートに追加">＋ カートに追加</button></div></div>
+          <div class="kago"><div class="kago-row" data-kago="チャーシューまん"><button type="button" class="kago-btn" data-kago="チャーシューまん" onclick="addToOrder('チャーシューまん')" aria-label="チャーシューまんをカートに追加">＋ カートに追加</button></div></div>
           <p class="incart" hidden></p>
         </div>
       </article>
@@ -318,7 +318,7 @@
           <div class="alg"><p class="alg-tx"><strong>アレルゲン</strong>大豆・ごま<span class="alg-note">※特定原材料8品目には該当なし</span></p></div>
           <div class="price"><s>¥800</s> <b>¥760</b> <small>/ 140g（税込）</small></div>
           <div class="sizes" role="group" aria-label="ザーサイのサイズ"><button type="button" class="sz on" onclick="selectSize(this)" aria-pressed="true" data-l="140g" data-t="140g ¥760">140g ¥760</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-l="280g" data-t="280g ¥1,520">280g ¥1,520</button></div>
-          <div class="adds"><div class="ad" data-add="ザーサイ"><button type="button" class="add" data-add="ザーサイ" onclick="addToOrder('ザーサイ')" aria-label="ザーサイをカートに追加">＋ カートに追加</button></div></div>
+          <div class="kago"><div class="kago-row" data-kago="ザーサイ"><button type="button" class="kago-btn" data-kago="ザーサイ" onclick="addToOrder('ザーサイ')" aria-label="ザーサイをカートに追加">＋ カートに追加</button></div></div>
           <p class="incart" hidden></p>
         </div>
       </article>
@@ -334,7 +334,7 @@
           
           <div class="price"><b>¥4,000</b> <small>/ 1袋30個入（税込）</small></div>
           <div class="sizes" role="group" aria-label="モンゴル茶のサイズ"><button type="button" class="sz on" onclick="selectSize(this)" aria-pressed="true" data-n="1" data-t="1袋 ¥4,000">1袋 ¥4,000</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="2" data-t="2袋 ¥7,500" data-b="お得">2袋 ¥7,500<span class="sz-badge">お得</span></button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="3" data-t="3袋 ¥10,800" data-b="最安">3袋 ¥10,800<span class="sz-badge">最安</span></button></div>
-          <div class="adds"><div class="ad" data-add="モンゴル茶"><button type="button" class="add" data-add="モンゴル茶" onclick="addToOrder('モンゴル茶')" aria-label="モンゴル茶をカートに追加">＋ カートに追加</button></div></div>
+          <div class="kago"><div class="kago-row" data-kago="モンゴル茶"><button type="button" class="kago-btn" data-kago="モンゴル茶" onclick="addToOrder('モンゴル茶')" aria-label="モンゴル茶をカートに追加">＋ カートに追加</button></div></div>
           <p class="incart" hidden></p>
         </div>
       </article>
@@ -960,7 +960,7 @@
 </div>
 
 <script src="https://js.stripe.com/v3/"></script>
-<script src="top.js?v=20261120a" defer></script>
+<script src="top.js?v=20261204a" defer></script>
 
 <!-- Google Analytics (GA4) 測定ID: G-H5MT5P6XZH（今津屋－愛華楼 プロパティ）2026-07-26 有効化。
      掛け替え前のトップと同じ測定ID。手元で開いた時（aikaro.jp 以外）と、「見るだけ」の印（aikaro-preview）を付けた確認用ページでは、
