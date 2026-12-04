@@ -23,7 +23,9 @@ const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'top.js'), 'utf8');
-const html = fs.readFileSync(path.join(root, 'index-a.html'), 'utf8');
+// 掛け替えの後は、新しいページは index.html（掛け替え前は index-a.html）。有る方を読む（tests/test_top_page.cjs と同じ決め方）。
+const PAGE = fs.existsSync(path.join(root, 'index-a.html')) ? 'index-a.html' : 'index.html';
+const html = fs.readFileSync(path.join(root, PAGE), 'utf8');
 const OLD_GOLDEN_PATH = path.join(__dirname, 'fixtures', 'line_items_golden.json');
 const GOLDEN_PATH = path.join(__dirname, 'fixtures', 'top_line_items_golden.json');
 
@@ -43,7 +45,7 @@ const code = [
   segment('  const SHIPPING_DEFAULT_NOTE', '  function resetOrderForm()'),
 ].join('\n');
 
-// ── 本物の index-a.html から注文フォームの行（1品×1入数）を読み取る ──────────────
+// ── 本物のページ（PAGE）から注文フォームの行（1品×1入数）を読み取る ──────────────
 function camel(name) { return name.replace(/-([a-z])/g, (_, c) => c.toUpperCase()); }
 function dataAttrs(tag) {
   const dataset = {};
@@ -183,7 +185,7 @@ function buildCase(spec) {
   return { id: spec.id, payload: h.payload() };
 }
 
-test('注文フォームの行を index-a.html から読めている（1品×1入数の38行・最初は全部隠れている）', () => {
+test('注文フォームの行をページから読めている（1品×1入数の38行・最初は全部隠れている）', () => {
   const rows = parseOrderRows();
   assert.equal(rows.length, 38);
   assert.equal(rows[0].dataset.productName, '焼き小籠包');

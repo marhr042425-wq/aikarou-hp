@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""新しいトップページ（index-a.html・top.js）を、手元で安全に試すための確認用サーバー。
+"""新しいトップページ（掛け替え後は index.html／掛け替え前は index-a.html・top.js）を、手元で安全に試すための確認用サーバー。
 
 本番（催事アプリ・本番の Stripe）へは絶対につながない：
   ・top.js は aikaro.jp 以外で開かれた時、催事アプリの受け口を「いま開いている場所」（＝このサーバー）に見に行く。
@@ -14,7 +14,7 @@
 
 使い方（HPの置き場の根で）:
   python3 scripts/local_preview_server.py --port 8985 --env-file <鍵の紙の場所>
-  → http://127.0.0.1:8985/index-a.html を開く。終わったら Ctrl+C で止める。
+  → http://127.0.0.1:8985/ を開く（掛け替え前は /index-a.html）。終わったら Ctrl+C で止める。
 
 見本の答え:
   ・ポイント照会：電話番号 090-0000-0000 →「確認 太郎様・残高120pt・会員0001・LINE未連携」。ほかの番号は「見つからない」。
@@ -49,9 +49,14 @@ def read_env_keys(path):
     return pk, sk
 
 
+def top_page_name():
+    """新しいトップページのファイル名。掛け替え前は index-a.html、掛け替え後は index.html（有る方）。"""
+    return 'index-a.html' if os.path.exists(os.path.join(ROOT, 'index-a.html')) else 'index.html'
+
+
 def sample_products():
-    """index-a.html の注文フォームの行から、値段の見本を作る（催事アプリの /orders/api/products の代役）。"""
-    html = open(os.path.join(ROOT, 'index-a.html'), encoding='utf-8').read()
+    """新しいトップページの注文フォームの行から、値段の見本を作る（催事アプリの /orders/api/products の代役）。"""
+    html = open(os.path.join(ROOT, top_page_name()), encoding='utf-8').read()
     products, seen = [], set()
     for m in re.finditer(r'<div class="order-product-row pk has-size" data-product-name="([^"]+)" data-price="(\d+)" data-unit="([^"]+)"'
                          r' data-base-pieces="\d+" data-multiplier="1" data-orig-price="(\d+)"', html):
@@ -166,7 +171,7 @@ def main():
     else:
         print('Stripe：鍵なし（カードの入力欄は出ません）')
     server = ThreadingHTTPServer((args.bind, args.port), Handler)
-    print('開く場所： http://%s:%d/index-a.html  （止めるには Ctrl+C）' % (args.bind, args.port))
+    print('開く場所： http://%s:%d/%s  （止めるには Ctrl+C）' % (args.bind, args.port, '' if top_page_name() == 'index.html' else top_page_name()))
     try:
         server.serve_forever()
     except KeyboardInterrupt:

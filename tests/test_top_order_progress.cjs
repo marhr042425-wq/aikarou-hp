@@ -110,7 +110,9 @@ test('動きを減らす設定では即時移動する', () => {
   assert.equal(page.effects[3][2], 'auto');
 });
 test('HTMLは通常リンクのフォールバックと送信の独立性を保つ', () => {
-  const html = fs.readFileSync(path.join(root, 'index-a.html'), 'utf8');
+  // 掛け替えの後は index.html（掛け替え前は index-a.html）。有る方を読む。
+  const page = fs.existsSync(path.join(root, 'index-a.html')) ? 'index-a.html' : 'index.html';
+  const html = fs.readFileSync(path.join(root, page), 'utf8');
   assert.match(html, /<a class="btn btn-red" href="#orderItems" onclick="proceedToOrder\(event\)"><span class="cb-t">注文へ進む<\/span>/);
   assert.match(html, /<button type="submit" class="submit" id="orderSubmitBtn" disabled>注文内容を確認する<\/button>/);
   assert.match(html, /id="orderTotalBox" aria-label="合計金額" tabindex="-1"/);

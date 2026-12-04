@@ -1009,6 +1009,14 @@
   let mountedPayloadJson = ''; // いま表示中のカード入力欄（PaymentIntent）が対応している注文内容
   let cardRemountTimer = null; // 注文内容変更時の再マウント用（連打・入力中対策のデバウンス）
   let cardChargeQuote = null; // 確認画面でもサーバーが返した請求額を照合する
+  let cardPrepActive = 0; // 走っているカード欄の準備の数（「注文内容を確認する」が終わりを待つため）
+  let cardPrepIdleWaiters = [];
+  function whenCardPrepIdle() {
+    return cardPrepActive ? new Promise(resolve => cardPrepIdleWaiters.push(resolve)) : Promise.resolve();
+  }
+  // いま出ているお支払い欄に、番号などが打ち終わっているか（Stripe の欄の change の complete で知る）。
+  // el が今の stripePaymentElement と違う時（作り直した・まだ一度も知らせが無い）は「まだ」の扱い。
+  let cardInputState = { el: null, complete: false, empty: true, type: '', ready: false };
 
   function getStripe() {
     if (!stripeInstance && window.Stripe && HP_CONFIG.stripeKey) {
@@ -1140,6 +1148,202 @@
     orderFormEl.addEventListener('input', scheduleCardRemount);
     orderFormEl.addEventListener('change', scheduleCardRemount);
     orderFormEl.addEventListener('click', scheduleCardRemount);
+  }
+
+  // ── カード欄の準備（create-intent）は、お客様情報を打ち終わってから（2026-11-20 社長承認）──
+  // このページはお支払いの最初の選択がカードなので、何もしないと住所を打っている途中
+  // （郵便番号→番地→建物名）で準備が何度も走り、そのたびに催事アプリの注文番号が1つ進む
+  // （銀行振込1件で番号が4つ進んでいた）。そこで、次のどちらかになるまで準備を待たせる：
+  //   ・お届け先（番地まで）が揃い、注文フォームの記入欄（文字の欄・選ぶ欄）から離れた
+  //   ・「注文内容を確認する」を押した
+  // カードの入力欄はフォームの一番下（備考の下）なので、記入欄を全部打ち終えて離れた時に1回だけ準備する。
+  // 上から順に打って途中で銀行振込・代引きを選ぶお客様には、準備が走らない。
+  // 待たせるのは mountCardPaymentElement の入口だけ。app.js と同じお金の関数（updateCardPaymentUI・
+  // scheduleCardRemount など）には手を入れていない（いつ・何度呼ばれても、待つ間は催事アプリに尋ねない）。
+  const CARD_PREP_REQUIRED_IDS = ['orderName', 'orderPhone', 'orderZip', 'orderAddress', 'orderBanchi'];
+  const CARD_PREP_WAIT_MSG = 'お届け先（番地まで）などのご入力が終わり、入力欄から離れると、ここにお支払い欄が表示されます。';
+  const CARD_PREP_NOT_TYPING = ['button', 'submit', 'reset', 'checkbox', 'radio', 'hidden', 'image', 'file'];
+  let cardPrepAsked = false; // 「注文内容を確認する」を押した＝打ち終わった合図（また打ち始めたら戻す）
+
+  // いま注文フォームの記入欄（文字を打つ欄・選ぶ欄）の中にいるか。ボタン・カード欄（Stripe の枠）は記入欄ではない。
+  function isTypingInOrderForm(el) {
+    if (!el || !orderFormEl || el === orderFormEl || !orderFormEl.contains(el)) return false;
+    const tag = String(el.tagName || '').toUpperCase();
+    if (tag === 'SELECT' || tag === 'TEXTAREA') return true;
+    if (tag !== 'INPUT') return false;
+    return CARD_PREP_NOT_TYPING.indexOf(String(el.type || 'text').toLowerCase()) === -1;
+  }
+
+  // 待つ理由があればその案内文、無ければ ''。
+  function cardPrepWaitReason() {
+    if (cardPrepAsked) return '';
+    const missing = CARD_PREP_REQUIRED_IDS.some(id => {
+      const el = document.getElementById(id);
+      return !el || !String(el.value || '').trim();
+    });
+    if (missing) return CARD_PREP_WAIT_MSG;
+    if (isTypingInOrderForm(document.activeElement)) return CARD_PREP_WAIT_MSG;
+    return '';
+  }
+
+  // 同じ中身の準備が走っている間は、もう1回は尋ねない（欄から離れた直後に「確認する」を押すと2回走っていた）。
+  // 準備の途中で中身が変わったら、古い方の答えは使わない（新しい方だけを入力欄にする）。
+  let cardPrepInFlightJson = '';
+  let cardPrepSeq = 0;
+
+  if (orderFormEl) {
+    // 欄から離れた時に、準備してよくなったかを見直す（離れた先が決まってから見るため一拍おく）
+    orderFormEl.addEventListener('focusout', () => setTimeout(scheduleCardRemount, 0));
+    orderFormEl.addEventListener('input', () => { cardPrepAsked = false; });
+    // 「注文内容を確認する」（Enter での送信も含む）は handleOrderSubmit より先に拾う
+    document.addEventListener('submit', event => {
+      if (event.target === orderFormEl) cardPrepAsked = true;
+      if (event.target === orderFormEl) waitCardPrepOnSubmit(event);
+    }, true);
+  }
+
+  // ── 「注文内容を確認する」は、押せば必ず1歩先へ（2026-11-20 社長承認）──
+  // カード払いで、まだお支払い欄の準備ができていない時（備考などから離れずにそのまま押した時）は、
+  // 押した所で準備を始め、終わるのを待ってから確認画面へ進む（2回押さなくてよい）。
+  // 準備が済んでもカード番号がまだの時は、確認画面ではなくカード欄へ案内する（guideToCardInput）。
+  // 準備に失敗した時は、その失敗の案内（updateCardPaymentUI が出す）のまま止まる。
+  // 確認画面へ進む所の守り（getOrderReviewDetails の中身と金額の一致）はそのまま通る。
+  // 待つのは、準備さえ済めば確認画面へ進める時だけ。それ以外（空き欄・金額不足・送料別途など）は
+  // これまで通り handleOrderSubmit に渡して、いつもの案内を出す。
+  const CARD_PREP_BUSY_MSG = 'お支払い欄を準備しています。少しお待ちください…';
+  const CARD_PREP_BUSY_LABEL = 'お支払い欄を準備中…';
+  let cardPrepSubmitWaiting = false;
+
+  // 確認画面へ進む前に、カード払いで足りないもの：
+  //   'prep'   … お支払い欄がまだ今の中身で準備されていない（準備を待ってから進む）
+  //   'number' … 準備は済んだが、カード番号などがまだ（確認画面へは進まず、カード欄へ案内）
+  //   ''       … 何も無い（カード以外・空き欄・金額不足・送料別途もここ＝いつもの handleOrderSubmit の案内に任せる）
+  function cardReviewBlocker() {
+    const paymentSelect = document.getElementById('orderPayment');
+    if (!paymentSelect || paymentSelect.value !== 'credit') return '';
+    if (!orderFormEl.checkValidity()) return '';
+    const subtotal = getOrderSubtotal();
+    if (subtotal < MIN_ORDER_SUBTOTAL) return '';
+    const ship = calcShipping(subtotal);
+    if (shippingAddressPending || !ship.pref || ship.separate) return '';
+    const payload = buildOrderPayload();
+    if (!payload.items.length || !String(payload.name).trim() || !String(payload.phone).trim()) return '';
+    if (!(stripePaymentElement && cardChargeQuote && mountedPayloadJson === JSON.stringify(payload))) return 'prep';
+    return isCardInputComplete() ? '' : 'number';
+  }
+
+  // ── カード番号が空（または途中）なら、確認画面へは進まずカード欄へ（2026-11-20 社長承認）──
+  // 下の帯の「空き欄へ」と同じ考え。番号を打ってから押せば、1回で確認画面が開く。
+  // 打ち終わったかは Stripe の欄の change の complete で知る（PayPay を選んだ時は番号が無いので、そのまま complete になる）。
+  const CARD_NUMBER_MSG = 'カード番号をご入力ください';
+
+  function isCardInputComplete() {
+    return !!stripePaymentElement && cardInputState.el === stripePaymentElement && cardInputState.complete;
+  }
+
+  // 案内はカード欄のすぐ上（id="cardNumberHint"）に出す。下の案内の所（cardPaymentError）は欄が縦に長いと画面の外になるため。
+  function showCardNumberHint(on) {
+    const hint = document.getElementById('cardNumberHint');
+    if (!hint) {   // 置き場が無い時は、いつもの案内の所に
+      if (on) showCardError(CARD_NUMBER_MSG);
+      else if ((document.getElementById('cardPaymentError') || {}).textContent === CARD_NUMBER_MSG) clearCardError();
+      return;
+    }
+    hint.textContent = on ? CARD_NUMBER_MSG : '';
+    hint.style.display = on ? '' : 'none';
+  }
+
+  function watchCardInput(element) {
+    cardInputState = { el: element, complete: false, empty: true, type: '', ready: false };
+    showCardNumberHint(false);   // 作り直した欄では、前の案内を消す（押した時にまた出す）
+    element.on('ready', () => { if (cardInputState.el === element) cardInputState.ready = true; });
+    element.on('change', ev => {
+      if (cardInputState.el !== element || !ev) return;
+      cardInputState.complete = !!ev.complete;
+      cardInputState.empty = !!ev.empty;
+      cardInputState.type = (ev.value && ev.value.type) || '';
+      if (ev.complete) showCardNumberHint(false);
+    });
+  }
+
+  // カード欄までやさしく動かし、打てる状態にする（動きを減らす設定の人には、アニメなしで飛ぶ）。
+  // 動いている途中にお客様が自分で画面を動かした・打ち始めた時は、注目は移さない。
+  function guideToCardInput() {
+    const element = stripePaymentElement;
+    const box = document.getElementById('cardPaymentBox');
+    showCardNumberHint(true);
+    if (!box) return;
+    const reduce = prefersReducedMotion();
+    // 枠の頭（見出し・ご請求額・案内・カード番号）が見えるように。カード欄は Link の欄で縦に長いので、真ん中合わせにしない。
+    box.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    let moved = false;
+    const onMove = () => { moved = true; };
+    ['touchstart', 'wheel', 'keydown'].forEach(name => window.addEventListener(name, onMove, { passive: true, once: true }));
+    const focusCard = () => {
+      if (moved || element !== stripePaymentElement || isOrderReviewOpen()) return;
+      try { element.focus(); } catch (err) { /* 欄に注目を移せない端末もある（画面は動いている） */ }
+    };
+    // なめらかな移動が終わってから注目を移す（先に移すと、ブラウザが途中で飛ばしてしまう）
+    const later = () => setTimeout(focusCard, reduce ? 0 : 650);
+    if (cardInputState.el === element && cardInputState.ready) later();
+    else if (element) element.on('ready', later);
+  }
+
+  function showCardPrepBusy(on) {
+    const btn = document.getElementById('orderSubmitBtn');
+    const label = document.querySelector('#floatingCart .cb-t');
+    if (on) {
+      if (btn) { btn.textContent = CARD_PREP_BUSY_LABEL; btn.setAttribute('aria-busy', 'true'); }
+      if (label && cartBarConfirm) label.textContent = CARD_PREP_BUSY_LABEL;
+      return;
+    }
+    if (btn) {
+      btn.removeAttribute('aria-busy');
+      if (btn.textContent === CARD_PREP_BUSY_LABEL) btn.textContent = '注文内容を確認する';
+    }
+    if (label && label.textContent === CARD_PREP_BUSY_LABEL) {
+      label.innerHTML = cartBarConfirm ? '<span class="nw">注文内容を</span><span class="nw">確認する</span>' : '注文へ進む';
+    }
+    const cardError = document.getElementById('cardPaymentError');
+    if (cardError && cardError.textContent === CARD_PREP_BUSY_MSG) clearCardError();
+  }
+
+  function waitCardPrepOnSubmit(event) {
+    if (orderSubmissionInProgress) return;
+    if (cardPrepSubmitWaiting) {   // 待っている間にもう一度押された：同じ準備を待つだけ
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    updateTotal();
+    const blocker = cardReviewBlocker();
+    if (blocker === 'number') {   // 準備済みで番号がまだ → 確認画面へは進まず、カード欄へ
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      guideToCardInput();
+      return;
+    }
+    if (blocker !== 'prep') return;   // 番号まで済み・カード以外・空き欄など → いつもの道
+    event.preventDefault();
+    event.stopImmediatePropagation();   // handleOrderSubmit（onsubmit）は、準備が終わってから呼ぶ
+    cardPrepSubmitWaiting = true;
+    showCardPrepBusy(true);
+    updateCardPaymentUI();   // 準備を始める（同じ中身の準備が走っていれば、それに相乗り）
+    const cardError = document.getElementById('cardPaymentError');
+    if (cardPrepActive && cardError && cardError.style.display === 'none') showCardError(CARD_PREP_BUSY_MSG);
+    whenCardPrepIdle().then(() => {
+      cardPrepSubmitWaiting = false;
+      showCardPrepBusy(false);
+      if (orderSubmissionInProgress || isOrderReviewOpen()) return;
+      if (!stripePaymentElement) {   // 準備に失敗した：失敗の案内のところを見せて止まる
+        const box = document.getElementById('cardPaymentBox');
+        if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      if (isTypingInOrderForm(document.activeElement)) return;   // 待つ間にまた打ち始めた
+      if (!isCardInputComplete()) { guideToCardInput(); return; }   // 出たばかりの欄＝番号はこれから
+      handleOrderSubmit({ preventDefault() {} });   // 「注文内容を確認する」を押したのと同じ道（守りも通る）
+    });
   }
 
   function buildOrderPayload() {
@@ -1437,30 +1641,63 @@
   }
 
   async function mountCardPaymentElement(orderData) {
+    // 走っている準備を数える（0 になったら、待っている「注文内容を確認する」に知らせる）
+    cardPrepActive++;
+    try {
+      return await createCardPaymentElement(orderData);
+    } finally {
+      cardPrepActive--;
+      if (!cardPrepActive) {
+        const waiters = cardPrepIdleWaiters;
+        cardPrepIdleWaiters = [];
+        waiters.forEach(resolve => resolve());
+      }
+    }
+  }
+
+  async function createCardPaymentElement(orderData) {
     // 手元（テスト用の鍵が無い時）・確認用ページでは、お支払い欄を作らない（催事アプリにも尋ねない）。
     await HP_CONFIG.ready;
     if (!HP_CONFIG.stripeKey) throw new Error(HP_CONFIG.blockedMessage);
+    // お客様情報を打っている途中は、催事アプリに尋ねない（尋ねるたびに注文番号が1つ進むため）。
+    // 古い入力欄は中身（金額・お届け先）が合わなくなっているので片付けて、案内だけ出す。
+    const waitReason = cardPrepWaitReason();
+    if (waitReason) {
+      unmountCardPaymentElement();
+      throw new Error(waitReason);
+    }
     const stripe = getStripe();
     if (!stripe) {
       throw new Error('決済モジュールの読み込みに失敗しました。ページを再読み込みしてください。'
         + '（広告ブロッカー等の拡張機能が原因の場合があります）');
     }
+    const orderJson = JSON.stringify(orderData);
+    if (cardPrepInFlightJson === orderJson) return; // 同じ中身の準備が走っている最中
+    const seq = ++cardPrepSeq;
+    cardPrepInFlightJson = orderJson;
     let res;
+    let data;
     try {
-      res = await fetch(PAYMENT_API_BASE + '/create-intent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(orderData),
-      });
-    } catch (err) {
-      // ネットワークエラー（"Failed to fetch"）を日本語で分かる文言に置き換える
-      throw new Error('通信エラーでカード決済の準備ができませんでした。電波状況をご確認のうえ、もう一度お試しください。');
+      try {
+        res = await fetch(PAYMENT_API_BASE + '/create-intent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: orderJson,
+        });
+      } catch (err) {
+        // ネットワークエラー（"Failed to fetch"）を日本語で分かる文言に置き換える
+        throw new Error('通信エラーでカード決済の準備ができませんでした。電波状況をご確認のうえ、もう一度お試しください。');
+      }
+      if (seq !== cardPrepSeq) return; // 準備の途中で中身が変わった（新しい方が入力欄になる）
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || '決済の準備に失敗しました');
+      }
+      data = await res.json();
+      if (seq !== cardPrepSeq) return;
+    } finally {
+      if (cardPrepInFlightJson === orderJson) cardPrepInFlightJson = '';
     }
-    if (!res.ok) {
-      const errBody = await res.json().catch(() => ({}));
-      throw new Error(errBody.error || '決済の準備に失敗しました');
-    }
-    const data = await res.json();
     // 古い入力欄が残っていたら破棄してから新しく作る（金額変更時の再マウント）
     unmountCardPaymentElement();
     currentClientSecret = data.client_secret;
@@ -1483,8 +1720,9 @@
       },
     });
     stripePaymentElement = stripeElements.create('payment');
+    watchCardInput(stripePaymentElement);
     stripePaymentElement.mount('#payment-element');
-    mountedPayloadJson = JSON.stringify(orderData);
+    mountedPayloadJson = orderJson;
     // サーバーが確定した「実際にカードへ請求される金額」を必ず画面に出す。
     // ポイント利用分はサーバー側で差し引かれている（2026-07-26 修正）。
     if (typeof data.amount === 'number') {

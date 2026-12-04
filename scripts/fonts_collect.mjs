@@ -6,7 +6,7 @@
 //
 // 使い方（HPの置き場の根で。外へは通信しない）:
 //   1) 確認用サーバーを立てる:  python3 scripts/local_preview_server.py --port 8985
-//   2) 字を集める:            PW=<playwright の場所> node scripts/fonts_collect.mjs http://127.0.0.1:8985/index-a.html fonts/chars.json
+//   2) 字を集める:            PW=<playwright の場所> node scripts/fonts_collect.mjs http://127.0.0.1:8985/ fonts/chars.json   （掛け替え前は …/index-a.html）
 //   3) 書体を作り直す:         python3 scripts/fonts_subset.py fonts/chars.json <元の書体の場所> fonts
 //      （元の書体＝ShipporiMinchoB1-Medium.ttf / -ExtraBold.ttf。SIL Open Font License。fonttools と brotli が要る）
 //   4) 確認用サーバーを止める。

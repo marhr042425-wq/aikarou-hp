@@ -73,7 +73,9 @@ test('動きを減らす設定では即時移動する', () => {
   assert.equal(page.effects[3][2], 'auto');
 });
 test('HTMLは通常リンクのフォールバックと送信の独立性を保つ', () => {
-  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  // 掛け替えの後は、前のトップは tests/fixtures/index-old.html に控えてある。有ればそれを、無ければ index.html を読む。
+  const oldPage = path.join(__dirname, 'fixtures', 'index-old.html');
+  const html = fs.readFileSync(fs.existsSync(oldPage) ? oldPage : path.join(root, 'index.html'), 'utf8');
   assert.match(html, /class="floating-cart-btn" href="#orderForm" onclick="proceedToOrder\(event\)"/);
   assert.match(html, /<button type="submit" class="order-submit-btn" id="orderSubmitBtn"/);
   assert.match(html, /id="orderTotalBox" tabindex="-1"/);
