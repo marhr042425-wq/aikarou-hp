@@ -2560,6 +2560,31 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) stopShippingConfetti(); });
   })();
 
+  // 代金引換を選べない間は、一覧から本当に外す（2026-12-04 社長決定）。
+  // iPhone の Safari は <option> の display:none を無視して灰色で見せてしまうため。
+  // updatePaymentOptions（今の app.js と同じ決まり・見張り対象）は触らず、
+  // codOption の disabled の変化を見て、見えない置き場と一覧の間を出し入れする。
+  // 置き場も document の中なので getElementById('codOption') はいつでも見つかる。
+  (function () {
+    const codOption = document.getElementById('codOption');
+    const paymentSelect = document.getElementById('orderPayment');
+    if (!codOption || !paymentSelect || typeof MutationObserver === 'undefined') return;
+    const parking = document.createElement('select');
+    parking.hidden = true;
+    parking.setAttribute('aria-hidden', 'true');
+    parking.tabIndex = -1;
+    document.body.appendChild(parking);
+    function placeCodOption() {
+      if (codOption.disabled) {
+        if (codOption.parentNode !== parking) parking.appendChild(codOption);
+      } else if (codOption.parentNode !== paymentSelect) {
+        paymentSelect.appendChild(codOption);
+      }
+    }
+    new MutationObserver(placeCodOption).observe(codOption, { attributes: true, attributeFilter: ['disabled'] });
+    placeCodOption();
+  })();
+
   // 最初の1回：お支払い方法の最初の選択（クレジットカード・PayPay）に合わせて、
   // 代金引換の出し分け・合計・お支払い欄の案内・カートの見た目を作る。
   updatePaymentOptions();
