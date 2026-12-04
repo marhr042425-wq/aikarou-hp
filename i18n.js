@@ -136,11 +136,11 @@
     '調理済み': ['Precooked', '已熟制', '조리 완료', 'Đã nấu chín'],
     '生冷凍：凍ったまま15分蒸して出来上がり': ['Frozen raw: steam from frozen for 15 minutes and they are ready', '冷冻生制：无需解冻，直接蒸15分钟即可', '생냉동: 언 상태 그대로 15분 찌면 완성', 'Đông lạnh sống: để nguyên đông lạnh, hấp 15 phút là xong'],
     '調理済み：電子レンジ500Wで1分温める': ['Precooked: heat in a 500W microwave for 1 minute', '已熟制：用微波炉500W加热1分钟', '조리 완료: 전자레인지 500W로 1분 데우기', 'Đã nấu chín: hâm bằng lò vi sóng 500W trong 1 phút'],
-    '調理済み：凍ったまま油も水も使わず、フライパンで焼くだけ（電子レンジ500Wで1分でも）': [
-      'Precooked: just pan-fry from frozen, with no oil or water (or heat in a 500W microwave for 1 minute)',
-      '已熟制：无需解冻，不加油和水，用平底锅煎一下即可（也可用微波炉500W加热1分钟）',
-      '조리 완료: 언 상태 그대로 기름도 물도 쓰지 않고 프라이팬에 굽기만 하면 됩니다(전자레인지 500W로 1분 데워도 됩니다)',
-      'Đã nấu chín: để nguyên đông lạnh, không cần dầu hay nước, chỉ cần áp chảo (hoặc hâm bằng lò vi sóng 500W trong 1 phút)'],
+    '調理済み：凍ったまま油も水も使わず、フライパンで中火5〜6分焼くだけ（電子レンジ500Wで1分でも）': [
+      'Precooked: just pan-fry from frozen over medium heat for 5–6 min, with no oil or water (or heat in a 500W microwave for 1 minute)',
+      '已熟制：无需解冻，不加油和水，用平底锅中火煎5～6分钟即可（也可用微波炉500W加热1分钟）',
+      '조리 완료: 언 상태 그대로 기름도 물도 쓰지 않고 프라이팬에 중불로 5~6분 굽기만 하면 됩니다(전자레인지 500W로 1분 데워도 됩니다)',
+      'Đã nấu chín: để nguyên đông lạnh, không cần dầu hay nước, chỉ cần áp chảo lửa vừa trong 5–6 phút (hoặc hâm bằng lò vi sóng 500W trong 1 phút)'],
     '生冷凍：凍ったままフライパンで蒸し焼き': ['Frozen raw: steam-fry from frozen in a frying pan', '冷冻生制：无需解冻，直接用平底锅焖煎', '생냉동: 언 상태 그대로 프라이팬에서 찌듯이 굽기', 'Đông lạnh sống: để nguyên đông lạnh, chiên hấp bằng chảo'],
     '＋ カートに追加': ['+ Add to cart', '＋ 加入购物车', '＋ 장바구니에 담기', '+ Thêm vào giỏ'],
 
@@ -179,11 +179,11 @@
       '※ 使用小烤箱或平底锅时，加热过久表面可能会烤出焦色',
       '※ 토스터나 프라이팬은 너무 오래 가열하면 겉이 노릇하게 구워질 수 있습니다',
       '* Với lò nướng hoặc chảo, nếu làm nóng quá lâu, mặt bánh có thể bị xém vàng'],
-    '※ 肉にら饅頭（調理済み）は、凍ったまま（解凍なし）、油も水も使わずにフライパンで両面を焼くだけでも召し上がれます': [
-      '* Precooked pork & chive dumplings can also be enjoyed by simply pan-frying both sides from frozen (no thawing), with no oil or water',
-      '※ 猪肉韭菜饼（已熟制）无需解冻，不加油和水，直接用平底锅将两面煎一下，也可食用',
-      '※ 고기 부추만두(조리 완료)는 언 상태 그대로(해동 없이) 기름도 물도 쓰지 않고 프라이팬에 양면을 굽기만 해도 드실 수 있습니다',
-      '* Bánh hẹ nhân thịt (đã nấu chín) cũng có thể dùng bằng cách để nguyên đông lạnh (không rã đông), không cần dầu hay nước, chỉ cần áp chảo hai mặt'],
+    '※ 肉にら饅頭（調理済み）は、凍ったまま（解凍なし）、油も水も使わずに、フライパンで中火5〜6分、両面を焼くだけでも召し上がれます': [
+      '* Precooked pork & chive dumplings can also be enjoyed by simply pan-frying both sides from frozen (no thawing) over medium heat for 5–6 min, with no oil or water',
+      '※ 猪肉韭菜饼（已熟制）无需解冻，不加油和水，直接用平底锅中火将两面煎5～6分钟，也可食用',
+      '※ 고기 부추만두(조리 완료)는 언 상태 그대로(해동 없이) 기름도 물도 쓰지 않고 프라이팬에 중불로 5~6분 양면을 굽기만 해도 드실 수 있습니다',
+      '* Bánh hẹ nhân thịt (đã nấu chín) cũng có thể dùng bằng cách để nguyên đông lạnh (không rã đông), không cần dầu hay nước, chỉ cần áp chảo hai mặt với lửa vừa trong 5–6 phút'],
     'フライパンに油を引き、にら饅頭を<strong>凍ったまま</strong>並べる': [
       'Oil a frying pan and arrange the chive dumplings in it <strong>while still frozen</strong>',
       '平底锅内抹油，将韭菜饼<strong>无需解冻</strong>直接摆入',
