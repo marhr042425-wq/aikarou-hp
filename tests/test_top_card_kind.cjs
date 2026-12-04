@@ -202,6 +202,28 @@ test('違いの一文：温め方の章の言い回しから。書かない言�
   for (const w of ['凍ったまま', '15分', '蒸して出来上がり', '蒸し焼き', 'フライパン', '電子レンジ', '500Wで', '1分', '温める']) assert(cookText.includes(w), w);
 });
 
+// 肉にら饅頭の調理済みは「油も水も使わず、凍ったまま焼くだけ」（2026-12-04 社長の指示）。
+// 火加減・時間の数字は社長からもらっていないので書かない（レンジの 500W・1分 だけ）。
+test('肉にら饅頭の調理済み：焼くだけの案内がカードと温め方の章にある。数字は足していない', () => {
+  const { card } = page();
+  const rei = card('p04').querySelectorAll('.kd')[1].getAttribute('data-h');
+  for (const w of ['調理済み：', '凍ったまま', '油も水も使わず', 'フライパン', '焼くだけ', '電子レンジ500Wで1分']) assert(rei.includes(w), w);
+  assert.deepEqual(rei.match(/\d+/g), ['500', '1'], '焼き方に数字（火加減・時間）を足さない');
+  // 焼売の調理済みは今までどおり（焼く案内は肉にら饅頭だけ）
+  for (const id of ['p02', 'p03']) assert.equal(card(id).querySelectorAll('.kd')[1].getAttribute('data-h'), '調理済み：電子レンジ500Wで1分温める');
+  // 温め方の章：「調理済商品の温め方」の中に、調理済みのものだと分かる形で
+  const ck1 = html.slice(html.indexOf('id="ck1"'), html.indexOf('</details>', html.indexOf('id="ck1"')));
+  const note = (ck1.match(/<p class="ck-note" data-i18n>(※ 肉にら饅頭[^<]*)<\/p>/) || [])[1];
+  assert(note, '調理済商品の温め方に、肉にら饅頭の焼き方の一文が無い');
+  for (const w of ['（調理済み）', '凍ったまま', '解凍なし', '油も水も使わず', 'フライパン', '両面を焼く']) assert(note.includes(w), w);
+  assert.doesNotMatch(note, /\d/, '数字（火加減・時間）を足さない');
+  for (const w of ['手作り', '手包み', '不使用', '無添加']) assert(!note.includes(w), w);
+  // 生冷凍の焼き方（蒸し焼き）の手順は変えていない
+  const ck2 = html.slice(html.indexOf('id="ck2"'), html.indexOf('</details>', html.indexOf('id="ck2"')));
+  assert.match(ck2, /フライパンに油を引き/); assert.match(ck2, /フタをして蒸し焼き/);
+  assert.doesNotMatch(ck2, /調理済み/);
+});
+
 // ── 動き ──────────────
 test('種類×サイズの全組み合わせ：押すと注文フォームの正しい行が1つ増える', () => {
   for (const [id, name] of Object.entries(KIND_CARDS)) {
