@@ -164,6 +164,22 @@
     if (card) renderCard(card);
   }
 
+  // メニューカードの「生冷凍｜調理済み」を押したとき（2026-12-04 社長承認 案2）。サイズと同じ見た目・同じ動き。
+  // カートの中身は変えない。選んだ種類の「カートに追加」（または「− 数 ＋」）だけを出す。
+  // 種類のボタンの順番＝カードの .kago-row の順番（生冷凍・調理済みの順）。
+  function selectKind(btn) {
+    const wrap = btn.closest('.kinds');
+    if (!wrap) return;
+    wrap.querySelectorAll('.kd').forEach(b => {
+      b.classList.remove('on');
+      b.setAttribute('aria-pressed', 'false');
+    });
+    btn.classList.add('on');
+    btn.setAttribute('aria-pressed', 'true');
+    const card = btn.closest('.card');
+    if (card) renderCard(card);
+  }
+
   // 注文フォームの行は「1品×1入数」で決め打ち（2026-11 A案）。行の中で入数は切り替えない。
   // 同じ品の 4個入 と 8個入 は別の行なので、同時にカートに入れられる。
   // 行の価格テキスト（入数の札＋「¥1,600 → ¥1,520（税込）」）を、行の値段から書き直す（価格同期のあと）
@@ -379,15 +395,21 @@
     const index = Math.max(sizes.indexOf(on), 0);
     const hint = card.querySelector('.sz-hint');
     if (hint && on && on.dataset.h) hint.textContent = on.dataset.h;
+    // 種類（生冷凍｜調理済み）がある品：選んである種類の置き場だけを出す。違いの一文も選んである方だけ。
+    const kinds = Array.prototype.slice.call(card.querySelectorAll('.kd'));
+    const kindOn = Math.max(kinds.indexOf(card.querySelector('.kd.on')), 0);
+    const kindHint = card.querySelector('.kd-hint');
+    if (kindHint && kinds[kindOn] && kinds[kindOn].dataset.h) kindHint.textContent = kinds[kindOn].dataset.h;
     const incart = card.querySelector('.incart');
     const ads = card.querySelectorAll('.kago-row');
     let count = 0, last = null, selected = false;
     if (incart) incart.textContent = '';
-    ads.forEach(ad => {
+    ads.forEach((ad, k) => {
       const name = ad.dataset.kago;
       const addBtn = ad.querySelector('.kago-btn');
       let stp = ad.querySelector('.stp');
-      const tag = ads.length > 1 && addBtn ? addBtn.textContent.replace(/^＋\s*/, '') : '';
+      if (kinds.length) ad.hidden = k !== kindOn;
+      const tag = ads.length > 1 && kinds[k] ? kinds[k].textContent.trim() : '';
       if (!stp) {
         // その場の「− 数 ＋」を、追加ボタンの置き場の中に作っておく（数が入るまでは隠す）
         stp = document.createElement('div');
@@ -2172,6 +2194,13 @@
     // メニューカードの入数選びも先頭（基準サイズ）に戻す
     document.querySelectorAll('.card .sizes').forEach(wrap => {
       wrap.querySelectorAll('.sz').forEach((b, i) => {
+        b.classList.toggle('on', i === 0);
+        b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+      });
+    });
+    // 種類（生冷凍｜調理済み）も先頭（生冷凍）に戻す
+    document.querySelectorAll('.card .kinds').forEach(wrap => {
+      wrap.querySelectorAll('.kd').forEach((b, i) => {
         b.classList.toggle('on', i === 0);
         b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
       });

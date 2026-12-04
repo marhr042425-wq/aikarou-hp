@@ -196,10 +196,10 @@ picture{display:contents}
 .price s{color:var(--old);font-size:20px}
 .price b{font-family:var(--serif);font-weight:800;font-size:38px;line-height:1;color:var(--gold)}
 .price small{font-size:16px;color:var(--mut)}
-.sizes{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.sz{flex:1 1 auto;min-height:48px;padding:0 10px;border:1px solid var(--edge);border-radius:3px;font-size:16px;white-space:nowrap;transition:background .25s,color .25s,border-color .25s}
-.sz:hover,.os:hover{border-color:var(--gold)}
-.sz.on,.os.on{background:var(--gold);border-color:var(--gold);color:var(--night);font-weight:700}
+.sizes,.kinds{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.sz,.kd{flex:1 1 auto;min-height:48px;padding:0 10px;border:1px solid var(--edge);border-radius:3px;font-size:16px;white-space:nowrap;transition:background .25s,color .25s,border-color .25s}
+.sz:hover,.kd:hover,.os:hover{border-color:var(--gold)}
+.sz.on,.kd.on,.os.on{background:var(--gold);border-color:var(--gold);color:var(--night);font-weight:700}
 .sz-badge{font-size:16px;font-weight:700;line-height:1.3;background:var(--red);color:#fff;border-radius:999px;padding:0 9px;margin-left:6px}
 .kago{display:flex;gap:8px;margin-top:10px}
 .kago-btn{flex:1;min-height:54px;border-radius:3px;background:var(--red);color:#fff;font-size:16px;font-weight:700;letter-spacing:.06em;transition:background .25s,transform .15s}
@@ -577,7 +577,7 @@ html{scroll-padding-bottom:120px}
   .ship>p+p{margin-top:8px}
   /* 注文の行：1段目＝品名と数量、2段目＝値段、3段目＝入数と小計。
      まだ選んでいない品は、入数のボタンをたたんで短く（「＋」を押すと開く。JSなしでは全部開いている） */
-  .sz{padding:0 4px}
+  .sz,.kd{padding:0 4px}
   .slip-paper{padding:30px 20px 22px}
   .fr,.fr.zip,.pt{grid-template-columns:1fr}
   .ptcheck{display:block}
@@ -652,9 +652,9 @@ html{scroll-padding-bottom:120px}
 .cart-ship{color:var(--tx)}
 .ft-links a{color:var(--tx)}
 .ck ol li::before{border-color:var(--edge);color:var(--tx)}
-.sz.on{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+.sz.on,.kd.on{background:var(--paper);border-color:var(--paper);color:var(--ink)}
 /* 注文の行：まだ数量が0の行は、選んである入数を白い枠だけで静かに。伝票に入った行だけ金に灯る */
-.sz:hover,.os:hover{border-color:var(--tx)}
+.sz:hover,.kd:hover,.os:hover{border-color:var(--tx)}
 
 /* ---------- 大きな画面（1750px〜）：中身の幅を1568pxで止めて中央に（文字が小さいまま左右に間延びしないように）。写真と線は端まで ---------- */
 :root{--m:max(clamp(20px,5.5vw,88px),calc((100vw - 1568px) / 2))}
@@ -793,7 +793,7 @@ dialog:not([open]){display:none}
   .grid .card:nth-child(3n+2){margin-top:0}
   .tz{border:1px solid #1A1A1A}
   .btn-red,.kago-btn,.submit,.tag-hot,.sz-badge,.feat-flag,.rev-ok{background:none!important;color:#1A1A1A!important;border:1px solid #1A1A1A}
-  .sz.on,.os.on,.row.has .os.on{background:none;color:#1A1A1A;border:2px solid #1A1A1A}
+  .sz.on,.kd.on,.os.on,.row.has .os.on{background:none;color:#1A1A1A;border:2px solid #1A1A1A}
   .in{background:none;border-color:#8A847A;color:#1A1A1A;color-scheme:light}
   .slip{position:static}
   .slip-paper,.ptcard,.done{border:1px solid #1A1A1A;transform:none}
@@ -833,7 +833,7 @@ input[type=date].in::-webkit-date-and-time-value{text-align:left;min-height:1.6e
 input[type=date].in::-webkit-calendar-picker-indicator{filter:invert(.85)}
 /* 押した時の灰色のちらつきを消す・続けて押しても拡大しない */
 a,button,summary{-webkit-tap-highlight-color:transparent}
-.sz,.os,.kago-btn,.tz{touch-action:manipulation}
+.sz,.kd,.os,.kago-btn,.tz{touch-action:manipulation}
 
 /* ---------- 文の折れ方：Safari には「文節で折る」機能が無いので、短い文は行の長さをそろえる・塊で折る ---------- */
 .hero-tag,.ptcheck h3,.step,.fs legend,.done-t,.rev h2,.h-big{text-wrap:balance}
@@ -946,7 +946,7 @@ a,button,summary{-webkit-tap-highlight-color:transparent}
 
 /* ---------- 「− 数 ＋」（メニューのカードと、選んだ品の行で同じ部品） ---------- */
 .stp{display:flex;align-items:center;justify-content:space-between}
-.stp[hidden],.kago-btn[hidden],.incart[hidden],.pk-empty[hidden]{display:none}
+.stp[hidden],.kago-btn[hidden],.kago-row[hidden],.incart[hidden],.pk-empty[hidden]{display:none}
 .sb{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;font-size:24px;line-height:1;color:var(--gold);touch-action:manipulation;
   transition:background .25s,color .25s,border-color .25s,transform .15s}
 @media (hover:hover){.sb:hover{background:rgba(255,210,122,.16)}}   /* 指で押す端末では、離した後に色が残らないように（マウスの時だけ） */
@@ -963,14 +963,13 @@ a,button,summary{-webkit-tap-highlight-color:transparent}
 .kago-row>.stp .sb{flex:1 1 48px;width:auto;border-radius:2px}
 .js .kago-row>.stp:not([hidden]){animation:fadein .35s var(--ease) both}
 /* 入数の目安（焼売・にら饅頭）：選んである入数の分だけ */
-.sz-hint{margin-top:10px;font-size:16px;line-height:1.6;color:var(--mut)}
+.sz-hint,.kd-hint{margin-top:10px;font-size:16px;line-height:1.6;color:var(--mut)}
 /* その品でカートに入っている組み合わせ（朱の丸は、短冊・番号札の丸と同じ印） */
 .incart{position:relative;margin-top:12px;padding-left:20px;font-size:16px;line-height:1.7;color:var(--gold)}
 .incart::before{content:"";position:absolute;left:2px;top:.62em;width:10px;height:10px;border-radius:50%;background:var(--red)}
-/* 生冷凍・調理済みの2つ：カードの幅が足りない時（小さいスマホ・カードが2〜3列の幅）は自動で縦に並ぶ（横に2つだと「− 数 ＋」が字に重なる）。
-   168px＝押す所48×2＋「調理済み」の字64＋枠 */
-.kago.two{flex-wrap:wrap}
-.kago.two .kago-row{flex:1 1 168px}
+/* 生冷凍・調理済みがある品（2026-12-04 社長承認 案2）：種類はサイズと同じ見た目の切り替えボタン（.kinds .kd）。
+   赤い「カートに追加」は1つだけ＝選んである種類の置き場（.kago-row）だけを出し、もう片方は hidden。
+   違いの一文（.kd-hint）は入数の目安（.sz-hint）と同じ見た目で、選んである種類の分だけ。 */
 
 /* ---------- 注文フォーム：選んだ品だけの行 ---------- */
 .pk{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto 100px auto;gap:6px 22px;align-items:center;padding:20px 0 20px 16px;border-bottom:1px solid var(--hl)}
@@ -1047,8 +1046,8 @@ a,button,summary{-webkit-tap-highlight-color:transparent}
    どのボタンも「太字の時の幅」を先に取っておく（見えない写しを高さ0で持つ）ので、選んでも並びが動かない。
    その分は左右の余白の下限を詰めて吸収する（余った幅はボタンが均等に広がって埋めるので、見た目の余白はほぼ今までどおり。
    2px＝スマホで今まで1段に収まっていた幅（360 など）が、写しを足しても1段のままになる値） */
-.sz{padding:0 2px}
-.sz::after{content:attr(data-t);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:700;pointer-events:none}
+.sz,.kd{padding:0 2px}
+.sz::after,.kd::after{content:attr(data-t);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:700;pointer-events:none}
 .sz[data-b]::after{content:attr(data-t) attr(data-b);padding-right:24px}
 
 /* ---------- ご注文方法の3つのボタン：字を途中で折らない（幅821で「ご注文フォームへ」の最後の1字だけ次の行へ落ちていた） ---------- */
