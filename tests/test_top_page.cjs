@@ -145,7 +145,14 @@ test('メニューの10品：品名・説明・アレルゲン・値段・入数
   const a = oldCards(), b = newCards();
   assert.equal(a.length, 10); assert.equal(b.length, 10);
   const norm = c => ({ ...c, allergen: c.allergen.replace(/\s/g, ''), price: c.price.replace(/\s/g, ''), sizes: c.sizes.map(s => s.replace(/\s/g, '')) });
-  assert.deepEqual(b.map(norm), a.map(norm));
+  // 焼き小籠包の入数だけは 2026-12-05 に 4・8・12個 → 4・6・10個 へ変えた（社長決定）。ほかは今のHPと同じ。
+  const XLB_SIZES = ['4個¥855', '6個¥1,282', '10個¥2,137'];
+  const mine = b.map(norm), theirs = a.map(norm);
+  assert.equal(theirs[0].name, '焼き小籠包');
+  assert.deepEqual(theirs[0].sizes, ['4個¥855', '8個¥1,710', '12個¥2,565']);
+  assert.deepEqual(mine[0].sizes, XLB_SIZES);
+  theirs[0].sizes = XLB_SIZES;
+  assert.deepEqual(mine, theirs);
 });
 
 function oldRows() {
@@ -170,6 +177,11 @@ test('注文フォームの値段（基準の値段・元値・個数、ザー�
       assert.deepEqual(mine.map(r => [r.bags, r.price]), o.teas, o.name);
     } else if (o.units.length) {
       assert.deepEqual(mine.map(r => [r.unit, r.price, r.orig]), o.units, o.name);
+    } else if (o.name === '焼き小籠包') {
+      // 2026-12-05 社長決定：4・8・12個（基準×倍率）→ 4・6・10個（行ごとの実額。定価×0.95 の1円未満切り捨て）。
+      // 4個入の値段は今のHPと同じまま。
+      assert.deepEqual(mine.map(r => [r.unit, r.price, r.orig]), [['4個入', '855', '900'], ['6個入', '1282', '1350'], ['10個入', '2137', '2250']]);
+      assert.deepEqual([mine[0].price, mine[0].orig], [o.price, o.orig], o.name);
     } else {
       assert.equal(mine.length, 3, o.name);
       for (const r of mine) assert.deepEqual([r.price, r.orig, r.base], [o.price, o.orig, o.base], o.name);

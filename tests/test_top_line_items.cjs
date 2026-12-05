@@ -174,7 +174,31 @@ const NEW_CASES = [
   { id: '同じ品の入数違いを同時：生冷凍と調理済みを入数3つずつ・カード', payment: 'credit', address: '大阪府確認市',
     picks: [['海老焼売【生冷凍】', 1, '4個'], ['海老焼売【生冷凍】', 1, '8個'], ['海老焼売【生冷凍】', 1, '12個'],
       ['海老焼売【調理済み冷凍】', 2, '4個'], ['海老焼売【調理済み冷凍】', 1, '12個'], ['ちまき', 1, '2個'], ['ちまき', 1, '6個']] },
+  // 焼き小籠包の 4個・6個・10個（2026-12-05 社長決定）
+  { id: '焼き小籠包6個入を2つ', picks: [['焼き小籠包', 2, '6個']] },
+  { id: '焼き小籠包10個入を1つ', picks: [['焼き小籠包', 1, '10個']] },
+  { id: '焼き小籠包の入数違いを同時：4個入×1・6個入×1・10個入×3・代引き・送料無料', payment: 'cod', address: '東京都確認区',
+    picks: [['焼き小籠包', 1, '4個'], ['焼き小籠包', 1, '6個'], ['焼き小籠包', 3, '10個']] },
 ];
+
+// 焼き小籠包は 2026-12-05 に「基準の値段×倍率（4・8・12個）」から「行ごとの実額（4・6・10個）」へ変えた（社長決定）。
+// 前のトップの黄金データに出てくる焼き小籠包（4個入だけ）を、新しい送り方に読み替える。ほかの品は一字一句そのまま。
+//   明細   「焼き小籠包 4個入 × 10袋（計40個）¥8,550」→「焼き小籠包 4個入 × 10 ¥8,550」
+//   line_items  { multiplier: 1, size: null } → { multiplier: null, size: '4個入' }
+function withXlbAsUnitSize(oldCase) {
+  const c = JSON.parse(JSON.stringify(oldCase));
+  c.payload.items = c.payload.items.map(line => {
+    const m = /^焼き小籠包 4個入 × (\d+)袋（計\d+個）(¥[\d,]+)$/.exec(line);
+    assert(!/^焼き小籠包/.test(line) || m, '読み替えられない焼き小籠包の明細: ' + line);
+    return m ? '焼き小籠包 4個入 × ' + m[1] + ' ' + m[2] : line;
+  });
+  c.payload.line_items = c.payload.line_items.map(item => {
+    if (item.name !== '焼き小籠包') return item;
+    assert.equal(item.multiplier, 1);
+    return { ...item, multiplier: null, size: '4個入' };
+  });
+  return c;
+}
 
 function buildCase(spec) {
   const h = harness({ payment: spec.payment || 'bank', address: spec.address || '福岡県確認市' });
@@ -233,8 +257,14 @@ test('行ごとの入数・値段の持ち方（焼売など＝基準の値段×
   }
   const tea = rows.filter(r => r.classList.contains('has-tea-size')).map(r => [r.dataset.teaBags, r.dataset.price]);
   assert.deepEqual(tea, [['1', '4000'], ['2', '7500'], ['3', '10800']]);
-  const zasai = rows.filter(r => r.classList.contains('has-unit-size')).map(r => [r.dataset.unit, r.dataset.price, r.dataset.origPrice]);
-  assert.deepEqual(zasai, [['140g', '760', '800'], ['280g', '1520', '1600']]);
+  const unitRows = name => rows.filter(r => r.classList.contains('has-unit-size') && r.dataset.productName === name)
+    .map(r => [r.dataset.unit, r.dataset.price, r.dataset.origPrice]);
+  assert.deepEqual(unitRows('ザーサイ'), [['140g', '760', '800'], ['280g', '1520', '1600']]);
+  // 焼き小籠包は 4個・6個・10個（2026-12-05 社長決定）。6個・10個は4個の倍数でないので、ザーサイと同じ「行ごとの実額」。
+  // 定価 900／1,350／2,250 円、HP価格＝定価×0.95 の1円未満切り捨て。催事アプリ側 hp_pricing.py の HP_PACK_PRICES と同じ値。
+  assert.deepEqual(unitRows('焼き小籠包'), [['4個入', '855', '900'], ['6個入', '1282', '1350'], ['10個入', '2137', '2250']]);
+  for (const [, price, orig] of unitRows('焼き小籠包')) assert.equal(Number(price), Math.floor(Number(orig) * 0.95));
+  assert.equal(rows.filter(r => r.classList.contains('has-unit-size')).length, 5);
 });
 
 test('line_items には商品名・数量・サイズだけを入れ、値段は入れない', () => {
@@ -261,15 +291,15 @@ test('同じ品の入数違いは、明細も line_items も入数ごとの別�
   ]);
 });
 
-test('黄金データ①：今のHPの14通りは、新しいページでも一字一句同じ注文データになる', () => {
+test('黄金データ①：今のHPの14通りは、新しいページでも一字一句同じ注文データになる（焼き小籠包だけ新しい送り方に読み替え）', () => {
   const old = JSON.parse(fs.readFileSync(OLD_GOLDEN_PATH, 'utf8'));
   assert.equal(old.cases.length, 14);
   assert.deepEqual(OLD_CASES.map(c => c.id), old.cases.map(c => c.id));
-  assert.deepEqual(OLD_CASES.map(buildCase), old.cases);
+  assert.deepEqual(OLD_CASES.map(buildCase), old.cases.map(withXlbAsUnitSize));
 });
 
 test('黄金データ②：入数違い同時を足した期待値（催事アプリ側へ写す用）と一致する', () => {
-  const built = { note: 'aikarou-hp tests/test_top_line_items.cjs が作る。手で直さない。先頭の14通りは line_items_golden.json と同じ',
+  const built = { note: 'aikarou-hp tests/test_top_line_items.cjs が作る。手で直さない。先頭の14通りは line_items_golden.json と同じ（焼き小籠包だけ 2026-12-05 の新しい送り方）',
     cases: [...OLD_CASES, ...NEW_CASES].map(buildCase) };
   if (process.env.UPDATE_GOLDEN === '1') {
     fs.mkdirSync(path.dirname(GOLDEN_PATH), { recursive: true });
@@ -365,5 +395,5 @@ test('全部の行を翻訳された状態で注文しても、黄金データ�
   for (const row of h.rows.filter(r => r.dataset.sizeIndex === '0')) row.querySelector('.order-qty-num').textContent = '1';
   const golden = JSON.parse(fs.readFileSync(OLD_GOLDEN_PATH, 'utf8'));
   const expected = golden.cases.find(c => c.id === '全商品を1つずつ（サイズは初期のまま）');
-  assert.deepEqual(h.payload(), expected.payload);
+  assert.deepEqual(h.payload(), withXlbAsUnitSize(expected).payload);
 });

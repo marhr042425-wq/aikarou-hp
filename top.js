@@ -77,7 +77,7 @@
       document.querySelectorAll('.order-product-row').forEach(row => {
         // モンゴル茶は行ごとに割引済みの実額を持つため、DB単価での上書き対象外
         if (row.classList.contains('has-tea-size')) return;
-        // ザーサイ（140g/280g）も行ごとに実額を持つため上書き対象外
+        // ザーサイ（140g/280g）・焼き小籠包（4個入/6個入/10個入）も行ごとに実額を持つため上書き対象外
         if (row.classList.contains('has-unit-size')) return;
         // 「肉焼売【生冷凍】」「肉焼売【調理済み冷凍】」も「肉焼売」にマッチ
         const rawName = getRowProductName(row).trim();
@@ -204,7 +204,7 @@
   // 1袋/2袋/3袋の行ごとに「割引済みの実額」を data-price に持つ（倍率方式ではない）。
   const TEA_PIECES_PER_BAG = 30;   // 1袋の個数
 
-  // ザーサイ（140g / 280g）も、行ごとに「税込の実額」を data-price に持つ実額方式。
+  // ザーサイ（140g / 280g）・焼き小籠包（4個入 / 6個入 / 10個入）も、行ごとに「税込の実額」を data-price に持つ実額方式。
   // どちらも data-multiplier を持たないので getRowPrice() は data-price×1＝実額になる。
 
   // その行の数量（カートの正。0＝選んでいない）
@@ -470,7 +470,8 @@
         const row = findOrderRow(name, i);
         if (!row) return;
         const unit = row.classList.contains('has-tea-size') ? (parseInt(row.dataset.teaBags) || 1) + '袋'
-          : row.classList.contains('has-unit-size') ? (row.dataset.unit || '')
+          // 焼き小籠包は行の札が「6個入」。ボタンの字はほかの品と同じ「6個」にそろえる（ザーサイの「140g」はそのまま）
+          : row.classList.contains('has-unit-size') ? (row.dataset.unit || '').replace(/個入$/, '個')
           : getRowPieces(row) + '個';
         const text = unit + ' ¥' + getRowPrice(row).toLocaleString();
         // 「お得」「最安」の札（span）は残して、先頭の文字だけ書き換える
