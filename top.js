@@ -788,7 +788,14 @@
     fetch(HP_CONFIG.apiBase + '/orders/api/point-check?phone=' + encodeURIComponent(phone))
       .then(r => r.json())
       .then(data => {
-        if (data.found && data.total_points > 0) {
+        // HPでポイントを使えるのはLINEでつながった方だけ（サーバーのスイッチが入の時、online_use_ok が false）。
+        // 鍵が無い（古いサーバー）・true の時は今までどおり。
+        const lineOnlyNote = document.getElementById('pointLineOnlyNote');
+        if (data.found && data.total_points > 0 && data.online_use_ok === false) {
+          hidePointUseBox();
+          if (lineOnlyNote) lineOnlyNote.style.display = '';
+        } else if (data.found && data.total_points > 0) {
+          if (lineOnlyNote) lineOnlyNote.style.display = 'none';
           customerPoints = data.total_points;
           customerMemberId = data.member_id;
           document.getElementById('pointAvailable').textContent = '残高: ' + customerPoints + 'pt（' + data.name + '様）';
@@ -811,6 +818,8 @@
     customerPoints = 0;
     customerMemberId = '';
     document.getElementById('pointUseBox').style.display = 'none';
+    const lineOnlyNote = document.getElementById('pointLineOnlyNote');
+    if (lineOnlyNote) lineOnlyNote.style.display = 'none';
     document.getElementById('pointUseAmount').value = 0;
     applyPointDiscount();
   }
@@ -1526,6 +1535,7 @@
     const orderLineBox = document.getElementById('orderCompleteLineLink');
     if (orderLineBox && respData && respData.line_linked === false) {
       orderLinkPhone = respData.phone || orderData.phone.replace(/[\s\-\(\)]+/g, '');
+      showLineLinkWay('orderLineLinkByPhone', 'orderLineLinkVenue', respData.line_link_by_phone_ok);
       orderLineBox.style.display = '';
     } else if (orderLineBox) {
       orderLineBox.style.display = 'none';
@@ -2246,6 +2256,17 @@
     cardBox.parentNode.insertBefore(note, cardBox);
   })();
 
+  // LINE連携の箱の中身を切り替える。サーバーが「電話番号を送るだけではつながらない」
+  // （line_link_by_phone_ok === false）と言った時だけ、連携ボタンの代わりに会場のご案内を出す。
+  // 鍵が無い（古いサーバー）・true の時は今までどおりボタンを出す。箱が無いページでは何もしない。
+  function showLineLinkWay(byPhoneId, venueId, byPhoneOk) {
+    const byPhone = document.getElementById(byPhoneId);
+    const venue = document.getElementById(venueId);
+    const venueOnly = byPhoneOk === false;
+    if (byPhone) byPhone.style.display = venueOnly ? 'none' : '';
+    if (venue) venue.style.display = venueOnly ? '' : 'none';
+  }
+
   // LINE連携用の電話番号を保持（残高確認エリアと注文完了画面で使用）
   let lineLinkPhone = '';
   let orderLinkPhone = '';
@@ -2267,6 +2288,7 @@
           // LINE未連携なら連携ボタンを表示
           if (lineBox && data.line_linked === false) {
             lineLinkPhone = data.phone || phone.replace(/[\s\-\(\)]+/g, '');
+            showLineLinkWay('pointLineLinkByPhone', 'pointLineLinkVenue', data.line_link_by_phone_ok);
             lineBox.style.display = '';
           }
         } else {
