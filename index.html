@@ -51,7 +51,7 @@
 <meta name="theme-color" content="#0D0D0F">
 <link rel="preload" href="fonts/smb1-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/smb1-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="top.css?v=20261204e">
+<link rel="stylesheet" href="top.css?v=20261205a">
 </head>
 <body>
 <a class="skip" href="#menu" data-i18n>メニュー</a>
@@ -191,7 +191,7 @@
           <p class="heat"><a href="#ck4"><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M4 21c-3-4 3-6 0-10s3-6 0-10M10 21c-3-4 3-6 0-10s3-6 0-10"/></svg>焼き小籠包の温め方</a></p>
           <div class="alg"><div class="alg-ics" aria-hidden="true"><span class="alg-ic">小麦</span></div><p class="alg-tx"><strong>アレルゲン</strong>小麦・大豆・豚肉・鶏肉・ゼラチン・ごま</p></div>
           <div class="price"><s>¥900</s> <b>¥855</b> <small>/ 4個（税込）</small></div>
-          <div class="sizes" role="group" aria-label="焼き小籠包のサイズ"><button type="button" class="sz on" onclick="selectSize(this)" aria-pressed="true" data-n="4" data-t="4個 ¥855">4個 ¥855</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="8" data-t="8個 ¥1,710">8個 ¥1,710</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="12" data-t="12個 ¥2,565">12個 ¥2,565</button></div>
+          <div class="sizes" role="group" aria-label="焼き小籠包のサイズ"><button type="button" class="sz on" onclick="selectSize(this)" aria-pressed="true" data-n="4" data-t="4個 ¥855">4個 ¥855</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="6" data-t="6個 ¥1,282">6個 ¥1,282</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="10" data-t="10個 ¥2,137">10個 ¥2,137</button></div>
           <div class="kago"><div class="kago-row" data-kago="焼き小籠包"><button type="button" class="kago-btn" data-kago="焼き小籠包" onclick="addToOrder('焼き小籠包')" aria-label="焼き小籠包をカートに追加">＋ カートに追加</button></div></div>
           <p class="incart" hidden></p>
         </div>
@@ -383,28 +383,30 @@
     <div class="ord-main">
       <h3 class="step" id="orderItems">商品と数量</h3>
       <!-- 選んだ品の行。1行＝「1品×1入数」（焼き小籠包〜チャーシューまん 11品×3入数、ザーサイ 2、モンゴル茶 3 の計38行）。
+           焼き小籠包（4個入・6個入・10個入）はザーサイと同じ「行ごとの実額」（2026-12-05 社長決定。6個・10個は4個の倍数でないため）。
+           焼き小籠包の値段・入数を変えるときは、催事アプリ側 order_mgmt/hp_pricing.py の HP_PACK_PRICES も一緒に直すこと。
            数が0の行は隠れている＝「選んだ品だけ」が見える。値段・送る中身の正はこの行（top.js の getRowPrice・buildOrderPayload が読む）。
            data-product-name＝サーバーへ送る商品名（日本語の正式名）。ブラウザの「ページを翻訳」で画面の商品名が訳されても注文が通るように、
            翻訳されないこの場所から送る。画面の商品名（.order-product-name）を変える／行を足すときは、ここも同じ文字にすること
            （tests/test_top_line_items.cjs が食い違いを検出する）。値段を変えるときは催事アプリ側の台帳と tests の黄金データも一緒に。 -->
       <div class="pks order-product-list" id="orderRows">
-        <div class="order-product-row pk has-size" data-product-name="焼き小籠包" data-price="855" data-unit="4個" data-base-pieces="4" data-multiplier="1" data-orig-price="900" data-card="p01" data-size-index="0" data-size-label="4個入" hidden>
+        <div class="order-product-row pk has-unit-size" data-product-name="焼き小籠包" data-price="855" data-unit="4個入" data-orig-price="900" data-card="p01" data-size-index="0" data-size-label="4個入" hidden>
           <div class="pk-info"><div class="pk-name"><a href="#p01"><span class="row-no" aria-hidden="true">01</span><span class="order-product-name">焼き小籠包</span></a></div>
             <div class="order-product-price pk-price"><span class="pk-size">4個入</span><span class="nw"><s>¥900</s> → <b>¥855</b>（税込）</span></div></div>
           <div class="stp order-qty" role="group" aria-label="焼き小籠包 4個入の数量"><button type="button" class="sb" data-d="-1" onclick="changeQty(this,-1)" aria-label="焼き小籠包 4個入を取り消す">−</button><span class="sn"><b class="order-qty-num">0</b></span><button type="button" class="sb" data-d="1" onclick="changeQty(this,1)" aria-label="焼き小籠包 4個入を1つ増やす">＋</button></div>
           <div class="order-subtotal pk-sub">-</div><button type="button" class="pk-x" onclick="removeOrderRow(this)" aria-label="焼き小籠包 4個入を取り消す">取り消す</button>
         </div>
-        <div class="order-product-row pk has-size" data-product-name="焼き小籠包" data-price="855" data-unit="4個" data-base-pieces="4" data-multiplier="2" data-orig-price="900" data-card="p01" data-size-index="1" data-size-label="8個入" hidden>
+        <div class="order-product-row pk has-unit-size" data-product-name="焼き小籠包" data-price="1282" data-unit="6個入" data-orig-price="1350" data-card="p01" data-size-index="1" data-size-label="6個入" hidden>
           <div class="pk-info"><div class="pk-name"><a href="#p01"><span class="row-no" aria-hidden="true">01</span><span class="order-product-name">焼き小籠包</span></a></div>
-            <div class="order-product-price pk-price"><span class="pk-size">8個入</span><span class="nw"><s>¥1,800</s> → <b>¥1,710</b>（税込）</span></div></div>
-          <div class="stp order-qty" role="group" aria-label="焼き小籠包 8個入の数量"><button type="button" class="sb" data-d="-1" onclick="changeQty(this,-1)" aria-label="焼き小籠包 8個入を取り消す">−</button><span class="sn"><b class="order-qty-num">0</b></span><button type="button" class="sb" data-d="1" onclick="changeQty(this,1)" aria-label="焼き小籠包 8個入を1つ増やす">＋</button></div>
-          <div class="order-subtotal pk-sub">-</div><button type="button" class="pk-x" onclick="removeOrderRow(this)" aria-label="焼き小籠包 8個入を取り消す">取り消す</button>
+            <div class="order-product-price pk-price"><span class="pk-size">6個入</span><span class="nw"><s>¥1,350</s> → <b>¥1,282</b>（税込）</span></div></div>
+          <div class="stp order-qty" role="group" aria-label="焼き小籠包 6個入の数量"><button type="button" class="sb" data-d="-1" onclick="changeQty(this,-1)" aria-label="焼き小籠包 6個入を取り消す">−</button><span class="sn"><b class="order-qty-num">0</b></span><button type="button" class="sb" data-d="1" onclick="changeQty(this,1)" aria-label="焼き小籠包 6個入を1つ増やす">＋</button></div>
+          <div class="order-subtotal pk-sub">-</div><button type="button" class="pk-x" onclick="removeOrderRow(this)" aria-label="焼き小籠包 6個入を取り消す">取り消す</button>
         </div>
-        <div class="order-product-row pk has-size" data-product-name="焼き小籠包" data-price="855" data-unit="4個" data-base-pieces="4" data-multiplier="3" data-orig-price="900" data-card="p01" data-size-index="2" data-size-label="12個入" hidden>
+        <div class="order-product-row pk has-unit-size" data-product-name="焼き小籠包" data-price="2137" data-unit="10個入" data-orig-price="2250" data-card="p01" data-size-index="2" data-size-label="10個入" hidden>
           <div class="pk-info"><div class="pk-name"><a href="#p01"><span class="row-no" aria-hidden="true">01</span><span class="order-product-name">焼き小籠包</span></a></div>
-            <div class="order-product-price pk-price"><span class="pk-size">12個入</span><span class="nw"><s>¥2,700</s> → <b>¥2,565</b>（税込）</span></div></div>
-          <div class="stp order-qty" role="group" aria-label="焼き小籠包 12個入の数量"><button type="button" class="sb" data-d="-1" onclick="changeQty(this,-1)" aria-label="焼き小籠包 12個入を取り消す">−</button><span class="sn"><b class="order-qty-num">0</b></span><button type="button" class="sb" data-d="1" onclick="changeQty(this,1)" aria-label="焼き小籠包 12個入を1つ増やす">＋</button></div>
-          <div class="order-subtotal pk-sub">-</div><button type="button" class="pk-x" onclick="removeOrderRow(this)" aria-label="焼き小籠包 12個入を取り消す">取り消す</button>
+            <div class="order-product-price pk-price"><span class="pk-size">10個入</span><span class="nw"><s>¥2,250</s> → <b>¥2,137</b>（税込）</span></div></div>
+          <div class="stp order-qty" role="group" aria-label="焼き小籠包 10個入の数量"><button type="button" class="sb" data-d="-1" onclick="changeQty(this,-1)" aria-label="焼き小籠包 10個入を取り消す">−</button><span class="sn"><b class="order-qty-num">0</b></span><button type="button" class="sb" data-d="1" onclick="changeQty(this,1)" aria-label="焼き小籠包 10個入を1つ増やす">＋</button></div>
+          <div class="order-subtotal pk-sub">-</div><button type="button" class="pk-x" onclick="removeOrderRow(this)" aria-label="焼き小籠包 10個入を取り消す">取り消す</button>
         </div>
         <div class="order-product-row pk has-size" data-product-name="肉焼売【生冷凍】" data-price="760" data-unit="4個" data-base-pieces="4" data-multiplier="1" data-orig-price="800" data-card="p02" data-size-index="0" data-size-label="4個入" hidden>
           <div class="pk-info"><div class="pk-name"><a href="#p02"><span class="row-no" aria-hidden="true">02</span><span class="order-product-name">肉焼売<wbr>【生冷凍】</span></a></div>
@@ -983,9 +985,9 @@
 </div>
 
 <script src="https://js.stripe.com/v3/"></script>
-<script src="top.js?v=20261204e" defer></script>
+<script src="top.js?v=20261205a" defer></script>
 <!-- 言葉の切り替え（訳の文もこの中）。top.js の後に読む。日本語のままのお客様には何もしない -->
-<script src="i18n.js?v=20261204e" defer></script>
+<script src="i18n.js?v=20261205a" defer></script>
 
 <!-- Google Analytics (GA4) 測定ID: G-H5MT5P6XZH（今津屋－愛華楼 プロパティ）2026-07-26 有効化。
      掛け替え前のトップと同じ測定ID。手元で開いた時（aikaro.jp 以外）と、「見るだけ」の印（aikaro-preview）を付けた確認用ページでは、

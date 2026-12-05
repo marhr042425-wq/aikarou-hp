@@ -66,6 +66,13 @@ def sample_products():
         seen.add(name)
         products.append({'name': name, 'hp_display_name': name, 'hp_price': int(m.group(2)),
                          'hp_original_price': int(m.group(4)), 'hp_unit': m.group(3)})
+    # 焼き小籠包は行ごとの実額（4個入・6個入・10個入）。本番の台帳は「4個 ¥855」の1行を返すので、代役も同じ形で返す
+    # （top.js がこの行を台帳の値段で上書きしないことを、手元でも確かめられるように）。
+    m = re.search(r'<div class="order-product-row pk has-unit-size" data-product-name="焼き小籠包" data-price="(\d+)" data-unit="4個入"'
+                  r' data-orig-price="(\d+)"', html)
+    if m:
+        products.insert(0, {'name': '焼き小籠包', 'hp_display_name': '焼き小籠包', 'hp_price': int(m.group(1)),
+                            'hp_original_price': int(m.group(2)), 'hp_unit': '4個'})
     return products
 
 
