@@ -134,9 +134,19 @@ PRODUCTS = [
         "tagline": "豚肉角煮入りモッチモチ、何個でも食べられる",
         "description": "豚肉角煮が入ったモッチモチなちまき！何個でも食べてしまう飽きの来ない一品です。",
         "weight": "1個 60g",
-        "price_original": 392,
-        "price_hp": 372,
-        "unit_text": "1個（税込）",
+        # HPでは2個入から売る（2026-12-06 社長決定「じゃ2個からで」）。1個売りはしない。
+        # 値段はトップページ index.html の注文フォーム（2個 ¥744・4個 ¥1,488・6個 ¥2,232）と同じ。
+        # 入数・値段を変えるときは index.html の注文行・カードと一緒に直すこと。
+        "price_original": 784,
+        "price_hp": 744,
+        "unit_text": "2個（税込）",
+        "size_variants": [
+            {"label": "2個入", "price_original": 784, "price_hp": 744},
+            {"label": "4個入", "price_original": 1568, "price_hp": 1488},
+            {"label": "6個入", "price_original": 2352, "price_hp": 2232},
+        ],
+        # 内容量の注記。入数で選ぶ商品は1個の重さも残す（無い商品は従来どおり自動）
+        "weight_note": "2個入・4個入・6個入（1個 60g）",
         "allergens_icons": ["小麦", "えび", "かに"],
         "allergens_full": "小麦・えび・かに・豚肉・大豆・鶏肉・りんご・ゼラチン・ごま",
         "ingredients": "もち米、豚肉、椎茸、醤油、香味油、ラード、干しエビ、干し大根、ポーク、チキンエキス、中国醤油、揚げネギ、砂糖、赤ワイン、清酒、ごま油、大豆油、にんにく、醸造酒、食塩、桂花醤、豆鼓、香辛料、生姜（一部に小麦・えび・かに・豚肉・大豆・鶏肉・りんご・ゼラチン・ごまを含む）／調味料（アミノ酸等）",
@@ -212,9 +222,19 @@ PRODUCTS = [
         "tagline": "ミルク練り込みの細やかな生地にチャーシュー餡",
         "description": "ミルクを練りこんだキメの細かい生地！チャーシュー餡を包んだ飲茶！おやつなど小腹の空いた時にぴったり！",
         "weight": "1個 50g",
-        "price_original": 392,
-        "price_hp": 372,
-        "unit_text": "1個（税込）",
+        # HPでは2個入から売る（2026-12-06 社長決定「じゃ2個からで」）。1個売りはしない。
+        # 値段はトップページ index.html の注文フォーム（2個 ¥744・4個 ¥1,488・6個 ¥2,232）と同じ。
+        # 入数・値段を変えるときは index.html の注文行・カードと一緒に直すこと。
+        "price_original": 784,
+        "price_hp": 744,
+        "unit_text": "2個（税込）",
+        "size_variants": [
+            {"label": "2個入", "price_original": 784, "price_hp": 744},
+            {"label": "4個入", "price_original": 1568, "price_hp": 1488},
+            {"label": "6個入", "price_original": 2352, "price_hp": 2232},
+        ],
+        # 内容量の注記。入数で選ぶ商品は1個の重さも残す（無い商品は従来どおり自動）
+        "weight_note": "2個入・4個入・6個入（1個 50g）",
         "allergens_icons": ["小麦", "卵"],
         "allergens_full": "小麦・卵・豚肉・大豆・ごま",
         "ingredients": "小麦粉、卵白、ラード、小麦たん白、イースト、大豆粉、豚肉、砂糖、醤油、香味油、でん粉、中国醤油、玉葱、生姜、長ネギ、オイスターソース、食塩、ごま油、大豆油、味噌、芝麻醤、醸造酒、紅南乳、甘味噌、香辛料（一部に小麦・卵・豚肉・大豆・ごまを含む）／膨張剤、増粘剤、調味料（アミノ酸等）、安定剤、着色料、リン酸塩、酢酸Na、香料、ビタミンB1",
@@ -326,7 +346,7 @@ def render_product_lp(p):
     # 内容量ごとに価格が違う商品（ザーサイ）は、サイズ別の価格表を出す
     variants = p.get("size_variants") or []
     # 注記に出す内容量。サイズ展開商品は全サイズを並べる（例: 140g / 280g）
-    weight_note = " / ".join(v["label"] for v in variants) if variants else p["weight"]
+    weight_note = p.get("weight_note") or (" / ".join(v["label"] for v in variants) if variants else p["weight"])
     if variants:
         rows = "".join(
             f'\n      <tr><th>{escape(v["label"])}</th>'
