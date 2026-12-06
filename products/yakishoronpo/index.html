@@ -26,13 +26,32 @@
     "@type": "Brand",
     "name": "愛華楼"
   },
-  "offers": {
-    "@type": "Offer",
-    "url": "https://aikaro.jp/products/yakishoronpo/",
-    "priceCurrency": "JPY",
-    "price": 855,
-    "availability": "https://schema.org/InStock"
-  }
+  "offers": [
+    {
+      "@type": "Offer",
+      "name": "焼き小籠包 4個入",
+      "url": "https://aikaro.jp/products/yakishoronpo/",
+      "priceCurrency": "JPY",
+      "price": 855,
+      "availability": "https://schema.org/InStock"
+    },
+    {
+      "@type": "Offer",
+      "name": "焼き小籠包 6個入",
+      "url": "https://aikaro.jp/products/yakishoronpo/",
+      "priceCurrency": "JPY",
+      "price": 1282,
+      "availability": "https://schema.org/InStock"
+    },
+    {
+      "@type": "Offer",
+      "name": "焼き小籠包 10個入",
+      "url": "https://aikaro.jp/products/yakishoronpo/",
+      "priceCurrency": "JPY",
+      "price": 2137,
+      "availability": "https://schema.org/InStock"
+    }
+  ]
 }
 </script>
 <link rel="stylesheet" href="/styles.css">
@@ -61,6 +80,11 @@ body { background: #0d0d0d; color: #f5f5f5; margin: 0; font-family: 'Noto Sans J
 .pp-allergen-full { color: #ccc; font-size: 0.95rem; }
 .pp-allergen-full strong { color: #ffd700; margin-right: 0.5rem; }
 .pp-ingredients { color: #b0b0b0; font-size: 0.9rem; line-height: 1.7; padding: 1rem; background: #1a1a1a; border-radius: 8px; }
+.pp-variants { width: 100%; border-collapse: collapse; background: #1a1a1a; border-radius: 8px; overflow: hidden; margin-top: 0.75rem; }
+.pp-variants th, .pp-variants td { padding: 0.6rem 0.85rem; text-align: left; border-bottom: 1px solid #2a2a2a; }
+.pp-variants th { color: #999; font-weight: 500; width: 8em; }
+.pp-variant-original { color: #999; text-decoration: line-through; margin-right: 0.4rem; }
+.pp-variant-hp { color: #ffd700; font-weight: 700; }
 .pp-nutrition { width: 100%; border-collapse: collapse; background: #1a1a1a; border-radius: 8px; overflow: hidden; }
 .pp-nutrition th, .pp-nutrition td { padding: 0.6rem 0.85rem; text-align: left; border-bottom: 1px solid #2a2a2a; }
 .pp-nutrition th { color: #999; font-weight: 500; width: 8em; }
@@ -113,7 +137,13 @@ body { background: #0d0d0d; color: #f5f5f5; margin: 0; font-family: 'Noto Sans J
       <span class="pp-price-unit">/ 4個（税込）</span>
       <span class="pp-tag">人気No.1</span>
     </div>
-    <p class="pp-nutrition-note">※ HP価格は催事リピーター 5%OFF 適用後の表示価格です。内容量: 1個 45g</p>
+    <p class="pp-nutrition-note">※ HP価格は催事リピーター 5%OFF 適用後の表示価格です。内容量: 4個入・6個入・10個入（1個 45g）</p>
+    <table class="pp-variants">
+      <tr><th>内容量</th><td>価格（税込）</td></tr>
+      <tr><th>4個入</th><td><span class="pp-variant-original">¥900</span> <span class="pp-variant-hp">¥855</span></td></tr>
+      <tr><th>6個入</th><td><span class="pp-variant-original">¥1,350</span> <span class="pp-variant-hp">¥1,282</span></td></tr>
+      <tr><th>10個入</th><td><span class="pp-variant-original">¥2,250</span> <span class="pp-variant-hp">¥2,137</span></td></tr>
+    </table>
   </section>
 
   <section class="pp-section">
