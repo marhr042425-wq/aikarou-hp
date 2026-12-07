@@ -567,7 +567,47 @@
     cartViewReady = true;
   }
 
+  // 冷凍の品がカートに1つでもある間は、常温便を選べなくする（2026-12-07 龍星さん指摘：生冷凍の焼売で常温便のまま確認画面へ進めた）。
+  //  ・冷凍しない品（常温・冷蔵）だけを名前で並べる。ここに無い品は冷凍として扱う
+  //    （新しい冷凍の品を足した時に、書き忘れても常温便で出てしまわないよう安全な側に倒す）。
+  //    モンゴル茶＝常温便／ザーサイ＝冷蔵便（正本一覧 #4。フォームに冷蔵便は無く、催事アプリ側で冷蔵便に読み替える）
+  //  ・常温便を選んでいたら、同じ運送会社の冷凍便に切り替える（佐川→佐川・ヤマト→ヤマト＝代金引換の出し分けは変わらない）
+  //  ・選べない間は一覧から本当に外す（iPhone の Safari は <option> の display:none を無視するため。代金引換と同じやり方）
+  //  ・カートの中身が変わるたびに updateFloatingCart から呼ばれて判定し直す（お金の関数 updateTotal・updatePaymentOptions は触らない）
+  const NON_FROZEN_PRODUCTS = ['モンゴル茶', 'ザーサイ'];
+  const AMBIENT_TO_FROZEN = { sagawa_ambient: 'sagawa', yamato_ambient: 'yamato' };
+  let ambientDeliveryOptions = null;
+  let ambientDeliveryParking = null;
+  function cartHasFrozenItem() {
+    return Array.prototype.some.call(document.querySelectorAll('.order-product-row'), row =>
+      (parseInt(row.querySelector('.order-qty-num').textContent) || 0) > 0 &&
+      NON_FROZEN_PRODUCTS.indexOf(row.dataset.productName) === -1);
+  }
+  function updateDeliveryOptions() {
+    const select = document.getElementById('orderDelivery');
+    if (!select) return;
+    if (!ambientDeliveryOptions) {
+      ambientDeliveryOptions = Array.prototype.filter.call(select.options, o => AMBIENT_TO_FROZEN[o.value]);
+      ambientDeliveryParking = document.createElement('select');
+      ambientDeliveryParking.hidden = true;
+      ambientDeliveryParking.setAttribute('aria-hidden', 'true');
+      ambientDeliveryParking.tabIndex = -1;
+      document.body.appendChild(ambientDeliveryParking);
+    }
+    const frozen = cartHasFrozenItem();
+    const switchTo = frozen ? AMBIENT_TO_FROZEN[select.value] : null;
+    if (switchTo) select.value = switchTo;
+    ambientDeliveryOptions.forEach(opt => {
+      opt.disabled = frozen;
+      const home = frozen ? ambientDeliveryParking : select;
+      if (opt.parentNode !== home) home.appendChild(opt);
+    });
+    // 配送方法が変わった＝注文の中身（カード欄の準備・合計）も作り直す。切り替えた後は常温便ではないので、ここへは戻らない
+    if (switchTo) updatePaymentOptions();
+  }
+
   function updateFloatingCart() {
+    updateDeliveryOptions();
     let totalQty = 0;
     let totalPrice = 0;
     document.querySelectorAll('.order-product-row').forEach(row => {
