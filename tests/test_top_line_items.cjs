@@ -188,9 +188,11 @@ const NEW_CASES = [
 function withXlbAsUnitSize(oldCase) {
   const c = JSON.parse(JSON.stringify(oldCase));
   c.payload.items = c.payload.items.map(line => {
+    // 2026-12-08 社長「そろえて」で、焼き小籠包も旧ページと同じ「4個入 × ○袋（計○個）」の文面に戻った。
+    // 明細の文字は読み替え不要（形だけ確かめる）。送り方（line_items）だけ読み替える。
     const m = /^焼き小籠包 4個入 × (\d+)袋（計\d+個）(¥[\d,]+)$/.exec(line);
     assert(!/^焼き小籠包/.test(line) || m, '読み替えられない焼き小籠包の明細: ' + line);
-    return m ? '焼き小籠包 4個入 × ' + m[1] + ' ' + m[2] : line;
+    return line;
   });
   c.payload.line_items = c.payload.line_items.map(item => {
     if (item.name !== '焼き小籠包') return item;
