@@ -1016,8 +1016,16 @@
             items.push(setLabel + ' ' + subtotal);
           }
         } else if (row.classList.contains('has-unit-size')) {
-          // 例「ザーサイ 280g × 2 ¥2,960」
-          items.push(name + ' ' + (row.dataset.unit || '') + ' × ' + qty + ' ' + subtotal);
+          const unitLabel = row.dataset.unit || '';
+          const packMatch = /^(\d+)個入$/.exec(unitLabel);
+          if (packMatch) {
+            // 入数ごとの実額（焼き小籠包）はほかの点心と同じ形（2026-12-08 社長「そろえて」）
+            // 例「焼き小籠包 6個入 × 2袋（計12個）¥2,564」
+            items.push(name + ' ' + unitLabel + ' × ' + qty + '袋（計' + (parseInt(packMatch[1], 10) * qty) + '個）' + subtotal);
+          } else {
+            // 例「ザーサイ 280g × 2 ¥2,960」
+            items.push(name + ' ' + unitLabel + ' × ' + qty + ' ' + subtotal);
+          }
         } else if (row.classList.contains('has-size')) {
           const pieces = getRowPieces(row);
           const totalPieces = pieces * qty;
