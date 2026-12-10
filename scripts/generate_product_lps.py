@@ -224,6 +224,10 @@ PRODUCTS = [
             ("simple", "おすすめの調理方法", "電子レンジで温めてお召し上がりください。"),
         ],
         "tag": "ボリューム",
+        # 一時お休み（2026-12-10 社長承認）。商品ページ・商品一覧・リンク集に「ただいまお休み中」の札とこの文を出し、
+        # 商品ページの「通販で注文」「LINEで注文」を外す。再開する時はこの1行を消して生成し直す
+        # （トップ index.html の data-oyasumi・disabled・お知らせの箱も一緒に外す）。
+        "oyasumi": "角煮バーガーは、ただいま製造の都合によりお休みしております。再開の際はこちらでお知らせいたします。",
     },
     {
         "slug": "charshuman",
@@ -385,6 +389,42 @@ def render_product_lp(p):
         variants_html = ""
         variants_css = ""
 
+    # 一時お休みの品：札とお知らせの文を「商品について」の前に出し、注文への案内を外す。
+    # キーが無い品の出力は従来どおり（1バイトも変わらない）
+    oyasumi = p.get("oyasumi") or ""
+    if oyasumi:
+        oyasumi_html = (
+            '\n  <section class="pp-section pp-oyasumi" role="note">'
+            '\n    <p class="pp-oyasumi-fuda">ただいまお休み中</p>'
+            f'\n    <p class="pp-oyasumi-tx">{escape(oyasumi)}</p>'
+            '\n  </section>\n'
+        )
+        oyasumi_css = (
+            ".pp-oyasumi { background: #1a1a1a; border: 1px solid #444; border-left: 3px solid #999;"
+            " border-radius: 8px; padding: 1rem 1.25rem; }\n"
+            ".pp-oyasumi-fuda { display: inline-block; margin: 0; padding: 0.15rem 0.75rem; border: 1px solid #999;"
+            " border-radius: 999px; color: #f5f5f5; font-size: 0.9rem; font-weight: 700; }\n"
+            ".pp-oyasumi-tx { margin: 0.6rem 0 0; color: #e0e0e0; line-height: 1.8; }\n"
+        )
+        cta_html = """  <section class="pp-cta">
+    <div class="pp-cta-btns">
+      <a class="pp-cta-btn hp" href="/products/">他の商品</a>
+    </div>
+  </section>"""
+    else:
+        oyasumi_html = ""
+        oyasumi_css = ""
+        cta_html = """  <section class="pp-cta">
+    <h3>ご注文はこちらから</h3>
+    <p>LINE・通販フォーム、お好みの方法でどうぞ</p>
+    <div class="pp-cta-btns">
+      <a class="pp-cta-btn shop" href="/#orderform">通販で注文</a>
+      <a class="pp-cta-btn line" href="https://lin.ee/wbAZif6" target="_blank" rel="noopener">LINEで注文</a>
+      <a class="pp-cta-btn hp" href="/products/">他の商品</a>
+    </div>
+  </section>"""
+    availability = "https://schema.org/OutOfStock" if oyasumi else "https://schema.org/InStock"
+
     schema = {
         "@context": "https://schema.org",
         "@type": "Product",
@@ -397,7 +437,7 @@ def render_product_lp(p):
             "url": canonical,
             "priceCurrency": "JPY",
             "price": p["price_hp"],
-            "availability": "https://schema.org/InStock",
+            "availability": availability,
         },
     }
     if variants:
@@ -408,7 +448,7 @@ def render_product_lp(p):
                 "url": canonical,
                 "priceCurrency": "JPY",
                 "price": v["price_hp"],
-                "availability": "https://schema.org/InStock",
+                "availability": availability,
             }
             for v in variants
         ]
@@ -460,7 +500,7 @@ body {{ background: #0d0d0d; color: #f5f5f5; margin: 0; font-family: 'Noto Sans 
 .pp-allergen-full {{ color: #ccc; font-size: 0.95rem; }}
 .pp-allergen-full strong {{ color: #ffd700; margin-right: 0.5rem; }}
 .pp-ingredients {{ color: #b0b0b0; font-size: 0.9rem; line-height: 1.7; padding: 1rem; background: #1a1a1a; border-radius: 8px; }}
-{variants_css}.pp-nutrition {{ width: 100%; border-collapse: collapse; background: #1a1a1a; border-radius: 8px; overflow: hidden; }}
+{variants_css}{oyasumi_css}.pp-nutrition {{ width: 100%; border-collapse: collapse; background: #1a1a1a; border-radius: 8px; overflow: hidden; }}
 .pp-nutrition th, .pp-nutrition td {{ padding: 0.6rem 0.85rem; text-align: left; border-bottom: 1px solid #2a2a2a; }}
 .pp-nutrition th {{ color: #999; font-weight: 500; width: 8em; }}
 .pp-nutrition td {{ color: #f5f5f5; font-weight: 600; }}
@@ -498,7 +538,7 @@ body {{ background: #0d0d0d; color: #f5f5f5; margin: 0; font-family: 'Noto Sans 
   <img class="pp-image" src="{escape(p['image'])}" alt="{escape(p['name'])}">
 </div>
 
-<main class="pp-body">
+<main class="pp-body">{oyasumi_html}
   <section class="pp-section">
     <h2>商品について</h2>
     <p class="pp-desc">{escape(p['description'])}</p>
@@ -545,15 +585,7 @@ body {{ background: #0d0d0d; color: #f5f5f5; margin: 0; font-family: 'Noto Sans 
     <p class="pp-nutrition-note">この表示値は、目安です。</p>
   </section>
 
-  <section class="pp-cta">
-    <h3>ご注文はこちらから</h3>
-    <p>LINE・通販フォーム、お好みの方法でどうぞ</p>
-    <div class="pp-cta-btns">
-      <a class="pp-cta-btn shop" href="/#orderform">通販で注文</a>
-      <a class="pp-cta-btn line" href="https://lin.ee/wbAZif6" target="_blank" rel="noopener">LINEで注文</a>
-      <a class="pp-cta-btn hp" href="/products/">他の商品</a>
-    </div>
-  </section>
+{cta_html}
 </main>
 
 <footer class="pp-footer">
@@ -576,16 +608,22 @@ def render_products_index():
             )
         else:
             price_html = f'¥{p["price_hp"]} <small>/ {escape(p["unit_text"])}</small>'
+        # 一時お休みの品は、品名の横に小さな札（キーが無い品は従来どおり）
+        fuda_html = ' <span class="pi-card-oyasumi">ただいまお休み中</span>' if p.get("oyasumi") else ""
         cards_html.append(f"""
       <a class="pi-card" href="/products/{p['slug']}/">
         <img src="{escape(p['image'])}" alt="{escape(p['name'])}">
         <div class="pi-card-body">
-          <div class="pi-card-name">{escape(p['name'])}</div>
+          <div class="pi-card-name">{escape(p['name'])}{fuda_html}</div>
           <div class="pi-card-tagline">{escape(p['tagline'])}</div>
           <div class="pi-card-price">{price_html}</div>
         </div>
       </a>""")
     cards = "\n".join(cards_html)
+    oyasumi_css = (
+        ".pi-card-oyasumi { display: inline-block; margin-left: 0.5rem; padding: 0.05rem 0.6rem; border: 1px solid #999;"
+        " border-radius: 999px; color: #e0e0e0; font-size: 0.75rem; font-weight: 700; vertical-align: middle; }\n"
+    ) if any(p.get("oyasumi") for p in PRODUCTS) else ""
     return f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -617,7 +655,7 @@ body {{ background: #0d0d0d; color: #f5f5f5; margin: 0; font-family: 'Noto Sans 
 .pi-card-tagline {{ color: #999; font-size: 0.9rem; margin-top: 0.3rem; }}
 .pi-card-price {{ color: #ffd700; font-size: 1.1rem; font-weight: 700; margin-top: 0.5rem; }}
 .pi-card-price small {{ color: #999; font-weight: 400; font-size: 0.75rem; }}
-.pi-footer {{ text-align: center; padding: 2rem 1rem; color: #666; font-size: 0.85rem; border-top: 1px solid #2a2a2a; }}
+{oyasumi_css}.pi-footer {{ text-align: center; padding: 2rem 1rem; color: #666; font-size: 0.85rem; border-top: 1px solid #2a2a2a; }}
 .pi-footer a {{ color: #ffd700; }}
 </style>
 </head>

@@ -112,7 +112,7 @@ function fnSrc(name) {
 const constLine = name => { const m = js.match(new RegExp('\\n  (?:const|let) ' + name + ' = [^;]+;')); assert(m, name); return m[0]; };
 const FNS = ['getRowMultiplier', 'getRowPrice', 'getRowProductName', 'getRowPieces', 'selectSize', 'selectKind',
   'getRowQty', 'findOrderRow', 'addToOrder', 'findCardAdd', 'getCardSizeIndex', 'getRowLabel', 'renderCard', 'setRowQty',
-  'changeCardQty', 'resetOrderForm'];
+  'changeCardQty', 'resetOrderForm', 'isRowOyasumi'];
 
 let doc;
 function page() {

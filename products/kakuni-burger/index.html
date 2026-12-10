@@ -31,7 +31,7 @@
     "url": "https://aikaro.jp/products/kakuni-burger/",
     "priceCurrency": "JPY",
     "price": 513,
-    "availability": "https://schema.org/InStock"
+    "availability": "https://schema.org/OutOfStock"
   }
 }
 </script>
@@ -61,6 +61,9 @@ body { background: #0d0d0d; color: #f5f5f5; margin: 0; font-family: 'Noto Sans J
 .pp-allergen-full { color: #ccc; font-size: 0.95rem; }
 .pp-allergen-full strong { color: #ffd700; margin-right: 0.5rem; }
 .pp-ingredients { color: #b0b0b0; font-size: 0.9rem; line-height: 1.7; padding: 1rem; background: #1a1a1a; border-radius: 8px; }
+.pp-oyasumi { background: #1a1a1a; border: 1px solid #444; border-left: 3px solid #999; border-radius: 8px; padding: 1rem 1.25rem; }
+.pp-oyasumi-fuda { display: inline-block; margin: 0; padding: 0.15rem 0.75rem; border: 1px solid #999; border-radius: 999px; color: #f5f5f5; font-size: 0.9rem; font-weight: 700; }
+.pp-oyasumi-tx { margin: 0.6rem 0 0; color: #e0e0e0; line-height: 1.8; }
 .pp-nutrition { width: 100%; border-collapse: collapse; background: #1a1a1a; border-radius: 8px; overflow: hidden; }
 .pp-nutrition th, .pp-nutrition td { padding: 0.6rem 0.85rem; text-align: left; border-bottom: 1px solid #2a2a2a; }
 .pp-nutrition th { color: #999; font-weight: 500; width: 8em; }
@@ -100,6 +103,11 @@ body { background: #0d0d0d; color: #f5f5f5; margin: 0; font-family: 'Noto Sans J
 </div>
 
 <main class="pp-body">
+  <section class="pp-section pp-oyasumi" role="note">
+    <p class="pp-oyasumi-fuda">ただいまお休み中</p>
+    <p class="pp-oyasumi-tx">角煮バーガーは、ただいま製造の都合によりお休みしております。再開の際はこちらでお知らせいたします。</p>
+  </section>
+
   <section class="pp-section">
     <h2>商品について</h2>
     <p class="pp-desc">じっくりコトコトに煮込んだ甘だれの角煮を、割りパンに挟んだ堪らない一品。中華風バーガーをお楽しみください。</p>
@@ -151,11 +159,7 @@ body { background: #0d0d0d; color: #f5f5f5; margin: 0; font-family: 'Noto Sans J
   </section>
 
   <section class="pp-cta">
-    <h3>ご注文はこちらから</h3>
-    <p>LINE・通販フォーム、お好みの方法でどうぞ</p>
     <div class="pp-cta-btns">
-      <a class="pp-cta-btn shop" href="/#orderform">通販で注文</a>
-      <a class="pp-cta-btn line" href="https://lin.ee/wbAZif6" target="_blank" rel="noopener">LINEで注文</a>
       <a class="pp-cta-btn hp" href="/products/">他の商品</a>
     </div>
   </section>

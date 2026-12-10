@@ -229,12 +229,46 @@
     // 行が0になった直後の押しまちがい防止（「− 数 ＋」が「カートに追加」に戻った瞬間の連打）
     if (ad && !lastInputByKeyboard && Date.now() < (ad._holdUntil || 0)) return;
     const row = findOrderRow(productName, getCardSizeIndex(productName));
-    if (!row) return;
+    if (!row || isRowOyasumi(row)) return;
     setRowQty(row, getRowQty(row) + 1);
     // 「カートに追加」は「− 数 ＋」に変わるので、キーボードの位置を「＋」へ渡す
     const plus = ad && ad.querySelector('.stp .sb[data-d="1"]');
     if (plus) plus.focus({ preventScroll: true });
   }
+
+  // お休み中の品（2026-12-10 社長承認「角煮バーガーを一時お休み」）。
+  // index.html でカードと注文フォームの行に data-oyasumi を付けた品は、カートに入れない・注文に入れない。
+  // 再開する時は index.html の data-oyasumi・disabled・お知らせの箱（class="yasumi"）を外すだけ。ここは触らなくてよい。
+  function isRowOyasumi(row) {
+    return !!(row && row.hasAttribute && row.hasAttribute('data-oyasumi'));
+  }
+  // 送る前の守り：お休み中の品がカートに残っていたら外して、お客様に知らせる（外したら true）
+  function dropOyasumiRows() {
+    const names = [];
+    document.querySelectorAll('.order-product-row').forEach(row => {
+      if (!isRowOyasumi(row) || getRowQty(row) <= 0) return;
+      setRowQty(row, 0);
+      const name = getRowProductName(row);
+      if (names.indexOf(name) === -1) names.push(name);
+    });
+    if (!names.length) return false;
+    alert(names.join('・') + 'は、ただいまお休みしております。カートから外しましたので、ご注文内容をご確認ください。');
+    return true;
+  }
+  // 「注文内容を確認する」（Enter も）と「この内容で注文を確定する」の手前で、ほかの何より先に見る。
+  // お金と送信の関数（app.js と一字一句同じに保つ物）には手を入れずに、外側で止める。
+  document.addEventListener('submit', event => {
+    if (!event.target || event.target.id !== 'orderForm' || !dropOyasumiRows()) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+  document.addEventListener('click', event => {
+    const btn = event.target && event.target.closest ? event.target.closest('#orderConfirmBtn') : null;
+    if (!btn || !dropOyasumiRows()) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (isOrderReviewOpen()) closeOrderReview();
+  }, true);
 
   // 送料無料達成のお祝い。離島の自動判定は別対応とし、既存の送料判定に合わせる
   // （2026-11-05 管理人確認：北海道・沖縄のみ除外）。住所未確定では出さない。
@@ -704,6 +738,7 @@
     const price = getRowPrice(row);
     if (qty < 0) qty = 0;
     if (qty > MAX_ROW_QTY) qty = MAX_ROW_QTY;
+    if (isRowOyasumi(row)) qty = 0;   // お休み中の品は数を入れない（減らす・取り消すだけ通る）
     numEl.textContent = qty;
     if (qty > 0) {
       subEl.textContent = '¥' + (price * qty).toLocaleString();

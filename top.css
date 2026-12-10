@@ -1243,3 +1243,14 @@ a,button,summary{-webkit-tap-highlight-color:transparent}
 :lang(en) .tz::after,:lang(vi) .tz::after{left:auto;right:5px;bottom:auto;top:5px;margin:0;width:10px;height:10px}
 /* 温め方の時間（「1分钟」「2–3 min」など）は、途中で折らない */
 html:not(:lang(ja)) .ck strong.t{white-space:nowrap}
+
+/* --- お休み中の品（2026-12-10 社長承認・角煮バーガー）。写真と説明はそのまま、注文の部品だけ灰色で押せなくする ---
+   再開する時は index.html の data-oyasumi・disabled・お知らせの箱（.yasumi）を外す。ここは残しておいてよい */
+.yasumi{margin-top:14px;padding:12px 16px;border:1px solid var(--edge);border-left:3px solid var(--mut);border-radius:3px;background:rgba(255,255,255,.03)}
+.yasumi-fuda{display:inline-block;font-size:16px;font-weight:700;line-height:1.5;padding:1px 12px;border:1px solid var(--mut);border-radius:999px;color:var(--tx)}
+.yasumi-tx{margin-top:8px;font-size:16px;line-height:1.8;color:var(--tx)}
+.sz:disabled,.sz.on:disabled{background:none;border-color:var(--edge);color:var(--mut);font-weight:400;opacity:.6;cursor:not-allowed}
+.kago-btn:disabled,.kago-btn:disabled:hover{background:none;border:1px solid var(--edge);color:var(--mut);cursor:not-allowed}
+.kago-btn:disabled:active{transform:none}
+.order-product-row .sb:disabled{opacity:.4;cursor:not-allowed}
+@media print{.yasumi{background:none;border-color:#8A847A}}

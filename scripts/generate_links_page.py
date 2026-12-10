@@ -56,6 +56,9 @@ def render_product_button(p):
     price = p.get("price_hp", "")
     unit = p.get("unit_text", "")
     sub_parts = []
+    # 一時お休みの品（generate_product_lps.PRODUCTS の "oyasumi"）は、一言目に札を出す
+    if p.get("oyasumi"):
+        sub_parts.append("ただいまお休み中")
     if p.get("tagline"):
         tag = p["tagline"]
         if len(tag) > 24:

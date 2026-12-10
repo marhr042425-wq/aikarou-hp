@@ -51,7 +51,7 @@
 <meta name="theme-color" content="#0D0D0F">
 <link rel="preload" href="fonts/smb1-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/smb1-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="top.css?v=20261208a">
+<link rel="stylesheet" href="top.css?v=20261210a">
 </head>
 <body>
 <a class="skip" href="#menu" data-i18n>メニュー</a>
@@ -291,7 +291,7 @@
           <p class="incart" hidden></p>
         </div>
       </article>
-      <article data-kind="size" class="card rv" id="p07">
+      <article data-kind="size" class="card rv" id="p07" data-oyasumi>
         <div class="card-ph"><picture><source type="image/webp" srcset="images/kakuni-burger-400.webp 400w, images/kakuni-burger-640.webp 640w, images/kakuni-burger-800.webp 800w" sizes="(max-width:599px) 92vw, (max-width:1100px) 45vw, 29vw"><img decoding="async" src="images/kakuni-burger.jpg" alt="角煮バーガー" loading="lazy" width="1300" height="866" style="object-position:50% 50%"></picture></div>
         <div class="card-body">
           <div class="card-head">
@@ -299,12 +299,14 @@
             <h3 class="card-name">角煮バーガー</h3>
             <span class="tag">おすすめ</span>
           </div>
+          <!-- お休み中のお知らせ（2026-12-10 社長承認）。再開する時は、この箱と、このカード・注文フォームの行の data-oyasumi・disabled を外す -->
+          <div class="yasumi" role="note"><p class="yasumi-fuda" data-i18n>ただいまお休み中</p><p class="yasumi-tx" data-i18n>角煮バーガーは、ただいま製造の都合によりお休みしております。再開の際はこちらでお知らせいたします。</p></div>
           <p class="card-desc">じっくりコトコトに煮込んだ甘だれの角煮を割りパンに挟んだ堪らない一品。</p>
           <p class="heat"><a href="#ck5"><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M4 21c-3-4 3-6 0-10s3-6 0-10M10 21c-3-4 3-6 0-10s3-6 0-10"/></svg>肉まん・角煮まん・叉焼まんの温め方</a></p>
           <div class="alg"><div class="alg-ics" aria-hidden="true"><span class="alg-ic">小麦</span><span class="alg-ic">卵</span><span class="alg-ic">かに</span></div><p class="alg-tx"><strong>アレルゲン</strong>小麦・卵・かに・豚肉・大豆・ゼラチン</p></div>
           <div class="price"><s>¥540</s> <b>¥513</b> <small>/ 1個（税込）</small></div>
-          <div class="sizes" role="group" aria-label="角煮バーガーのサイズ"><button type="button" class="sz on" onclick="selectSize(this)" aria-pressed="true" data-n="1" data-t="1個 ¥513">1個 ¥513</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="2" data-t="2個 ¥1,026">2個 ¥1,026</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="3" data-t="3個 ¥1,539">3個 ¥1,539</button></div>
-          <div class="kago"><div class="kago-row" data-kago="角煮バーガー"><button type="button" class="kago-btn" data-kago="角煮バーガー" onclick="addToOrder('角煮バーガー')" aria-label="角煮バーガーをカートに追加">＋ カートに追加</button></div></div>
+          <div class="sizes" role="group" aria-label="角煮バーガーのサイズ"><button type="button" class="sz on" onclick="selectSize(this)" disabled aria-pressed="true" data-n="1" data-t="1個 ¥513">1個 ¥513</button><button type="button" class="sz" onclick="selectSize(this)" disabled aria-pressed="false" data-n="2" data-t="2個 ¥1,026">2個 ¥1,026</button><button type="button" class="sz" onclick="selectSize(this)" disabled aria-pressed="false" data-n="3" data-t="3個 ¥1,539">3個 ¥1,539</button></div>
+          <div class="kago"><div class="kago-row" data-kago="角煮バーガー"><button type="button" class="kago-btn" data-kago="角煮バーガー" onclick="addToOrder('角煮バーガー')" aria-label="角煮バーガーをカートに追加" disabled>＋ カートに追加</button></div></div>
           <p class="incart" hidden></p>
         </div>
       </article>
@@ -552,22 +554,22 @@
           <div class="stp order-qty" role="group" aria-label="肉まん 3個入の数量"><button type="button" class="sb" data-d="-1" onclick="changeQty(this,-1)" aria-label="肉まん 3個入を取り消す">−</button><span class="sn"><b class="order-qty-num">0</b></span><button type="button" class="sb" data-d="1" onclick="changeQty(this,1)" aria-label="肉まん 3個入を1つ増やす">＋</button></div>
           <div class="order-subtotal pk-sub">-</div><button type="button" class="pk-x" onclick="removeOrderRow(this)" aria-label="肉まん 3個入を取り消す">取り消す</button>
         </div>
-        <div class="order-product-row pk has-size" data-product-name="角煮バーガー" data-price="513" data-unit="1個" data-base-pieces="1" data-multiplier="1" data-orig-price="540" data-card="p07" data-size-index="0" data-size-label="1個入" hidden>
+        <div class="order-product-row pk has-size" data-product-name="角煮バーガー" data-price="513" data-unit="1個" data-base-pieces="1" data-multiplier="1" data-orig-price="540" data-card="p07" data-size-index="0" data-size-label="1個入" data-oyasumi hidden>
           <div class="pk-info"><div class="pk-name"><a href="#p07"><span class="row-no" aria-hidden="true">07</span><span class="order-product-name">角煮バーガー</span></a></div>
             <div class="order-product-price pk-price"><span class="pk-size">1個入</span><span class="nw"><s>¥540</s> → <b>¥513</b>（税込）</span></div></div>
-          <div class="stp order-qty" role="group" aria-label="角煮バーガー 1個入の数量"><button type="button" class="sb" data-d="-1" onclick="changeQty(this,-1)" aria-label="角煮バーガー 1個入を取り消す">−</button><span class="sn"><b class="order-qty-num">0</b></span><button type="button" class="sb" data-d="1" onclick="changeQty(this,1)" aria-label="角煮バーガー 1個入を1つ増やす">＋</button></div>
+          <div class="stp order-qty" role="group" aria-label="角煮バーガー 1個入の数量"><button type="button" class="sb" data-d="-1" onclick="changeQty(this,-1)" aria-label="角煮バーガー 1個入を取り消す">−</button><span class="sn"><b class="order-qty-num">0</b></span><button type="button" class="sb" data-d="1" onclick="changeQty(this,1)" aria-label="角煮バーガー 1個入を1つ増やす" disabled>＋</button></div>
           <div class="order-subtotal pk-sub">-</div><button type="button" class="pk-x" onclick="removeOrderRow(this)" aria-label="角煮バーガー 1個入を取り消す">取り消す</button>
         </div>
-        <div class="order-product-row pk has-size" data-product-name="角煮バーガー" data-price="513" data-unit="1個" data-base-pieces="1" data-multiplier="2" data-orig-price="540" data-card="p07" data-size-index="1" data-size-label="2個入" hidden>
+        <div class="order-product-row pk has-size" data-product-name="角煮バーガー" data-price="513" data-unit="1個" data-base-pieces="1" data-multiplier="2" data-orig-price="540" data-card="p07" data-size-index="1" data-size-label="2個入" data-oyasumi hidden>
           <div class="pk-info"><div class="pk-name"><a href="#p07"><span class="row-no" aria-hidden="true">07</span><span class="order-product-name">角煮バーガー</span></a></div>
             <div class="order-product-price pk-price"><span class="pk-size">2個入</span><span class="nw"><s>¥1,080</s> → <b>¥1,026</b>（税込）</span></div></div>
-          <div class="stp order-qty" role="group" aria-label="角煮バーガー 2個入の数量"><button type="button" class="sb" data-d="-1" onclick="changeQty(this,-1)" aria-label="角煮バーガー 2個入を取り消す">−</button><span class="sn"><b class="order-qty-num">0</b></span><button type="button" class="sb" data-d="1" onclick="changeQty(this,1)" aria-label="角煮バーガー 2個入を1つ増やす">＋</button></div>
+          <div class="stp order-qty" role="group" aria-label="角煮バーガー 2個入の数量"><button type="button" class="sb" data-d="-1" onclick="changeQty(this,-1)" aria-label="角煮バーガー 2個入を取り消す">−</button><span class="sn"><b class="order-qty-num">0</b></span><button type="button" class="sb" data-d="1" onclick="changeQty(this,1)" aria-label="角煮バーガー 2個入を1つ増やす" disabled>＋</button></div>
           <div class="order-subtotal pk-sub">-</div><button type="button" class="pk-x" onclick="removeOrderRow(this)" aria-label="角煮バーガー 2個入を取り消す">取り消す</button>
         </div>
-        <div class="order-product-row pk has-size" data-product-name="角煮バーガー" data-price="513" data-unit="1個" data-base-pieces="1" data-multiplier="3" data-orig-price="540" data-card="p07" data-size-index="2" data-size-label="3個入" hidden>
+        <div class="order-product-row pk has-size" data-product-name="角煮バーガー" data-price="513" data-unit="1個" data-base-pieces="1" data-multiplier="3" data-orig-price="540" data-card="p07" data-size-index="2" data-size-label="3個入" data-oyasumi hidden>
           <div class="pk-info"><div class="pk-name"><a href="#p07"><span class="row-no" aria-hidden="true">07</span><span class="order-product-name">角煮バーガー</span></a></div>
             <div class="order-product-price pk-price"><span class="pk-size">3個入</span><span class="nw"><s>¥1,620</s> → <b>¥1,539</b>（税込）</span></div></div>
-          <div class="stp order-qty" role="group" aria-label="角煮バーガー 3個入の数量"><button type="button" class="sb" data-d="-1" onclick="changeQty(this,-1)" aria-label="角煮バーガー 3個入を取り消す">−</button><span class="sn"><b class="order-qty-num">0</b></span><button type="button" class="sb" data-d="1" onclick="changeQty(this,1)" aria-label="角煮バーガー 3個入を1つ増やす">＋</button></div>
+          <div class="stp order-qty" role="group" aria-label="角煮バーガー 3個入の数量"><button type="button" class="sb" data-d="-1" onclick="changeQty(this,-1)" aria-label="角煮バーガー 3個入を取り消す">−</button><span class="sn"><b class="order-qty-num">0</b></span><button type="button" class="sb" data-d="1" onclick="changeQty(this,1)" aria-label="角煮バーガー 3個入を1つ増やす" disabled>＋</button></div>
           <div class="order-subtotal pk-sub">-</div><button type="button" class="pk-x" onclick="removeOrderRow(this)" aria-label="角煮バーガー 3個入を取り消す">取り消す</button>
         </div>
         <div class="order-product-row pk has-size" data-product-name="チャーシューまん" data-price="744" data-unit="2個" data-base-pieces="2" data-multiplier="1" data-orig-price="784" data-card="p08" data-size-index="0" data-size-label="2個入" hidden>
@@ -997,9 +999,9 @@
 </div>
 
 <script src="https://js.stripe.com/v3/"></script>
-<script src="top.js?v=20261208a" defer></script>
+<script src="top.js?v=20261210a" defer></script>
 <!-- 言葉の切り替え（訳の文もこの中）。top.js の後に読む。日本語のままのお客様には何もしない -->
-<script src="i18n.js?v=20261208a" defer></script>
+<script src="i18n.js?v=20261210a" defer></script>
 
 <!-- Google Analytics (GA4) 測定ID: G-H5MT5P6XZH（今津屋－愛華楼 プロパティ）2026-07-26 有効化。
      掛け替え前のトップと同じ測定ID。手元で開いた時（aikaro.jp 以外）と、「見るだけ」の印（aikaro-preview）を付けた確認用ページでは、

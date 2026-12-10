@@ -143,6 +143,13 @@
       'Đã nấu chín: để nguyên đông lạnh, không cần dầu hay nước, chỉ cần áp chảo lửa vừa trong 5–6 phút (hoặc hâm bằng lò vi sóng 500W trong 1 phút)'],
     '生冷凍：凍ったままフライパンで蒸し焼き': ['Frozen raw: steam-fry from frozen in a frying pan', '冷冻生制：无需解冻，直接用平底锅焖煎', '생냉동: 언 상태 그대로 프라이팬에서 찌듯이 굽기', 'Đông lạnh sống: để nguyên đông lạnh, chiên hấp bằng chảo'],
     '＋ カートに追加': ['+ Add to cart', '＋ 加入购物车', '＋ 장바구니에 담기', '+ Thêm vào giỏ'],
+    // お休み中の品のお知らせ（2026-12-10・角煮バーガー）。再開して index.html から箱を外したら、この2行も消す
+    'ただいまお休み中': ['Currently unavailable', '暂停销售中', '현재 판매 중지', 'Tạm ngừng bán'],
+    '角煮バーガーは、ただいま製造の都合によりお休みしております。再開の際はこちらでお知らせいたします。': [
+      'The braised pork belly burger is currently unavailable for production reasons. We will let you know here when it is back.',
+      '红烧肉割包因生产安排，目前暂停销售。恢复销售时将在此处通知。',
+      '동파육 버거는 현재 제조 사정으로 판매를 쉬고 있습니다. 판매를 다시 시작할 때 이곳에서 알려 드리겠습니다.',
+      'Bánh bao kẹp thịt kho hiện tạm ngừng bán vì lý do sản xuất. Khi bán lại, chúng tôi sẽ thông báo tại đây.'],
 
     // 下の帯（カート）
     '点 ・ 商品小計': [' items · Subtotal', '件 ・ 商品小计', '개 ・ 상품 소계', ' món · Tạm tính'],
