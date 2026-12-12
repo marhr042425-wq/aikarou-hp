@@ -132,6 +132,21 @@ class CookingTest(unittest.TestCase):
         for card_id in ('p02', 'p03'):
             self.assertIn('凍ったまま10〜15分蒸して', top_card(card_id))
 
+    def test_cooked_shumai_microwave_matches_top(self):
+        # 調理済み焼売のレンジ時間はトップの「500Wで1分」が正（社長決定 2026-12-12）
+        self.assertIn('500Wで1分', top_cook('ck1'))
+        for card_id in ('p02', 'p03'):
+            self.assertIn('電子レンジ500Wで1分', top_card(card_id))
+        for p in pages.PRODUCTS:
+            if p['slug'] not in ('nikushumai', 'ebi-shumai'):
+                continue
+            self.assertIn('電子レンジ500Wで1分', str(p), p['slug'])
+            html = page(p['slug'])
+            self.assertIn('電子レンジ500Wで1分', html, p['slug'])
+            for old in ('600W', '1分20秒'):
+                self.assertNotIn(old, html, p['slug'])
+                self.assertNotIn(old, str(p), p['slug'])
+
     def test_xlb_both_ways(self):
         html = page('yakishoronpo')
         for w in ('電子レンジ', '1分10秒', '2分', 'フライパン', '3〜5分'):
