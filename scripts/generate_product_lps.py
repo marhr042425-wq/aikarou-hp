@@ -10,12 +10,17 @@
 """
 
 import json
+import re
 import sys
 from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PRODUCTS_DIR = ROOT / "products"
+
+# 上の帯・下の看板・見た目の読み込みは、下のページ共通の部品（scripts/sub_parts.py）から
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sub_parts import HEAD_LINKS, header_html, footer_html  # noqa: E402
 
 PRODUCTS = [
     {
@@ -334,6 +339,12 @@ PRODUCTS = [
 ]
 
 
+def plain_label(label):
+    """調理方法の札の頭に付いている絵文字（🔹・🔥❄️）を外す。台帳の文字はそのまま、画面に出す時だけ。
+    札の色分け（生冷凍＝白い枠／加熱済冷凍＝朱）は sub.css の .pp-cook-badge が受け持つ。"""
+    return re.sub(r'^[^0-9A-Za-zぁ-んァ-ヶ一-龠]+', '', label)
+
+
 def render_product_lp(p):
     """商品LP HTML"""
     title = f"{p['name']}｜本格中華 愛華楼"
@@ -350,7 +361,7 @@ def render_product_lp(p):
         bc = badge_class.get(kind, "simple")
         cook_blocks.append(f"""
       <div class="pp-cook-card">
-        <div class="pp-cook-badge {bc}">{escape(label)}</div>
+        <div class="pp-cook-badge {bc}">{escape(plain_label(label))}</div>
         <p>{escape(body)}</p>
       </div>""")
     cook_html = "\n".join(cook_blocks)
@@ -375,22 +386,11 @@ def render_product_lp(p):
             f'{rows}'
             '\n    </table>'
         )
-        variants_css = (
-            ".pp-variants { width: 100%; border-collapse: collapse; background: #1a1a1a;"
-            " border-radius: 8px; overflow: hidden; margin-top: 0.75rem; }\n"
-            ".pp-variants th, .pp-variants td { padding: 0.6rem 0.85rem; text-align: left;"
-            " border-bottom: 1px solid #2a2a2a; }\n"
-            ".pp-variants th { color: #999; font-weight: 500; width: 8em; }\n"
-            ".pp-variant-original { color: #999; text-decoration: line-through;"
-            " margin-right: 0.4rem; }\n"
-            ".pp-variant-hp { color: #ffd700; font-weight: 700; }\n"
-        )
     else:
         variants_html = ""
-        variants_css = ""
 
     # 一時お休みの品：札とお知らせの文を「商品について」の前に出し、注文への案内を外す。
-    # キーが無い品の出力は従来どおり（1バイトも変わらない）
+    # キーが無い品のページには、札も文も出ない
     oyasumi = p.get("oyasumi") or ""
     if oyasumi:
         oyasumi_html = (
@@ -399,13 +399,6 @@ def render_product_lp(p):
             f'\n    <p class="pp-oyasumi-tx">{escape(oyasumi)}</p>'
             '\n  </section>\n'
         )
-        oyasumi_css = (
-            ".pp-oyasumi { background: #1a1a1a; border: 1px solid #444; border-left: 3px solid #999;"
-            " border-radius: 8px; padding: 1rem 1.25rem; }\n"
-            ".pp-oyasumi-fuda { display: inline-block; margin: 0; padding: 0.15rem 0.75rem; border: 1px solid #999;"
-            " border-radius: 999px; color: #f5f5f5; font-size: 0.9rem; font-weight: 700; }\n"
-            ".pp-oyasumi-tx { margin: 0.6rem 0 0; color: #e0e0e0; line-height: 1.8; }\n"
-        )
         cta_html = """  <section class="pp-cta">
     <div class="pp-cta-btns">
       <a class="pp-cta-btn hp" href="/products/">他の商品</a>
@@ -413,7 +406,6 @@ def render_product_lp(p):
   </section>"""
     else:
         oyasumi_html = ""
-        oyasumi_css = ""
         cta_html = """  <section class="pp-cta">
     <h3>ご注文はこちらから</h3>
     <p>LINE・通販フォーム、お好みの方法でどうぞ</p>
@@ -474,71 +466,25 @@ def render_product_lp(p):
 <script type="application/ld+json">
 {schema_json}
 </script>
-<link rel="stylesheet" href="/styles.css">
-<style>
-body {{ background: #0d0d0d; color: #f5f5f5; margin: 0; font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif; }}
-.pp-page {{ min-height: 100vh; }}
-.pp-hero {{ background: linear-gradient(135deg, #8b0000 0%, #c41e3a 100%); color: #fff; padding: 0.85rem 1.25rem 1rem; text-align: center; }}
-.pp-hero .breadcrumb {{ font-size: 0.72rem; opacity: 0.85; margin-bottom: 0.35rem; color: #fff; }}
-.pp-hero .breadcrumb a {{ color: #ffd700; text-decoration: none; }}
-.pp-hero h1 {{ margin: 0; font-size: 1.25rem; color: #fff; line-height: 1.2; }}
-.pp-hero .en {{ font-size: 0.7rem; opacity: 0.8; margin-top: 0.1rem; letter-spacing: 0.1em; }}
-.pp-hero .tagline {{ margin-top: 0.3rem; color: #ffd700; font-size: 0.82rem; line-height: 1.3; }}
-.pp-image-wrap {{ max-width: 480px; margin: 0 auto; padding: 0 1.5rem; }}
-.pp-image {{ width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); margin-top: -1rem; position: relative; z-index: 2; }}
-.pp-body {{ max-width: 720px; margin: 0 auto; padding: 2rem 1.5rem; }}
-.pp-section {{ margin-bottom: 2.5rem; }}
-.pp-section h2 {{ font-size: 1.2rem; border-bottom: 2px solid #ffd700; padding-bottom: 0.5rem; color: #ffd700; margin-bottom: 1rem; }}
-.pp-desc {{ color: #e0e0e0; line-height: 1.8; }}
-.pp-price-row {{ display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; }}
-.pp-price-original {{ color: #999; text-decoration: line-through; }}
-.pp-price-hp {{ color: #ffd700; font-size: 1.8rem; font-weight: 700; }}
-.pp-price-unit {{ color: #999; font-size: 0.9rem; }}
-.pp-tag {{ display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; background: #c41e3a; color: #fff; font-size: 0.75rem; margin-left: 0.5rem; }}
-.pp-allergen-row {{ margin-bottom: 0.75rem; }}
-.pp-allergen-icon {{ display: inline-block; padding: 0.2rem 0.6rem; margin-right: 0.4rem; background: #c41e3a; color: #fff; border-radius: 4px; font-size: 0.85rem; font-weight: 700; }}
-.pp-allergen-full {{ color: #ccc; font-size: 0.95rem; }}
-.pp-allergen-full strong {{ color: #ffd700; margin-right: 0.5rem; }}
-.pp-ingredients {{ color: #b0b0b0; font-size: 0.9rem; line-height: 1.7; padding: 1rem; background: #1a1a1a; border-radius: 8px; }}
-{variants_css}{oyasumi_css}.pp-nutrition {{ width: 100%; border-collapse: collapse; background: #1a1a1a; border-radius: 8px; overflow: hidden; }}
-.pp-nutrition th, .pp-nutrition td {{ padding: 0.6rem 0.85rem; text-align: left; border-bottom: 1px solid #2a2a2a; }}
-.pp-nutrition th {{ color: #999; font-weight: 500; width: 8em; }}
-.pp-nutrition td {{ color: #f5f5f5; font-weight: 600; }}
-.pp-nutrition tr:last-child th, .pp-nutrition tr:last-child td {{ border-bottom: none; }}
-.pp-nutrition-note {{ color: #777; font-size: 0.8rem; margin-top: 0.5rem; }}
-.pp-cook-grid {{ display: grid; gap: 1rem; }}
-.pp-cook-card {{ background: #1a1a1a; padding: 1.25rem; border-radius: 8px; border-left: 4px solid #ffd700; }}
-.pp-cook-badge {{ display: inline-block; padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 0.85rem; font-weight: 700; margin-bottom: 0.75rem; }}
-.pp-cook-badge.raw {{ background: #1e88e5; color: #fff; }}
-.pp-cook-badge.cooked {{ background: #d32f2f; color: #fff; }}
-.pp-cook-badge.simple {{ background: #ffd700; color: #1a1a1a; }}
-.pp-supplier-note {{ color: #888; font-size: 0.85rem; margin-top: 0.75rem; font-style: italic; }}
-.pp-cook-card p {{ margin: 0; color: #e0e0e0; line-height: 1.7; }}
-.pp-cta {{ text-align: center; margin-top: 2.5rem; padding: 2rem 1.5rem; background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%); border: 1px solid #ffd700; border-radius: 12px; }}
-.pp-cta h3 {{ margin: 0 0 0.5rem; color: #ffd700; }}
-.pp-cta p {{ color: #ccc; margin: 0.5rem 0; }}
-.pp-cta-btns {{ display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }}
-.pp-cta-btn {{ display: inline-block; padding: 0.75rem 1.5rem; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 0.95rem; }}
-.pp-cta-btn.line {{ background: #06c755; color: #fff; }}
-.pp-cta-btn.shop {{ background: #c41e3a; color: #fff; }}
-.pp-cta-btn.hp {{ background: transparent; color: #ffd700; border: 1px solid #ffd700; }}
-.pp-footer {{ text-align: center; padding: 2rem 1rem; color: #666; font-size: 0.85rem; border-top: 1px solid #2a2a2a; }}
-.pp-footer a {{ color: #ffd700; }}
-</style>
+{HEAD_LINKS}
 </head>
-<body class="pp-page">
-<header class="pp-hero">
-  <div class="breadcrumb"><a href="/">愛華楼トップ</a> ＞ <a href="/products/">商品一覧</a> ＞ {escape(p['name'])}</div>
-  <h1>{escape(p['name'])}</h1>
-  <div class="en">{escape(p.get('name_en', ''))}</div>
-  <div class="tagline">{escape(p['tagline'])}</div>
-</header>
+<body>
+{header_html()}
 
+<main id="main" class="pp-page">
+<div class="pp-hero">
+  <p class="breadcrumb"><a href="/">愛華楼トップ</a> ＞ <a href="/products/">商品一覧</a> ＞ {escape(p['name'])}</p>
+  <h1>{escape(p['name'])}</h1>
+  <p class="en">{escape(p.get('name_en', ''))}</p>
+  <p class="tagline">{escape(p['tagline'])}</p>
+</div>
+
+<div class="pp-wrap">
 <div class="pp-image-wrap">
   <img class="pp-image" src="{escape(p['image'])}" alt="{escape(p['name'])}">
 </div>
 
-<main class="pp-body">{oyasumi_html}
+<div class="pp-body">{oyasumi_html}
   <section class="pp-section">
     <h2>商品について</h2>
     <p class="pp-desc">{escape(p['description'])}</p>
@@ -586,11 +532,11 @@ body {{ background: #0d0d0d; color: #f5f5f5; margin: 0; font-family: 'Noto Sans 
   </section>
 
 {cta_html}
+</div>
+</div>
 </main>
 
-<footer class="pp-footer">
-  <p>© 本格中華 愛華楼 ｜ <a href="/">aikaro.jp</a></p>
-</footer>
+{footer_html()}
 </body>
 </html>
 """
@@ -620,10 +566,6 @@ def render_products_index():
         </div>
       </a>""")
     cards = "\n".join(cards_html)
-    oyasumi_css = (
-        ".pi-card-oyasumi { display: inline-block; margin-left: 0.5rem; padding: 0.05rem 0.6rem; border: 1px solid #999;"
-        " border-radius: 999px; color: #e0e0e0; font-size: 0.75rem; font-weight: 700; vertical-align: middle; }\n"
-    ) if any(p.get("oyasumi") for p in PRODUCTS) else ""
     return f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -637,40 +579,23 @@ def render_products_index():
 <meta property="og:url" content="https://aikaro.jp/products/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://aikaro.jp/images/yakishoronpo.jpg">
-<link rel="stylesheet" href="/styles.css">
-<style>
-body {{ background: #0d0d0d; color: #f5f5f5; margin: 0; font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif; }}
-.pi-page {{ min-height: 100vh; }}
-.pi-hero {{ background: linear-gradient(135deg, #8b0000 0%, #c41e3a 100%); color: #fff; padding: 0.85rem 1.25rem 1rem; text-align: center; }}
-.pi-hero .breadcrumb {{ font-size: 0.72rem; opacity: 0.85; margin-bottom: 0.35rem; color: #fff; }}
-.pi-hero .breadcrumb a {{ color: #ffd700; text-decoration: none; }}
-.pi-hero h1 {{ margin: 0; font-size: 1.2rem; color: #fff; line-height: 1.2; }}
-.pi-hero p {{ margin: 0.2rem 0 0; opacity: 0.9; color: #fff; font-size: 0.78rem; }}
-.pi-list {{ max-width: 720px; margin: 0 auto; padding: 2rem 1.5rem; display: grid; gap: 1.25rem; }}
-.pi-card {{ display: flex; gap: 1rem; padding: 1rem; background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 12px; text-decoration: none; color: #f5f5f5; transition: transform 0.15s, box-shadow 0.15s; }}
-.pi-card:hover {{ transform: translateY(-2px); box-shadow: 0 8px 20px rgba(196,30,58,0.2); }}
-.pi-card img {{ width: 100px; height: 100px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }}
-.pi-card-body {{ flex: 1; }}
-.pi-card-name {{ font-size: 1.15rem; font-weight: 700; color: #fff; }}
-.pi-card-tagline {{ color: #999; font-size: 0.9rem; margin-top: 0.3rem; }}
-.pi-card-price {{ color: #ffd700; font-size: 1.1rem; font-weight: 700; margin-top: 0.5rem; }}
-.pi-card-price small {{ color: #999; font-weight: 400; font-size: 0.75rem; }}
-{oyasumi_css}.pi-footer {{ text-align: center; padding: 2rem 1rem; color: #666; font-size: 0.85rem; border-top: 1px solid #2a2a2a; }}
-.pi-footer a {{ color: #ffd700; }}
-</style>
+{HEAD_LINKS}
 </head>
-<body class="pi-page">
-<header class="pi-hero">
-  <div class="breadcrumb"><a href="/">愛華楼トップ</a> ＞ 商品一覧</div>
+<body>
+{header_html()}
+
+<main id="main" class="pi-page">
+<div class="pi-hero">
+  <p class="breadcrumb"><a href="/">愛華楼トップ</a> ＞ 商品一覧</p>
   <h1>商品一覧</h1>
   <p>本格点心の詳細情報</p>
-</header>
-<main class="pi-list">
+</div>
+<div class="pi-list">
 {cards}
+</div>
 </main>
-<footer class="pi-footer">
-  <p>© 本格中華 愛華楼 ｜ <a href="/">aikaro.jp</a></p>
-</footer>
+
+{footer_html()}
 </body>
 </html>
 """

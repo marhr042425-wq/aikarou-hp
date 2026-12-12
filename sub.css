@@ -1,0 +1,265 @@
+/* 愛華楼HP 下のページ（商品・催事・リンク集・特定商取引法・404・お支払いの確認）の見た目。
+   トップページ（A案・夜の店先／top.css）に色・書体・間隔を合わせてある。トップは top.css、下のページはこの sub.css だけを読む。
+   ・色と書体の決まり（:root）は top.css と同じ値。top.css を変えたらこちらも同じに直す（tests/test_subpages.cjs が見張る）。
+   ・書体「Aika Mincho」（fonts/smb1-*.woff2）にはトップページに出る字しか入っていない。
+     下のページでは、屋号・値段の数字など「入っている字だけ」に使い、品名・会場名・見出しは端末の明朝（--mincho）で出す
+     （1つの見出しの中で書体が混ざらないように）。
+   ・直したら scripts/sub_parts.py の SUB_CSS_VERSION を上げて、3つの道具で作り直す。 */
+@font-face{font-family:"Aika Mincho";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/smb1-500.woff2) format("woff2")}
+@font-face{font-family:"Aika Mincho";font-weight:800;font-style:normal;font-display:swap;src:url(fonts/smb1-800.woff2) format("woff2")}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
+body{margin:0}
+img{display:block;max-width:100%}
+h1,h2,h3,h4,p,ul,ol,dl,dd,table{margin:0;padding:0}
+ul,ol{list-style:none}
+a{color:inherit;text-decoration:none}
+s{text-decoration-thickness:1px;text-decoration-color:currentColor}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+summary{cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+:root{
+  --night:#0D0D0F; --panel:#16161C; --gold:#FFD27A; --red:#B02A26; --red-d:#7E1B1B;
+  --tx:#EDEBE6; --mut:#B4B2BA; --old:#D2D0D6; --hl:rgba(255,210,122,.24); --edge:#7C7A83;
+  --paper:#FBF6EE; --ink:#1A1A1A; --ink2:#55504A;
+  --serif:"Aika Mincho","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;
+  --mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;
+  --sans:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;
+  --m:clamp(20px,5.5vw,88px);
+  --sec:clamp(88px,11vw,168px);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+h1,h2,h3,h4,p,li,dd,td{word-break:auto-phrase;line-break:strict}
+body{background:var(--night);color:var(--tx);font-family:var(--sans);font-size:16px;line-height:1.9;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1 0 auto;width:100%}
+
+/* ---------- 上の帯（トップと同じ形。行き先はトップの各章） ---------- */
+.hd{position:sticky;top:0;z-index:50;background:rgba(13,13,15,.92);border-bottom:1px solid var(--hl)}
+.hd-in{display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 var(--m)}
+.brand{font-family:var(--serif);font-weight:800;font-size:22px;letter-spacing:.32em;color:var(--gold);display:flex;align-items:center;min-height:44px;white-space:nowrap}
+.nav-pc{display:flex;gap:clamp(14px,2vw,30px);font-size:16px}
+.nav-pc a{display:flex;align-items:center;min-height:44px;position:relative;white-space:nowrap}
+.nav-pc a::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.nav-pc a:hover::after{transform:scaleX(1)}
+.mnav{display:none}
+.mnav summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 0 0 8px;font-size:16px;color:var(--gold);white-space:nowrap}
+.mnav ul{position:absolute;left:0;right:0;top:64px;background:var(--night);border-bottom:1px solid var(--hl);padding:8px var(--m) 20px}
+.mnav li a{display:flex;align-items:center;min-height:52px;border-bottom:1px solid rgba(255,210,122,.12);font-size:17px}
+.mn-ch{flex:none;display:grid;place-items:center;width:28px;height:38px;border:1px solid var(--gold);border-radius:50%/36%;font-family:var(--serif);font-size:16px;line-height:1;color:var(--gold);
+  background:radial-gradient(ellipse at 50% 58%,rgba(255,210,122,.3),rgba(255,210,122,.05) 72%)}
+.mn-k{flex:none;width:2.2em;font-family:var(--serif);font-size:17px;color:var(--mut)}
+@media (max-width:1100px){.nav-pc{display:none}.mnav{display:block}}
+@media (max-width:820px){.hd{background:var(--night)}.hd-in{padding:0 16px 0 var(--m)}}
+
+/* ---------- 読み上げ用・キーボード用 ---------- */
+.skip{position:fixed;z-index:120;left:8px;top:8px;display:flex;align-items:center;min-height:48px;padding:0 20px;background:var(--paper);color:var(--ink);font-size:16px;font-weight:700;transform:translateY(-200%)}
+.skip:focus{transform:none;outline:3px solid var(--gold);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- 矢印（トップのボタンと同じ線の絵） ---------- */
+.ar{fill:none;stroke:currentColor;stroke-width:1.2;width:22px;height:10px;flex:none}
+
+/* ---------- ページの頭：道しるべ（パンくず）・題・ひとこと ---------- */
+.pp-hero,.pi-hero,.event-hero,.events-hero,.tk-hero{padding:clamp(40px,5vw,72px) var(--m) clamp(32px,4vw,56px);border-bottom:1px solid var(--hl)}
+.breadcrumb{font-size:16px;line-height:1.7;color:var(--mut);margin-bottom:clamp(24px,3vw,40px)}
+.breadcrumb a{color:var(--tx);text-decoration:underline;text-decoration-color:var(--edge);text-decoration-thickness:1px;text-underline-offset:6px;transition:text-decoration-color .3s}
+.breadcrumb a:hover{text-decoration-color:var(--gold)}
+.pp-hero h1,.pi-hero h1,.event-hero h1,.events-hero h1,.tk-hero h1,.nf-main h1{font-family:var(--mincho);font-weight:600;font-size:clamp(34px,4.6vw,64px);line-height:1.3;letter-spacing:.08em;color:var(--gold)}
+.pi-hero p:not(.breadcrumb),.events-hero p:not(.breadcrumb),.tk-hero p:not(.breadcrumb){margin-top:14px;font-family:var(--mincho);font-size:clamp(17px,1.5vw,21px);letter-spacing:.14em;color:var(--tx)}
+
+/* ---------- ボタン（トップと同じ：朱の塗り＝いちばんの行き先／金の線＝その次） ---------- */
+.pp-cta-btn,.event-cta-btn,.event-map-btn,.nf-btn,.oc-btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:54px;padding:0 34px;font-family:var(--mincho);font-weight:600;font-size:17px;letter-spacing:.14em;border-radius:2px;border:1px solid var(--gold);color:var(--gold);text-align:center;transition:background .3s,color .3s,border-color .3s,transform .15s}
+.pp-cta-btn:hover,.event-cta-btn:hover,.event-map-btn:hover,.nf-btn:hover,.oc-btn:hover{background:var(--gold);color:var(--night)}
+.pp-cta-btn:active,.event-cta-btn:active,.event-map-btn:active,.nf-btn:active,.oc-btn:active{transform:translateY(1px) scale(.99)}
+.pp-cta-btn.shop,.event-cta-btn.shop,.nf-btn-main{background:var(--red);border-color:var(--red);color:#fff}
+.pp-cta-btn.shop:hover,.event-cta-btn.shop:hover,.nf-btn-main:hover{background:var(--red-d);border-color:var(--red-d);color:#fff}
+
+/* ---------- 章の見出し（金の細い線の下に、明朝の題） ---------- */
+.pp-section,.event-section{border-top:1px solid var(--gold);padding:26px 0 clamp(40px,4.5vw,64px)}
+.pp-section h2,.event-section h2{font-family:var(--mincho);font-weight:600;font-size:clamp(22px,1.9vw,26px);line-height:1.5;letter-spacing:.1em;color:var(--gold);margin-bottom:18px}
+
+/* ---------- 注文への案内（ページの終わりの枠） ---------- */
+.pp-cta,.event-cta{border:1px solid var(--hl);background:var(--panel);padding:clamp(32px,4vw,56px) clamp(20px,3vw,48px);text-align:center}
+.pp-cta h3,.event-cta h3{font-family:var(--mincho);font-weight:600;font-size:clamp(22px,2vw,28px);line-height:1.5;letter-spacing:.1em;color:var(--gold)}
+.pp-cta p,.event-cta p{margin-top:10px;line-height:1.9}
+.pp-cta-btns,.event-cta-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.pp-cta > .pp-cta-btns:first-child{margin-top:0}
+
+/* ---------- 商品のページ ---------- */
+.pp-hero .en{margin-top:10px;font-size:16px;line-height:1.6;letter-spacing:.3em;color:var(--mut)}
+.pp-hero .tagline{margin-top:18px;font-family:var(--mincho);font-size:clamp(18px,1.7vw,23px);line-height:1.75;letter-spacing:.06em;max-width:34em}
+.pp-wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,5vw,88px);align-items:start;padding:clamp(40px,5vw,72px) var(--m) clamp(72px,9vw,136px)}
+.pp-image-wrap{position:sticky;top:104px}
+.pp-image{width:100%;aspect-ratio:3/2;object-fit:cover;background:#000}
+.pp-body{min-width:0}
+.pp-desc{font-size:17px;line-height:2.05}
+.pp-price-row{display:flex;align-items:baseline;gap:10px 12px;flex-wrap:wrap}
+.pp-price-original{color:var(--old);font-size:20px;text-decoration:line-through;text-decoration-thickness:1px}
+.pp-price-hp{font-family:var(--serif);font-weight:800;font-size:44px;line-height:1;color:var(--gold)}
+.pp-price-unit{color:var(--mut)}
+.pp-tag{font-size:16px;line-height:1.5;padding:2px 14px;border-radius:999px;background:var(--red);color:#fff;white-space:nowrap}
+.pp-nutrition-note{margin-top:12px;color:var(--mut);line-height:1.75}
+.pp-variants,.pp-nutrition,.event-info-table{width:100%;border-collapse:collapse;border-top:1px solid var(--hl)}
+.pp-variants{margin-top:18px}
+.pp-variants th,.pp-variants td,.pp-nutrition th,.pp-nutrition td,.event-info-table th,.event-info-table td{padding:14px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--hl);line-height:1.7}
+.pp-variants th,.pp-nutrition th,.event-info-table th{width:9em;padding-right:16px;color:var(--gold);font-weight:400;letter-spacing:.06em;white-space:nowrap}
+.pp-variants tr:first-child th,.pp-variants tr:first-child td{color:var(--mut)}
+.pp-variant-original{color:var(--old);text-decoration:line-through;text-decoration-thickness:1px;margin-right:10px}
+.pp-variant-hp{font-family:var(--serif);font-weight:800;font-size:22px;line-height:1;color:var(--gold)}
+.pp-nutrition td{font-weight:700}
+.pp-allergen-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pp-allergen-icon{font-size:16px;font-weight:700;line-height:1.5;padding:1px 10px;border:1px solid var(--mut);border-radius:3px}
+.pp-allergen-full{line-height:1.75}
+.pp-allergen-full strong{color:var(--gold);font-weight:400;margin-right:.8em;letter-spacing:.06em}
+.pp-cook-grid{display:grid;gap:0}
+.pp-cook-card{padding:18px 0;border-bottom:1px solid rgba(255,210,122,.12)}
+.pp-cook-card:first-child{padding-top:0}
+.pp-cook-card p{margin-top:10px;line-height:1.85}
+.pp-cook-badge{display:inline-block;padding:1px 14px;border:1px solid var(--edge);border-radius:999px;font-size:16px;line-height:1.7}
+.pp-cook-badge.raw{border-color:var(--mut)}
+.pp-cook-badge.cooked{background:var(--red);border-color:var(--red);color:#fff}
+.pp-cook-badge.simple{border-color:var(--gold);color:var(--gold)}
+.pp-ingredients{line-height:1.9;padding:20px clamp(16px,2vw,24px);background:var(--panel);border-left:1px solid var(--gold)}
+.pp-supplier-note{margin-top:12px;color:var(--mut);line-height:1.75}
+/* お休み中の品：札とお知らせ（灰色の静かな枠。トップの「お休み中」と同じ考え方） */
+.pp-oyasumi{border-top-color:var(--edge);padding-top:22px}
+.pp-oyasumi-fuda{display:inline-block;padding:1px 16px;border:1px solid var(--mut);border-radius:999px;font-weight:700;line-height:1.7}
+.pp-oyasumi-tx{margin-top:12px;line-height:1.9}
+
+/* ---------- 商品一覧 ---------- */
+.pi-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(24px,3.4vw,56px);row-gap:clamp(48px,5vw,80px);padding:clamp(48px,6vw,88px) var(--m) clamp(72px,9vw,136px)}
+.pi-card{display:block}
+.pi-card img{width:100%;aspect-ratio:3/2;object-fit:cover;background:#000;transition:transform 1.4s var(--ease)}
+.pi-card{overflow:hidden}
+.pi-card:hover img{transform:scale(1.04)}
+.pi-card-body{position:relative;background:var(--night);padding-top:20px}
+.pi-card-name{font-family:var(--mincho);font-weight:600;font-size:clamp(24px,2.1vw,30px);line-height:1.3;letter-spacing:.07em;color:var(--gold)}
+.pi-card-oyasumi{display:inline-block;margin-left:8px;padding:1px 12px;border:1px solid var(--mut);border-radius:999px;font-family:var(--sans);font-size:16px;font-weight:700;line-height:1.6;letter-spacing:0;color:var(--tx);vertical-align:middle;white-space:nowrap}
+.pi-card-tagline{margin-top:10px;line-height:1.8}
+.pi-card-price{margin-top:14px;font-family:var(--serif);font-weight:800;font-size:30px;line-height:1.2;color:var(--gold)}
+.pi-card-price small{display:inline-block;font-family:var(--sans);font-weight:400;font-size:16px;line-height:1.6;color:var(--mut)}
+
+/* ---------- 催事の一覧（トップの催事スケジュールと同じ、線で区切る並び） ---------- */
+.events-list{max-width:calc(1120px + var(--m) * 2);padding:clamp(40px,5vw,72px) var(--m) clamp(72px,9vw,136px)}
+.events-list .ev-card:first-child{border-top:1px solid var(--gold)}
+.ev-card{display:grid;grid-template-columns:clamp(250px,24vw,320px) minmax(0,1fr) auto;grid-template-areas:"period venue arrow" "period area arrow";column-gap:16px;align-items:center;min-height:104px;padding:16px 0;border-bottom:1px solid var(--hl);position:relative;transition:padding .5s var(--ease)}
+.ev-card::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
+.ev-card:hover{padding-left:14px}
+.ev-card:hover::after{transform:scaleX(1)}
+.ev-card-period{grid-area:period;font-family:var(--mincho);font-weight:600;font-size:clamp(19px,1.7vw,23px);line-height:1.5;letter-spacing:.04em;color:var(--gold)}
+.ev-card-venue{grid-area:venue;font-family:var(--mincho);font-weight:600;font-size:clamp(20px,1.9vw,26px);line-height:1.5;letter-spacing:.06em}
+.ev-card-area{grid-area:area;color:var(--mut);line-height:1.6}
+.ev-card .ar{grid-area:arrow;width:34px;color:var(--gold);transition:transform .5s var(--ease)}
+.ev-card:hover .ar{transform:translateX(6px)}
+.events-none{padding:40px 0;line-height:2}
+.events-none a{color:var(--gold);border-bottom:1px solid var(--hl)}
+
+/* ---------- 催事のページ ---------- */
+.event-hero .event-period{margin-top:16px;font-family:var(--mincho);font-weight:600;font-size:clamp(20px,2vw,28px);line-height:1.5;letter-spacing:.06em}
+.event-hero .event-area{display:inline-block;margin-top:16px;padding:1px 14px;border:1px solid var(--edge);border-radius:999px;line-height:1.7}
+.event-body{max-width:calc(880px + var(--m) * 2);padding:clamp(40px,5vw,72px) var(--m) clamp(72px,9vw,136px)}
+.event-map-btn{margin-top:26px}
+.event-note{margin-bottom:22px;line-height:1.9}
+.event-products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+.event-product img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#000}
+.event-product .name{margin-top:10px;font-family:var(--mincho);font-weight:600;font-size:18px;line-height:1.5;letter-spacing:.06em;color:var(--gold)}
+
+/* ---------- リンク集（Instagram などのプロフィールから来る、縦1列のページ） ---------- */
+.lk-page{max-width:calc(600px + var(--m) * 2);margin:0 auto;padding:clamp(40px,6vw,72px) var(--m) clamp(64px,8vw,112px)}
+.lk-hero{text-align:center;padding-bottom:8px}
+.lk-logo{width:112px;height:112px;margin:0 auto;border-radius:50%;object-fit:cover;border:1px solid var(--gold);background:#000}
+.lk-hero h1{margin-top:22px;font-family:var(--mincho);font-weight:600;font-size:28px;line-height:1.4;letter-spacing:.14em;color:var(--gold)}
+.lk-hero p{margin-top:8px;font-family:var(--mincho);letter-spacing:.1em}
+.lk-section-label{margin:44px 0 0;padding-bottom:12px;border-bottom:1px solid var(--gold);font-family:var(--mincho);font-weight:600;font-size:20px;line-height:1.5;letter-spacing:.14em;color:var(--gold)}
+.lk-btn{display:flex;align-items:center;gap:16px;min-height:80px;padding:14px 0;border-bottom:1px solid var(--hl);line-height:1.5;position:relative;transition:padding .5s var(--ease)}
+.lk-btn::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
+.lk-btn:hover{padding-left:10px}
+.lk-btn:hover::after{transform:scaleX(1)}
+.lk-btn-ph{flex:none;width:64px;height:64px;object-fit:cover;background:#000}
+.lk-btn-text{flex:1;min-width:0;font-family:var(--mincho);font-weight:600;font-size:19px;letter-spacing:.06em}
+.lk-btn-sub{margin-top:4px;font-family:var(--sans);font-weight:400;font-size:16px;line-height:1.6;letter-spacing:0;color:var(--mut)}
+.lk-btn-arrow{flex:none;font-size:22px;line-height:1;color:var(--gold)}
+.lk-btn-primary .lk-btn-text{color:var(--gold)}
+.lk-btn-primary .lk-btn-sub{color:var(--tx)}
+
+/* ---------- 特定商取引法に基づく表記（中身は元のまま。線で区切った表） ---------- */
+.tk-main{max-width:calc(960px + var(--m) * 2);padding:clamp(40px,5vw,72px) var(--m) 0}
+.tk-table{width:100%;border-collapse:collapse;border-top:1px solid var(--gold)}
+.tk-table th,.tk-table td{text-align:left;vertical-align:top;padding:20px 0;border-bottom:1px solid var(--hl);line-height:1.9}
+.tk-table th{width:13em;padding-right:32px;color:var(--gold);font-weight:400;letter-spacing:.06em}
+.tk-table td a{color:var(--gold);border-bottom:1px solid var(--hl)}
+.tk-table small{display:block;margin-top:8px;font-size:16px;line-height:1.8;color:var(--mut)}
+.tk-note{max-width:calc(960px + var(--m) * 2);padding:28px var(--m) clamp(72px,9vw,136px);color:var(--mut);line-height:1.9}
+
+.tk-hero h1{font-size:clamp(26px,4.6vw,64px);letter-spacing:.06em}
+
+/* ---------- ページが見つからない時・お支払いの確認（まん中に1枚） ---------- */
+.nf-main,.oc-main{max-width:calc(640px + var(--m) * 2);margin:0 auto;padding:clamp(56px,8vw,112px) var(--m) clamp(72px,9vw,136px);text-align:center}
+.nf-main h1{font-size:clamp(28px,3.4vw,40px);line-height:1.6}
+.nf-main p{margin-top:22px;line-height:2}
+.nf-buttons{display:grid;gap:14px;margin-top:40px}
+.oc-card{border:1px solid var(--hl);background:var(--panel);padding:clamp(36px,5vw,56px) clamp(20px,4vw,48px)}
+/* 提灯のしるし（トップの道しるべの提灯と同じ形） */
+.oc-icon{display:grid;place-items:center;width:44px;height:60px;margin:0 auto 26px;border:1px solid var(--gold);border-radius:50%/36%;position:relative;
+  background:radial-gradient(ellipse at 50% 58%,rgba(255,210,122,.36),rgba(255,210,122,.07) 72%),var(--night);box-shadow:0 0 34px 8px rgba(255,210,122,.14);
+  font-family:var(--serif);font-size:21px;line-height:1;color:var(--gold)}
+.oc-icon::before,.oc-icon::after{content:"";position:absolute;left:50%;width:42%;height:4px;margin-left:-21%;background:var(--gold)}
+.oc-icon::before{top:-3px}.oc-icon::after{bottom:-3px}
+.oc-icon.ng{font-family:var(--mincho);border-color:var(--mut);color:var(--mut);background:var(--night);box-shadow:none}
+.oc-icon.ng::before,.oc-icon.ng::after{background:var(--mut)}
+.oc-title{font-family:var(--mincho);font-weight:600;font-size:clamp(22px,2.2vw,28px);line-height:1.6;letter-spacing:.08em;color:var(--gold)}
+.oc-title.ng{color:#FF9B93}
+.oc-text{margin-top:18px;line-height:2}
+.oc-text strong{color:#fff}
+.oc-sub{margin-top:18px;color:var(--mut);line-height:1.9}
+.oc-btn{margin-top:32px}
+
+/* ---------- 下の看板（トップのフッターの小さい版） ---------- */
+.ft{flex:none;border-top:1px solid var(--hl);padding:clamp(56px,7vw,96px) var(--m) clamp(48px,6vw,72px);text-align:center;overflow:hidden}
+.ft-brand{display:inline-block;font-family:var(--serif);line-height:1}
+.ft-brand .pre{display:block;font-size:17px;font-weight:500;letter-spacing:.62em;margin-right:-.62em;color:var(--tx);margin-bottom:18px}
+.ft-brand .name{display:block;font-weight:800;font-size:clamp(56px,8vw,104px);letter-spacing:.1em;margin-right:-.1em;color:var(--gold);text-shadow:0 0 70px rgba(255,210,122,.22)}
+.ft-links{margin-top:30px}
+.ft-links a,.ft-copy a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);border-bottom:1px solid var(--hl);transition:border-color .3s}
+.ft-links a:hover,.ft-copy a:hover{border-color:var(--gold)}
+.ft-copy{margin-top:10px;color:var(--mut)}
+
+/* ---------- 大きな画面：中身の幅を止めて中央に（トップと同じ 1568px） ---------- */
+@media (min-width:1600px){
+  .hd-in,.pp-hero,.pi-hero,.event-hero,.events-hero,.tk-hero,.pp-wrap,.pi-list{padding-left:calc((100vw - 1568px) / 2 + 88px);padding-right:calc((100vw - 1568px) / 2 + 88px)}
+  .events-list,.event-body,.tk-main,.tk-note{margin-left:calc((100vw - 1568px) / 2)}
+}
+
+/* ---------- タブレット ---------- */
+@media (max-width:1100px){
+  .pi-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pp-wrap{grid-template-columns:minmax(0,1fr);gap:40px}
+  .pp-image-wrap{position:static;max-width:720px}
+}
+
+/* ---------- スマホ ---------- */
+@media (max-width:820px){
+  .ev-card{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"period arrow" "venue arrow" "area arrow";row-gap:2px;padding:18px 0}
+  .event-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px}
+  .tk-table,.tk-table tbody,.tk-table tr,.tk-table th,.tk-table td{display:block;width:auto}
+  .tk-table th{padding:18px 0 0;border-bottom:0}
+  .tk-table td{padding:6px 0 18px}
+}
+@media (max-width:599px){
+  .pi-list{grid-template-columns:minmax(0,1fr)}
+  .pp-cta-btns,.event-cta-btns{flex-direction:column}
+  .pp-cta-btn,.event-cta-btn,.event-map-btn,.nf-btn,.oc-btn{padding:0 16px;letter-spacing:.08em}
+  .event-map-btn{display:flex}
+  .pp-price-hp{font-size:40px}
+  .pp-variants th,.pp-nutrition th,.event-info-table th{width:7em}
+}
+
+/* ---------- 印刷（特定商取引法の表記などを紙に出す時） ---------- */
+@media print{
+  body{background:#fff;color:#000}
+  .hd,.skip,.ft-brand{display:none}
+  *{color:#000!important;background:none!important;box-shadow:none!important;text-shadow:none!important}
+}

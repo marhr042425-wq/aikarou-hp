@@ -24,6 +24,10 @@ API_URL = "https://akira042425-1.onrender.com/events/api/public/schedule"
 ROOT = Path(__file__).resolve().parent.parent
 EVENTS_DIR = ROOT / "events"
 
+# 上の帯・下の看板・見た目の読み込みは、下のページ共通の部品（scripts/sub_parts.py）から
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sub_parts import ARROW, HEAD_LINKS, header_html, footer_html  # noqa: E402
+
 WEEKDAY_JA = ["月", "火", "水", "木", "金", "土", "日"]
 
 
@@ -194,57 +198,22 @@ def render_event_lp(event):
 <script type="application/ld+json">
 {schema_json}
 </script>
-<link rel="stylesheet" href="/styles.css">
-<style>
-body {{ background: #0d0d0d; color: #f5f5f5; margin: 0; font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif; }}
-.event-lp {{ min-height: 100vh; }}
-.event-hero {{
-  background: linear-gradient(135deg, #8b0000 0%, #c41e3a 100%);
-  color: #fff;
-  padding: 0.85rem 1.25rem 1rem;
-  text-align: center;
-}}
-.event-hero .breadcrumb {{ font-size: 0.72rem; opacity: 0.85; margin-bottom: 0.35rem; color: #fff; }}
-.event-hero .breadcrumb a {{ color: #ffd700; text-decoration: none; }}
-.event-hero h1 {{ font-size: 1.25rem; margin: 0 0 0.3rem; line-height: 1.25; color: #fff; }}
-.event-hero .event-period {{ font-size: 0.92rem; font-weight: 700; margin-bottom: 0.25rem; color: #ffd700; }}
-.event-hero .event-area {{ display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; background: rgba(255,255,255,0.15); font-size: 0.72rem; color: #fff; }}
-.event-body {{ max-width: 720px; margin: 0 auto; padding: 1.75rem 1.5rem; color: #f5f5f5; }}
-.event-section {{ margin-bottom: 2.5rem; }}
-.event-section h2 {{ font-size: 1.25rem; border-bottom: 2px solid #ffd700; padding-bottom: 0.5rem; margin-bottom: 1rem; color: #ffd700; }}
-.event-info-table {{ width: 100%; border-collapse: collapse; }}
-.event-info-table th, .event-info-table td {{ text-align: left; padding: 0.75rem 0.5rem; border-bottom: 1px solid #2a2a2a; vertical-align: top; }}
-.event-info-table th {{ width: 6em; color: #999; font-weight: 500; }}
-.event-info-table td {{ color: #f5f5f5; }}
-.event-map-btn {{ display: inline-block; margin-top: 0.75rem; padding: 0.6rem 1.2rem; background: #4285f4; color: #fff; border-radius: 6px; text-decoration: none; font-size: 0.95rem; }}
-.event-products {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; }}
-.event-product {{ text-align: center; }}
-.event-product img {{ width: 100%; border-radius: 8px; aspect-ratio: 1/1; object-fit: cover; }}
-.event-product .name {{ font-weight: 700; margin-top: 0.5rem; font-size: 0.95rem; color: #f5f5f5; }}
-.event-note {{ color: #999; font-size: 0.9rem; margin-bottom: 1rem; }}
-.event-cta {{ text-align: center; margin-top: 2.5rem; padding: 2rem 1.5rem; background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%); border: 1px solid #ffd700; border-radius: 12px; }}
-.event-cta h3 {{ margin: 0 0 0.5rem; color: #ffd700; }}
-.event-cta p {{ color: #ccc; margin: 0.5rem 0; }}
-.event-cta-btns {{ display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }}
-.event-cta-btn {{ display: inline-block; padding: 0.75rem 1.5rem; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 0.95rem; }}
-.event-cta-btn.line {{ background: #06c755; color: #fff; }}
-.event-cta-btn.shop {{ background: #c41e3a; color: #fff; }}
-.event-cta-btn.hp {{ background: transparent; color: #ffd700; border: 1px solid #ffd700; }}
-.event-footer {{ text-align: center; padding: 2rem 1rem; color: #666; font-size: 0.85rem; border-top: 1px solid #2a2a2a; }}
-.event-footer a {{ color: #ffd700; }}
-</style>
+{HEAD_LINKS}
 </head>
-<body class="event-lp">
-<header class="event-hero">
-  <div class="breadcrumb"><a href="/">愛華楼トップ</a> ＞ <a href="/events/">催事一覧</a> ＞ 出店情報</div>
-  <h1>{escape(venue)}</h1>
-  <div class="event-period">{escape(fmt_date_range(start, end))}</div>
-  {f'<span class="event-area">{escape(area)}エリア</span>' if area else ''}
-</header>
+<body>
+{header_html()}
 
-<main class="event-body">
+<main id="main" class="event-lp">
+<div class="event-hero">
+  <p class="breadcrumb"><a href="/">愛華楼トップ</a> ＞ <a href="/events/">催事一覧</a> ＞ 出店情報</p>
+  <h1>{escape(venue)}</h1>
+  <p class="event-period">{escape(fmt_date_range(start, end))}</p>
+  {f'<span class="event-area">{escape(area)}エリア</span>' if area else ''}
+</div>
+
+<div class="event-body">
   <section class="event-section">
-    <h2>📍 出店情報</h2>
+    <h2>出店情報</h2>
     <table class="event-info-table">
       <tr><th>催事名</th><td>{escape(name)}</td></tr>
       <tr><th>会場</th><td>{escape(venue)}</td></tr>
@@ -252,27 +221,27 @@ body {{ background: #0d0d0d; color: #f5f5f5; margin: 0; font-family: 'Noto Sans 
       <tr><th>期間</th><td>{escape(fmt_date_range(start, end))}</td></tr>
       {f'<tr><th>エリア</th><td>{escape(area)}</td></tr>' if area else ''}
     </table>
-    <a class="event-map-btn" href="{map_url}" target="_blank" rel="noopener">🗺 地図で見る</a>
+    <a class="event-map-btn" href="{map_url}" target="_blank" rel="noopener">地図で見る{ARROW}</a>
   </section>
 
   <section class="event-section">
-    <h2>🥟 当日の販売商品</h2>
+    <h2>当日の販売商品</h2>
     <p class="event-note">本格点心を実演販売いたします。商品ラインナップは催事により異なる場合があります。</p>
     <div class="event-products">
       <div class="event-product">
-        <img src="/images/nikushyumai.jpg" alt="肉焼売">
+        <img src="/images/nikushyumai.jpg" alt="肉焼売" loading="lazy">
         <div class="name">肉焼売</div>
       </div>
       <div class="event-product">
-        <img src="/images/ebi-shumai.jpg" alt="海老焼売">
+        <img src="/images/ebi-shumai.jpg" alt="海老焼売" loading="lazy">
         <div class="name">海老焼売</div>
       </div>
       <div class="event-product">
-        <img src="/images/niraniku.jpg" alt="肉にら饅頭">
+        <img src="/images/niraniku.jpg" alt="肉にら饅頭" loading="lazy">
         <div class="name">肉にら饅頭</div>
       </div>
       <div class="event-product">
-        <img src="/images/yakishoronpo2.jpg" alt="焼き小籠包">
+        <img src="/images/yakishoronpo2.jpg" alt="焼き小籠包" loading="lazy">
         <div class="name">焼き小籠包</div>
       </div>
     </div>
@@ -287,11 +256,10 @@ body {{ background: #0d0d0d; color: #f5f5f5; margin: 0; font-family: 'Noto Sans 
       <a class="event-cta-btn hp" href="/">愛華楼トップへ</a>
     </div>
   </section>
+</div>
 </main>
 
-<footer class="event-footer">
-  <p>© 本格中華 愛華楼 ｜ <a href="/">aikaro.jp</a></p>
-</footer>
+{footer_html()}
 </body>
 </html>
 """
@@ -310,10 +278,11 @@ def render_events_index(events):
         <div class="ev-card-period">{escape(period)}</div>
         <div class="ev-card-venue">{escape(venue)}</div>
         {f'<div class="ev-card-area">{escape(area)}エリア</div>' if area else ''}
+        {ARROW}
       </a>""")
 
     if not cards_html:
-        cards_html.append('<p style="text-align:center; color:#666; padding:2rem;">現在予定されている催事はありません。最新情報は <a href="/">トップページ</a> または LINE でお知らせいたします。</p>')
+        cards_html.append('<p class="events-none">現在予定されている催事はありません。最新情報は <a href="/">トップページ</a> または LINE でお知らせいたします。</p>')
 
     cards_block = "\n".join(cards_html)
     return f"""<!DOCTYPE html>
@@ -329,37 +298,23 @@ def render_events_index(events):
 <meta property="og:url" content="https://aikaro.jp/events/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://aikaro.jp/images/event-booth.jpg">
-<link rel="stylesheet" href="/styles.css">
-<style>
-body {{ background: #0d0d0d; color: #f5f5f5; margin: 0; font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif; }}
-.events-index {{ min-height: 100vh; }}
-.events-hero {{ background: linear-gradient(135deg, #8b0000 0%, #c41e3a 100%); color: #fff; padding: 0.85rem 1.25rem 1rem; text-align: center; }}
-.events-hero .breadcrumb {{ font-size: 0.72rem; opacity: 0.85; margin-bottom: 0.35rem; color: #fff; }}
-.events-hero .breadcrumb a {{ color: #ffd700; text-decoration: none; }}
-.events-hero h1 {{ margin: 0; font-size: 1.2rem; color: #fff; line-height: 1.2; }}
-.events-hero p {{ margin: 0.2rem 0 0; opacity: 0.9; color: #fff; font-size: 0.78rem; }}
-.events-list {{ max-width: 720px; margin: 0 auto; padding: 2rem 1.5rem; display: grid; gap: 1rem; }}
-.ev-card {{ display: block; padding: 1.25rem; background: #1a1a1a; border: 1px solid #2a2a2a; border-left: 4px solid #c41e3a; border-radius: 8px; text-decoration: none; color: #f5f5f5; transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; }}
-.ev-card:hover {{ transform: translateY(-2px); box-shadow: 0 8px 20px rgba(196,30,58,0.2); border-left-color: #ffd700; }}
-.ev-card-period {{ font-size: 0.9rem; color: #ffd700; font-weight: 700; }}
-.ev-card-venue {{ font-size: 1.1rem; font-weight: 700; margin-top: 0.3rem; color: #fff; }}
-.ev-card-area {{ font-size: 0.8rem; color: #999; margin-top: 0.3rem; }}
-.events-footer {{ text-align: center; padding: 2rem 1rem; color: #666; font-size: 0.85rem; border-top: 1px solid #2a2a2a; }}
-.events-footer a {{ color: #ffd700; }}
-</style>
+{HEAD_LINKS}
 </head>
-<body class="events-index">
-<header class="events-hero">
-  <div class="breadcrumb"><a href="/">愛華楼トップ</a> ＞ 催事一覧</div>
+<body>
+{header_html()}
+
+<main id="main" class="events-index">
+<div class="events-hero">
+  <p class="breadcrumb"><a href="/">愛華楼トップ</a> ＞ 催事一覧</p>
   <h1>催事スケジュール</h1>
   <p>各会場での実演販売情報</p>
-</header>
-<main class="events-list">
+</div>
+<div class="events-list">
 {cards_block}
+</div>
 </main>
-<footer class="events-footer">
-  <p>© 本格中華 愛華楼 ｜ <a href="/">aikaro.jp</a></p>
-</footer>
+
+{footer_html()}
 </body>
 </html>
 """
