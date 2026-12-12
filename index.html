@@ -51,7 +51,7 @@
 <meta name="theme-color" content="#0D0D0F">
 <link rel="preload" href="fonts/smb1-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/smb1-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="top.css?v=20261210a">
+<link rel="stylesheet" href="top.css?v=20261212a">
 </head>
 <body>
 <a class="skip" href="#menu" data-i18n>メニュー</a>
@@ -131,11 +131,11 @@
 <section class="about" id="about" data-ch="壱" lang="ja">
   <div class="mark rv" aria-hidden="true">壱　ABOUT US</div>
   <h2 class="h-v rv" data-i18n>愛華楼について</h2>
-  <p class="lead rv">愛華楼は、横浜中華街で培われた伝統の技と厳選素材を用いた<br class="pc">本格中華点心の専門店です。</p>
+  <p class="lead rv">愛華楼は、福岡の本格中華点心の専門店です。</p>
   <p class="body rv">おうちで、湯気の立つ熱々を楽しんでいただけるよう、<br class="pc">海老焼売をはじめとする自慢の点心をお届けしています。<br class="pc">使っている材料は、各商品ページの「原材料名」でご覧いただけます。</p>
   <div class="badges rv">
     <div class="badge"><i aria-hidden="true">福</i><span>福岡の点心屋</span></div>
-    <div class="badge"><i aria-hidden="true">凍</i><span>冷凍注文可</span></div>
+    <div class="badge"><i aria-hidden="true">凍</i><span>点心は冷凍便でお届け</span></div>
   </div>
 </section>
 
@@ -185,10 +185,11 @@
           <div class="card-head">
             <a class="card-no" href="#oshinagaki" aria-label="01 メニューの一覧へ">01</a>
             <h3 class="card-name">焼き小籠包</h3>
-            <span class="tag tag-hot">人気No.1</span>
+            <span class="tag tag-hot">人気の品</span>
+            <span class="tag tag-cold">冷凍</span>
           </div>
           <p class="card-desc">外カリッ！中ジュワ〜！1度は食べてみたい一品！コラーゲンスープが美味しい焼き小籠包。</p>
-          <p class="heat"><a href="#ck4"><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M4 21c-3-4 3-6 0-10s3-6 0-10M10 21c-3-4 3-6 0-10s3-6 0-10"/></svg>焼き小籠包の温め方</a></p>
+          <p class="heat"><a href="#ck4"><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M4 21c-3-4 3-6 0-10s3-6 0-10M10 21c-3-4 3-6 0-10s3-6 0-10"/></svg>焼き小籠包の温め方</a><a href="#ck7"><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M4 21c-3-4 3-6 0-10s3-6 0-10M10 21c-3-4 3-6 0-10s3-6 0-10"/></svg>焼き小籠包の焼き方</a></p>
           <div class="alg"><div class="alg-ics" aria-hidden="true"><span class="alg-ic">小麦</span></div><p class="alg-tx"><strong>アレルゲン</strong>小麦・大豆・豚肉・鶏肉・ゼラチン・ごま</p></div>
           <div class="price"><s>¥900</s> <b>¥855</b> <small>/ 4個（税込）</small></div>
           <div class="sizes" role="group" aria-label="焼き小籠包のサイズ"><button type="button" class="sz on" onclick="selectSize(this)" aria-pressed="true" data-n="4" data-t="4個 ¥855">4個 ¥855</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="6" data-t="6個 ¥1,282">6個 ¥1,282</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="10" data-t="10個 ¥2,137">10個 ¥2,137</button></div>
@@ -204,6 +205,7 @@
             <a class="card-no" href="#oshinagaki" aria-label="02 メニューの一覧へ">02</a>
             <h3 class="card-name">肉焼売</h3>
             <span class="tag">定番</span>
+            <span class="tag tag-cold">冷凍</span>
           </div>
           <p class="card-desc">国産豚肉をふんだんに使った、タレの要らないにくにくジューシーで箸が止まらない一品。</p>
           <p class="heat"><a href="#ck3"><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M4 21c-3-4 3-6 0-10s3-6 0-10M10 21c-3-4 3-6 0-10s3-6 0-10"/></svg>肉焼売・海老焼売の蒸し方</a><a href="#ck1"><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M4 21c-3-4 3-6 0-10s3-6 0-10M10 21c-3-4 3-6 0-10s3-6 0-10"/></svg>調理済商品の温め方</a></p>
@@ -211,8 +213,8 @@
           <div class="price"><s>¥800</s> <b>¥760</b> <small>/ 4個（税込）</small></div>
           <div class="sizes" role="group" aria-label="肉焼売のサイズ"><button type="button" class="sz on" onclick="selectSize(this)" aria-pressed="true" data-n="4" data-h="4個入：お弁当に・1人前の目安" data-t="4個 ¥760">4個 ¥760</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="8" data-h="8個入：ふたりの食卓に・2人前の目安" data-t="8個 ¥1,520">8個 ¥1,520</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="12" data-h="12個入：家族で・3人前の目安" data-t="12個 ¥2,280">12個 ¥2,280</button></div>
           <p class="sz-hint">4個入：お弁当に・1人前の目安</p>
-          <div class="kinds" role="group" aria-label="肉焼売の種類"><button type="button" class="kd on" onclick="selectKind(this)" aria-pressed="true" data-t="生冷凍" data-h="生冷凍：凍ったまま15分蒸して出来上がり">生冷凍</button><button type="button" class="kd" onclick="selectKind(this)" aria-pressed="false" data-t="調理済み" data-h="調理済み：電子レンジ500Wで1分温める">調理済み</button></div>
-          <p class="kd-hint">生冷凍：凍ったまま15分蒸して出来上がり</p>
+          <div class="kinds" role="group" aria-label="肉焼売の種類"><button type="button" class="kd on" onclick="selectKind(this)" aria-pressed="true" data-t="生冷凍" data-h="生冷凍：凍ったまま10〜15分蒸して出来上がり">生冷凍</button><button type="button" class="kd" onclick="selectKind(this)" aria-pressed="false" data-t="調理済み" data-h="調理済み：電子レンジ500Wで1分温める">調理済み</button></div>
+          <p class="kd-hint">生冷凍：凍ったまま10〜15分蒸して出来上がり</p>
           <div class="kago"><div class="kago-row" data-kago="肉焼売【生冷凍】"><button type="button" class="kago-btn" data-kago="肉焼売【生冷凍】" onclick="addToOrder('肉焼売【生冷凍】')" aria-label="肉焼売【生冷凍】をカートに追加">＋ カートに追加</button></div><div class="kago-row" data-kago="肉焼売【調理済み冷凍】" hidden><button type="button" class="kago-btn" data-kago="肉焼売【調理済み冷凍】" onclick="addToOrder('肉焼売【調理済み冷凍】')" aria-label="肉焼売【調理済み冷凍】をカートに追加">＋ カートに追加</button></div></div>
           <p class="incart" hidden></p>
         </div>
@@ -224,6 +226,7 @@
             <a class="card-no" href="#oshinagaki" aria-label="03 メニューの一覧へ">03</a>
             <h3 class="card-name">海老焼売</h3>
             <span class="tag">おすすめ</span>
+            <span class="tag tag-cold">冷凍</span>
           </div>
           <p class="card-desc">海老をふんだんに使ったプリプリ感がやみつき新食感！これぞ海老焼売！</p>
           <p class="heat"><a href="#ck3"><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M4 21c-3-4 3-6 0-10s3-6 0-10M10 21c-3-4 3-6 0-10s3-6 0-10"/></svg>肉焼売・海老焼売の蒸し方</a><a href="#ck1"><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M4 21c-3-4 3-6 0-10s3-6 0-10M10 21c-3-4 3-6 0-10s3-6 0-10"/></svg>調理済商品の温め方</a></p>
@@ -231,8 +234,8 @@
           <div class="price"><s>¥800</s> <b>¥760</b> <small>/ 4個（税込）</small></div>
           <div class="sizes" role="group" aria-label="海老焼売のサイズ"><button type="button" class="sz on" onclick="selectSize(this)" aria-pressed="true" data-n="4" data-h="4個入：お弁当に・1人前の目安" data-t="4個 ¥760">4個 ¥760</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="8" data-h="8個入：ふたりの食卓に・2人前の目安" data-t="8個 ¥1,520">8個 ¥1,520</button><button type="button" class="sz" onclick="selectSize(this)" aria-pressed="false" data-n="12" data-h="12個入：家族で・3人前の目安" data-t="12個 ¥2,280">12個 ¥2,280</button></div>
           <p class="sz-hint">4個入：お弁当に・1人前の目安</p>
-          <div class="kinds" role="group" aria-label="海老焼売の種類"><button type="button" class="kd on" onclick="selectKind(this)" aria-pressed="true" data-t="生冷凍" data-h="生冷凍：凍ったまま15分蒸して出来上がり">生冷凍</button><button type="button" class="kd" onclick="selectKind(this)" aria-pressed="false" data-t="調理済み" data-h="調理済み：電子レンジ500Wで1分温める">調理済み</button></div>
-          <p class="kd-hint">生冷凍：凍ったまま15分蒸して出来上がり</p>
+          <div class="kinds" role="group" aria-label="海老焼売の種類"><button type="button" class="kd on" onclick="selectKind(this)" aria-pressed="true" data-t="生冷凍" data-h="生冷凍：凍ったまま10〜15分蒸して出来上がり">生冷凍</button><button type="button" class="kd" onclick="selectKind(this)" aria-pressed="false" data-t="調理済み" data-h="調理済み：電子レンジ500Wで1分温める">調理済み</button></div>
+          <p class="kd-hint">生冷凍：凍ったまま10〜15分蒸して出来上がり</p>
           <div class="kago"><div class="kago-row" data-kago="海老焼売【生冷凍】"><button type="button" class="kago-btn" data-kago="海老焼売【生冷凍】" onclick="addToOrder('海老焼売【生冷凍】')" aria-label="海老焼売【生冷凍】をカートに追加">＋ カートに追加</button></div><div class="kago-row" data-kago="海老焼売【調理済み冷凍】" hidden><button type="button" class="kago-btn" data-kago="海老焼売【調理済み冷凍】" onclick="addToOrder('海老焼売【調理済み冷凍】')" aria-label="海老焼売【調理済み冷凍】をカートに追加">＋ カートに追加</button></div></div>
           <p class="incart" hidden></p>
         </div>
@@ -244,6 +247,7 @@
             <a class="card-no" href="#oshinagaki" aria-label="04 メニューの一覧へ">04</a>
             <h3 class="card-name">肉にら饅頭</h3>
             <span class="tag">定番</span>
+            <span class="tag tag-cold">冷凍</span>
           </div>
           <p class="card-desc">餃子の一種、お酒の肴、ご飯のお供！肉とニラの相性が堪らない肉たっぷりなニラ饅頭。</p>
           <p class="heat"><a href="#ck2"><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M4 21c-3-4 3-6 0-10s3-6 0-10M10 21c-3-4 3-6 0-10s3-6 0-10"/></svg>肉にら饅頭の焼き方</a><a href="#ck1"><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M4 21c-3-4 3-6 0-10s3-6 0-10M10 21c-3-4 3-6 0-10s3-6 0-10"/></svg>調理済商品の温め方</a></p>
@@ -264,6 +268,7 @@
             <a class="card-no" href="#oshinagaki" aria-label="05 メニューの一覧へ">05</a>
             <h3 class="card-name">ちまき</h3>
             <span class="tag">人気</span>
+            <span class="tag tag-cold">冷凍</span>
           </div>
           <p class="card-desc">豚肉角煮が入ったモッチモチなちまき！何個でも食べてしまう飽きの来ない一品。</p>
           <p class="heat"><a href="#ck6"><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M4 21c-3-4 3-6 0-10s3-6 0-10M10 21c-3-4 3-6 0-10s3-6 0-10"/></svg>ちまきの温め方</a></p>
@@ -281,6 +286,7 @@
             <a class="card-no" href="#oshinagaki" aria-label="06 メニューの一覧へ">06</a>
             <h3 class="card-name">肉まん</h3>
             <span class="tag">定番</span>
+            <span class="tag tag-cold">冷凍</span>
           </div>
           <p class="card-desc">手作りの皮にこだわったふっくら生地に合う餡が絶妙な肉まん。具がぎっしり入ってボリューム感たっぷり！1度食べると味が忘れられない一品。</p>
           <p class="heat"><a href="#ck5"><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M4 21c-3-4 3-6 0-10s3-6 0-10M10 21c-3-4 3-6 0-10s3-6 0-10"/></svg>肉まん・角煮まん・叉焼まんの温め方</a></p>
@@ -298,6 +304,7 @@
             <a class="card-no" href="#oshinagaki" aria-label="07 メニューの一覧へ">07</a>
             <h3 class="card-name">角煮バーガー</h3>
             <span class="tag">おすすめ</span>
+            <span class="tag tag-cold">冷凍</span>
           </div>
           <!-- お休み中のお知らせ（2026-12-10 社長承認）。再開する時は、この箱と、このカード・注文フォームの行の data-oyasumi・disabled を外す -->
           <div class="yasumi" role="note"><p class="yasumi-fuda" data-i18n>ただいまお休み中</p><p class="yasumi-tx" data-i18n>角煮バーガーは、ただいま製造の都合によりお休みしております。再開の際はこちらでお知らせいたします。</p></div>
@@ -317,6 +324,7 @@
             <a class="card-no" href="#oshinagaki" aria-label="08 メニューの一覧へ">08</a>
             <h3 class="card-name">チャーシューまん</h3>
             <span class="tag">お手頃</span>
+            <span class="tag tag-cold">冷凍</span>
           </div>
           <p class="card-desc">ミルクを練りこんだキメの細かい生地！チャーシュー餡を包んだ飲茶！おやつなど小腹の空いた時にぴったり！</p>
           <p class="heat"><a href="#ck5"><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M4 21c-3-4 3-6 0-10s3-6 0-10M10 21c-3-4 3-6 0-10s3-6 0-10"/></svg>肉まん・角煮まん・叉焼まんの温め方</a></p>
@@ -350,6 +358,7 @@
             <a class="card-no" href="#oshinagaki" aria-label="10 メニューの一覧へ">10</a>
             <h3 class="card-name">モンゴル茶</h3>
             <span class="tag">新商品</span>
+            <span class="tag tag-cold">常温</span>
           </div>
           <p class="card-desc">モンゴル伝統のお茶。1袋30個入り。まとめ買いがお得です。</p>
           
@@ -844,7 +853,7 @@
   </div>
   <div class="cook-list">
     <details class="ck rv" id="ck1" open>
-      <summary><h3 data-i18n>調理済商品の温め方</h3><span class="ck-for" data-i18n>焼き小籠包・焼売・にら饅頭など</span></summary>
+      <summary><h3 data-i18n>調理済商品の温め方</h3><span class="ck-for" data-i18n>焼売・にら饅頭など</span></summary>
       <ol>
         <li data-i18n="html"><strong>電子レンジの場合</strong>：500Wで<strong class="t">1分</strong>温める</li>
         <li data-i18n="html"><strong>オーブントースターの場合</strong>：レンジ加熱後、180度で<strong class="t">2〜3分</strong>加熱</li>
@@ -867,7 +876,7 @@
       <ol>
         <li data-i18n="html">蒸し器もしくは鍋に水を入れ、<strong>沸騰</strong>させておく</li>
         <li data-i18n="html">沸騰したら焼売を<strong>凍ったまま</strong>並べる</li>
-        <li data-i18n="html">フタをして<strong class="t">15分</strong>蒸して出来上がり</li>
+        <li data-i18n="html">フタをして<strong class="t">10〜15分</strong>蒸して出来上がり</li>
       </ol>
     </details>
     <details class="ck rv" id="ck4" open>
@@ -878,20 +887,29 @@
         <li data-i18n="html">温め中に<strong>ふくらんできたら</strong>出来上がりのサイン</li>
       </ol>
       <p class="ck-note" data-i18n>※ ふくらみすぎると皮が破れてスープが出る場合があります。様子を見ながら温めてください</p>
+      <p class="ck-note" data-i18n>※ 手軽に温めるなら電子レンジ、よりおいしく召し上がるならフライパンの蒸し焼き（焼き小籠包の焼き方）がおすすめです</p>
+    </details>
+    <details class="ck rv" id="ck7" open>
+      <summary><h3 data-i18n>焼き小籠包の焼き方</h3><span class="ck-for" data-i18n>冷凍商品 ／ フライパン</span></summary>
+      <ol>
+        <li data-i18n="html">フライパンに油をひき、焼き小籠包を<strong>凍ったまま</strong>並べる</li>
+        <li data-i18n="html">差し水を入れ、<strong>フタをして</strong><strong class="t">3〜5分</strong>蒸し焼きにする</li>
+        <li data-i18n="html">水分が飛んだらフタを取り、底面が<strong>カリッとするまで</strong>焼き上げる</li>
+      </ol>
     </details>
     <details class="ck rv" id="ck5" open>
-      <summary><h3 data-i18n>肉まん・角煮まん・叉焼まんの温め方</h3><span class="ck-for" data-i18n>冷凍商品 ／ 電子レンジ</span></summary>
+      <summary><h3 data-i18n>肉まん・角煮まん・叉焼まんの温め方</h3><span class="ck-for" data-i18n>冷凍商品 ／ 電子レンジ・蒸し器</span></summary>
       <ol>
-        <li data-i18n="html">皮を軽く<strong>水で濡らす</strong></li>
-        <li data-i18n="html"><strong>ラップをせずに</strong>電子レンジで<strong class="t">1分</strong>温める（1個あたり）</li>
+        <li data-i18n="html"><strong>電子レンジの場合</strong>：皮を軽く<strong>水で濡らし</strong>、<strong>ラップをせずに</strong><strong class="t">1分</strong>温める（1個あたり）</li>
+        <li data-i18n="html"><strong>蒸し器の場合</strong>：肉まんは約<strong class="t">10〜15分</strong>、叉焼まんは約<strong class="t">8〜10分</strong>蒸し上げる</li>
       </ol>
-      <p class="ck-note" data-i18n>※ 蒸したようにふっくらと仕上がります</p>
+      <p class="ck-note" data-i18n>※ 電子レンジでも、蒸したようにふっくらと仕上がります</p>
     </details>
     <details class="ck rv" id="ck6" open>
-      <summary><h3 data-i18n>ちまきの温め方</h3><span class="ck-for" data-i18n>冷凍商品 ／ 電子レンジ</span></summary>
+      <summary><h3 data-i18n>ちまきの温め方</h3><span class="ck-for" data-i18n>冷凍商品 ／ 電子レンジ・蒸し器</span></summary>
       <ol>
-        <li data-i18n="html">軽く<strong>水にくぐらせて</strong>お皿に移す</li>
-        <li data-i18n="html">電子レンジで<strong class="t">1分30秒</strong>温めて出来上がり（1個あたり）</li>
+        <li data-i18n="html"><strong>電子レンジの場合</strong>：軽く<strong>水にくぐらせて</strong>お皿に移し、<strong class="t">1分30秒</strong>温める（1個あたり）</li>
+        <li data-i18n="html"><strong>蒸し器の場合</strong>：約<strong class="t">10分</strong>蒸す</li>
       </ol>
     </details>
   </div>
@@ -999,9 +1017,9 @@
 </div>
 
 <script src="https://js.stripe.com/v3/"></script>
-<script src="top.js?v=20261210a" defer></script>
+<script src="top.js?v=20261212a" defer></script>
 <!-- 言葉の切り替え（訳の文もこの中）。top.js の後に読む。日本語のままのお客様には何もしない -->
-<script src="i18n.js?v=20261210a" defer></script>
+<script src="i18n.js?v=20261212a" defer></script>
 
 <!-- Google Analytics (GA4) 測定ID: G-H5MT5P6XZH（今津屋－愛華楼 プロパティ）2026-07-26 有効化。
      掛け替え前のトップと同じ測定ID。手元で開いた時（aikaro.jp 以外）と、「見るだけ」の印（aikaro-preview）を付けた確認用ページでは、

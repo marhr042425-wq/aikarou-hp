@@ -80,13 +80,13 @@ test('目印（data-i18n）が付いた文は、4つの言葉全部に訳があ�
   const texts = markedTexts();
   assert(texts.length >= 60, '目印の数: ' + texts.length);
   for (const t of texts) all(t, '目印');
-  // 温め方の章：見出し6・対象6・手順17・注意3 に全部目印がある
+  // 温め方の章：見出し7・対象7・手順20・注意5 に全部目印がある（2026-12-12 焼き小籠包の焼き方を足した・社長決定）
   const cook = html.slice(html.indexOf('<section class="cook" id="cooking"'), html.indexOf('</section>', html.indexOf('id="cooking"')));
   assert.equal((cook.match(/<h3 data-i18n>/g) || []).length, (cook.match(/<h3/g) || []).length);
   assert.equal((cook.match(/<li data-i18n="html">/g) || []).length, (cook.match(/<li/g) || []).length);
   assert.equal((cook.match(/<span class="ck-for" data-i18n>/g) || []).length, (cook.match(/class="ck-for"/g) || []).length);
   assert.equal((cook.match(/<p class="ck-note" data-i18n>/g) || []).length, (cook.match(/class="ck-note"/g) || []).length);
-  assert.equal((cook.match(/<li/g) || []).length, 17);
+  assert.equal((cook.match(/<li/g) || []).length, 20);
 });
 
 test('メニューのカードの中の文字（品名・札・説明・アレルゲン・入数と値段・目安・種類・カートに追加）は、全部訳がある', () => {
