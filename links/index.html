@@ -13,82 +13,59 @@
 <meta property="og:image" content="https://aikaro.jp/images/yakishoronpo.jpg">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
-<style>
-  *, *::before, *::after { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: #0d0d0d;
-    color: #f5f5f5;
-    font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
-    min-height: 100vh;
-  }
-  .lk-page { max-width: 520px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
-  .lk-hero { text-align: center; padding: 1.5rem 0 1.75rem; }
-  .lk-hero img.lk-logo {
-    width: 96px; height: 96px; border-radius: 50%; object-fit: cover;
-    border: 3px solid #ffd700; background: #1a1a1a;
-  }
-  .lk-hero h1 { margin: 0.75rem 0 0.25rem; font-size: 1.4rem; color: #fff; letter-spacing: 0.05em; }
-  .lk-hero p { margin: 0; color: #999; font-size: 0.9rem; }
-  .lk-section-label {
-    color: #999; font-size: 0.75rem; letter-spacing: 0.1em;
-    text-transform: uppercase; margin: 1.75rem 0 0.75rem; padding-left: 0.25rem;
-  }
-  .lk-btn {
-    display: flex; align-items: center; gap: 0.85rem;
-    padding: 0.95rem 1.1rem; background: #1a1a1a;
-    border: 1px solid #2a2a2a; border-radius: 14px;
-    color: #f5f5f5; text-decoration: none; margin-bottom: 0.65rem;
-    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
-    font-size: 0.98rem;
-  }
-  .lk-btn:hover, .lk-btn:active {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(196,30,58,0.25);
-    border-color: #c41e3a;
-  }
-  .lk-btn-primary {
-    background: linear-gradient(135deg, #8b0000 0%, #c41e3a 100%);
-    border-color: transparent; color: #fff; font-weight: 700;
-  }
-  .lk-btn-primary:hover { box-shadow: 0 8px 22px rgba(196,30,58,0.45); }
-  .lk-btn-icon {
-    width: 36px; height: 36px; border-radius: 8px;
-    background: #2a2a2a; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.3rem;
-  }
-  .lk-btn-primary .lk-btn-icon { background: rgba(255,255,255,0.18); }
-  .lk-btn-text { flex: 1; line-height: 1.3; }
-  .lk-btn-sub { color: #999; font-size: 0.78rem; margin-top: 0.15rem; }
-  .lk-btn-primary .lk-btn-sub { color: rgba(255,255,255,0.85); }
-  .lk-btn-arrow { color: #666; font-size: 1.1rem; }
-  .lk-btn-primary .lk-btn-arrow { color: #fff; }
-  .lk-footer { text-align: center; margin-top: 2.5rem; color: #555; font-size: 0.75rem; }
-  .lk-footer a { color: #999; text-decoration: none; }
-</style>
+<meta name="theme-color" content="#0D0D0F">
+<link rel="preload" href="/fonts/smb1-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/sub.css?v=20261212a">
 </head>
 <body>
-<main class="lk-page">
+<a class="skip" href="#main">本文へ</a>
+<header class="hd">
+  <div class="hd-in">
+    <a href="/" class="brand">愛華楼</a>
+    <nav class="hd-nav" aria-label="メインメニュー">
+      <ul class="nav-pc">
+        <li><a href="/#about">愛華楼について</a></li>
+        <li><a href="/#menu">メニュー</a></li>
+        <li><a href="/#orderform">注文する</a></li>
+        <li><a href="/#cooking">温め方</a></li>
+        <li><a href="/#schedule">催事スケジュール</a></li>
+        <li><a href="/#order">ご注文方法</a></li>
+        <li><a href="/#contact">お問い合わせ</a></li>
+      </ul>
+      <details class="mnav">
+        <summary><span class="mn-ch" aria-hidden="true">華</span>メニュー</summary>
+        <ul>
+        <li><a href="/#about"><span class="mn-k" aria-hidden="true">壱</span>愛華楼について</a></li>
+        <li><a href="/#menu"><span class="mn-k" aria-hidden="true">参</span>メニュー</a></li>
+        <li><a href="/#orderform"><span class="mn-k" aria-hidden="true">肆</span>注文する</a></li>
+        <li><a href="/#cooking"><span class="mn-k" aria-hidden="true">伍</span>温め方</a></li>
+        <li><a href="/#schedule"><span class="mn-k" aria-hidden="true">陸</span>催事スケジュール</a></li>
+        <li><a href="/#order"><span class="mn-k" aria-hidden="true">漆</span>ご注文方法</a></li>
+        <li><a href="/#contact"><span class="mn-k" aria-hidden="true">捌</span>お問い合わせ</a></li>
+        </ul>
+      </details>
+    </nav>
+  </div>
+</header>
 
-  <header class="lk-hero">
+<main id="main" class="lk-page">
+
+  <div class="lk-hero">
     <img class="lk-logo" src="/images/yakishoronpo.jpg" alt="本格中華 愛華楼">
     <h1>本格中華 愛華楼</h1>
     <p>全国の催事で本格点心をお届け</p>
-  </header>
+  </div>
 
-  <div class="lk-section-label">📅 催事スケジュール</div>
+  <h2 class="lk-section-label">催事スケジュール</h2>
 
-  <a class="lk-btn lk-btn-primary" href="/events/115/">
-    <div class="lk-btn-icon">📍</div>
+  <a class="lk-btn lk-btn-primary" href="/events/183/">
     <div class="lk-btn-text">
-      HAL守山
-      <div class="lk-btn-sub">🔥 出店中 ・ 2026-08-06 〜 2026-08-17</div>
+      シマヤ白山
+      <div class="lk-btn-sub">出店中 ・ 2026-12-10 〜 2026-12-14</div>
     </div>
     <div class="lk-btn-arrow">›</div>
   </a>
   <a class="lk-btn" href="/events/">
-    <div class="lk-btn-icon">🗓</div>
     <div class="lk-btn-text">
       全催事スケジュール
       <div class="lk-btn-sub">今後の出店一覧を見る</div>
@@ -96,10 +73,9 @@
     <div class="lk-btn-arrow">›</div>
   </a>
 
-  <div class="lk-section-label">🥟 商品ラインナップ</div>
+  <h2 class="lk-section-label">商品ラインナップ</h2>
 
   <a class="lk-btn" href="/products/">
-    <div class="lk-btn-icon">🍽</div>
     <div class="lk-btn-text">
       全商品を見る
       <div class="lk-btn-sub">9商品の詳細・原材料・アレルゲン</div>
@@ -108,7 +84,7 @@
   </a>
 
   <a class="lk-btn" href="/products/yakishoronpo/">
-    <div class="lk-btn-icon">🥟</div>
+    <img class="lk-btn-ph" src="/images/yakishoronpo2-400.webp" alt="" width="64" height="64">
     <div class="lk-btn-text">
       焼き小籠包
       <div class="lk-btn-sub">外カリッ！中ジュワ〜！コラーゲンスープが美味しい… / ¥855</div>
@@ -116,7 +92,7 @@
     <div class="lk-btn-arrow">›</div>
   </a>
   <a class="lk-btn" href="/products/nikushumai/">
-    <div class="lk-btn-icon">🥟</div>
+    <img class="lk-btn-ph" src="/images/nikushyumai-400.webp" alt="" width="64" height="64">
     <div class="lk-btn-text">
       肉焼売
       <div class="lk-btn-sub">国産豚肉ジューシー、タレ要らずの定番点心 / ¥760</div>
@@ -124,7 +100,7 @@
     <div class="lk-btn-arrow">›</div>
   </a>
   <a class="lk-btn" href="/products/ebi-shumai/">
-    <div class="lk-btn-icon">🦐</div>
+    <img class="lk-btn-ph" src="/images/ebi-shumai-400.webp" alt="" width="64" height="64">
     <div class="lk-btn-text">
       海老焼売
       <div class="lk-btn-sub">海老プリプリ、新食感のえび焼売 / ¥760</div>
@@ -132,7 +108,7 @@
     <div class="lk-btn-arrow">›</div>
   </a>
   <a class="lk-btn" href="/products/niraniku/">
-    <div class="lk-btn-icon">🥬</div>
+    <img class="lk-btn-ph" src="/images/niraniku-400.webp" alt="" width="64" height="64">
     <div class="lk-btn-text">
       肉にら饅頭
       <div class="lk-btn-sub">肉とニラのジューシーな相性、お酒の肴にも最高 / ¥760</div>
@@ -140,7 +116,7 @@
     <div class="lk-btn-arrow">›</div>
   </a>
   <a class="lk-btn" href="/products/chimaki/">
-    <div class="lk-btn-icon">🍙</div>
+    <img class="lk-btn-ph" src="/images/chimaki-560.webp" alt="" width="64" height="64">
     <div class="lk-btn-text">
       ちまき
       <div class="lk-btn-sub">豚肉角煮入りモッチモチ、何個でも食べられる / ¥744</div>
@@ -148,7 +124,7 @@
     <div class="lk-btn-arrow">›</div>
   </a>
   <a class="lk-btn" href="/products/nikuman/">
-    <div class="lk-btn-icon">🍞</div>
+    <img class="lk-btn-ph" src="/images/nikuman-400.webp" alt="" width="64" height="64">
     <div class="lk-btn-text">
       肉まん
       <div class="lk-btn-sub">ふっくら生地に具がぎっしり、ボリューム満点 / ¥513</div>
@@ -156,7 +132,7 @@
     <div class="lk-btn-arrow">›</div>
   </a>
   <a class="lk-btn" href="/products/kakuni-burger/">
-    <div class="lk-btn-icon">🍔</div>
+    <img class="lk-btn-ph" src="/images/kakuni-burger-400.webp" alt="" width="64" height="64">
     <div class="lk-btn-text">
       角煮バーガー
       <div class="lk-btn-sub">ただいまお休み中 / 甘だれ角煮を割りパンに挟んだ堪らない一品 / ¥513</div>
@@ -164,7 +140,7 @@
     <div class="lk-btn-arrow">›</div>
   </a>
   <a class="lk-btn" href="/products/charshuman/">
-    <div class="lk-btn-icon">🍞</div>
+    <img class="lk-btn-ph" src="/images/charshuman-560.webp" alt="" width="64" height="64">
     <div class="lk-btn-text">
       チャーシューまん
       <div class="lk-btn-sub">ミルク練り込みの細やかな生地にチャーシュー餡 / ¥744</div>
@@ -172,7 +148,7 @@
     <div class="lk-btn-arrow">›</div>
   </a>
   <a class="lk-btn" href="/products/zasai/">
-    <div class="lk-btn-icon">🥢</div>
+    <img class="lk-btn-ph" src="/images/zasai-400.webp" alt="" width="64" height="64">
     <div class="lk-btn-text">
       ザーサイ
       <div class="lk-btn-sub">食物繊維豊富な中華のお漬物、お酒の肴やラーメンに / ¥760</div>
@@ -180,10 +156,9 @@
     <div class="lk-btn-arrow">›</div>
   </a>
 
-  <div class="lk-section-label">🌐 公式サイト</div>
+  <h2 class="lk-section-label">公式サイト</h2>
 
   <a class="lk-btn" href="/">
-    <div class="lk-btn-icon">🏮</div>
     <div class="lk-btn-text">
       愛華楼 公式ホームページ
       <div class="lk-btn-sub">aikaro.jp</div>
@@ -191,10 +166,12 @@
     <div class="lk-btn-arrow">›</div>
   </a>
 
-  <footer class="lk-footer">
-    © 本格中華 愛華楼 ・ <a href="/">aikaro.jp</a>
-  </footer>
-
 </main>
+
+<footer class="ft">
+  <a class="ft-brand" href="/"><span class="pre">本格中華</span><span class="name">愛華楼</span></a>
+  <p class="ft-links"><a href="/tokushoho.html">特定商取引法に基づく表記</a></p>
+  <p class="ft-copy">© 本格中華 愛華楼 ｜ <a href="/">aikaro.jp</a></p>
+</footer>
 </body>
 </html>

@@ -56,7 +56,10 @@ class OyasumiProductPagesTest(unittest.TestCase):
                 # 注文への案内は外す（ほかの商品への案内は残す）
                 self.assertNotIn('通販で注文', html)
                 self.assertNotIn('LINEで注文', html)
-                self.assertNotIn('/#orderform', html)
+                # 2026-12-12 下のページの上の帯をトップと同じにした（どのページにも「注文する」の行き先がある）。
+                # 見張るのは、この品の本文（<main>）の中に注文への案内が無いこと
+                body = html[html.index('<main'):html.index('</main>')]
+                self.assertNotIn('/#orderform', body)
                 self.assertIn('href="/products/">他の商品</a>', html)
                 self.assertIn('"availability": "https://schema.org/OutOfStock"', html)
                 self.assertNotIn('InStock', html)
