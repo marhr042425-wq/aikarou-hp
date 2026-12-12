@@ -52,7 +52,7 @@ def render_product_button(p):
             tag = tag[:24] + "…"
         sub_parts.append(tag)
     if price:
-        sub_parts.append(f"¥{price}")
+        sub_parts.append(f"¥{price:,}")
     sub = " / ".join(sub_parts) if sub_parts else escape(unit)
     return f"""  <a class="lk-btn" href="/products/{escape(p['slug'])}/">
     <img class="lk-btn-ph" src="{escape(small_image(p['image']))}" alt="" width="64" height="64">

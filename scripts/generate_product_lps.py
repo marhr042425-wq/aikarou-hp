@@ -28,7 +28,7 @@ PRODUCTS = [
         "name": "焼き小籠包",
         "name_en": "Yaki Xiaolongbao",
         "image": "/images/yakishoronpo2.jpg",
-        "tagline": "外カリッ！中ジュワ〜！コラーゲンスープが美味しい人気No.1",
+        "tagline": "外カリッ！中ジュワ〜！コラーゲンスープが美味しい人気の品",
         "description": "1度は食べてみたい一品！焼くことで皮はカリッと、中からコラーゲンたっぷりのスープがあふれ出します。",
         "weight": "1個 45g",
         # HPでは4個入・6個入・10個入で売る（2026-12-05 社長決定・12/06「6個と10個も足しといて」）。
@@ -55,11 +55,16 @@ PRODUCTS = [
             "carb": "—",
             "salt": "0.44g",
         },
+        # 温め方は2つ（2026-12-12 社長決定）：手軽なら電子レンジ・おいしく食べるならフライパンの蒸し焼き。
+        # 数字はトップ index.html の「焼き小籠包の温め方」「焼き小籠包の焼き方」と同じ。直す時は両方を一緒に。
         "cooking_methods": [
-            ("simple", "おすすめの調理方法", "フライパンに油をひき、凍ったまま並べる。差し水を入れフタをして3〜5分蒸し焼き。水分が飛んだらフタを取り、底面がカリッとするまで焼き上げる。"),
+            ("simple", "手軽に：電子レンジ", "お皿に移し、ラップをかけずに温める。2個で1分10秒、4個で2分が目安。温め中にふくらんできたら出来上がりのサイン。ふくらみすぎると皮が破れてスープが出る場合があるので、様子を見ながら温めてください。"),
+            ("simple", "おいしく：フライパンで蒸し焼き", "フライパンに油をひき、凍ったまま並べる。差し水を入れフタをして3〜5分蒸し焼き。水分が飛んだらフタを取り、底面がカリッとするまで焼き上げる。"),
         ],
+        "storage": "冷凍（−18℃以下）で保存",
         "supplier_note": "製造者: 株式会社 王府井（神奈川県横浜市）",
-        "tag": "人気No.1",
+        # 「人気No.1」は外した（No.1 ではない・2026-12-12 社長）
+        "tag": "人気の品",
     },
     {
         "slug": "nikushumai",
@@ -83,9 +88,12 @@ PRODUCTS = [
             "salt": "0.45g",
         },
         "cooking_methods": [
-            ("raw", "🔹 生冷凍", "蒸し器または鍋に水を入れ沸騰させ、凍ったまま並べてフタをして10〜12分蒸す"),
+            ("raw", "🔹 生冷凍", "蒸し器または鍋に水を入れ沸騰させ、凍ったまま並べてフタをして10〜15分蒸す"),
             ("cooked", "🔥❄️ 加熱済冷凍", "霧吹き等で水をかけ、電子レンジで4個あたり600W約1分／500W約1分20秒"),
         ],
+        # 蒸し時間は 10〜15分（2026-12-12 社長決定。トップ index.html と同じ）
+        "storage": "冷凍（−18℃以下）で保存",
+        "supplier_note": "製造者: 株式会社今津屋（福岡県福津市花見が丘3-22-20）",
         "tag": "定番",
     },
     {
@@ -110,9 +118,12 @@ PRODUCTS = [
             "salt": "0.38g",
         },
         "cooking_methods": [
-            ("raw", "🔹 生冷凍", "蒸し器または鍋に水を入れ沸騰させ、凍ったまま並べてフタをして10〜12分蒸す"),
+            ("raw", "🔹 生冷凍", "蒸し器または鍋に水を入れ沸騰させ、凍ったまま並べてフタをして10〜15分蒸す"),
             ("cooked", "🔥❄️ 加熱済冷凍", "霧吹き等で水をかけ、電子レンジで4個あたり600W約1分／500W約1分20秒"),
         ],
+        # 蒸し時間は 10〜15分（2026-12-12 社長決定。トップ index.html と同じ）
+        "storage": "冷凍（−18℃以下）で保存",
+        "supplier_note": "製造者: 株式会社今津屋（福岡県福津市花見が丘3-22-20）",
         "tag": "おすすめ",
     },
     {
@@ -140,6 +151,8 @@ PRODUCTS = [
             ("raw", "🔹 生冷凍", "フライパン（テフロン加工は油なし）に凍ったまま並べ、差し水を少量入れフタをして蒸し焼き。皮が半透明になったらフタを取り、両面をカリッと焼き上げる"),
             ("cooked", "🔥❄️ 加熱済冷凍", "フライパン（テフロン加工は油なし）に凍ったまま並べ、両面が狐色になるまで焼く"),
         ],
+        "storage": "冷凍（−18℃以下）で保存",
+        "supplier_note": "製造者: 株式会社今津屋（福岡県福津市花見が丘3-22-20）",
         "tag": "定番",
     },
     {
@@ -174,8 +187,12 @@ PRODUCTS = [
             "salt": "0.66g",
         },
         "cooking_methods": [
-            ("simple", "おすすめの調理方法", "蒸し器で約10分蒸すか、電子レンジで温めてお召し上がりください。"),
+            ("simple", "電子レンジの場合", "軽く水にくぐらせてお皿に移し、電子レンジで1分30秒温める（1個あたり）。"),
+            ("simple", "蒸し器の場合", "蒸し器で約10分蒸す。"),
         ],
+        "storage": "冷凍（−18℃以下）で保存",
+        # 製造者の住所は袋の表示で確認中（2026-12-12）。確認が取れたら「飲茶フーズ（住所）」の形に足す。
+        "supplier_note": "製造者: 飲茶フーズ",
         "tag": "人気",
     },
     {
@@ -200,8 +217,12 @@ PRODUCTS = [
             "salt": "0.96g",
         },
         "cooking_methods": [
-            ("simple", "おすすめの調理方法", "蒸し器で約10〜15分蒸し上げるか、電子レンジで温めてお召し上がりください。"),
+            ("simple", "電子レンジの場合", "皮を軽く水で濡らし、ラップをせずに電子レンジで1分温める（1個あたり）。蒸したようにふっくらと仕上がります。"),
+            ("simple", "蒸し器の場合", "蒸し器で約10〜15分蒸し上げる。"),
         ],
+        "storage": "冷凍（−18℃以下）で保存",
+        # 製造者の住所は袋の表示で確認中（2026-12-12）。確認が取れたら「飲茶フーズ（住所）」の形に足す。
+        "supplier_note": "製造者: 飲茶フーズ",
         "tag": "ボリューム",
     },
     {
@@ -226,8 +247,11 @@ PRODUCTS = [
             "salt": "0.27g",
         },
         "cooking_methods": [
-            ("simple", "おすすめの調理方法", "電子レンジで温めてお召し上がりください。"),
+            ("simple", "電子レンジの場合", "皮を軽く水で濡らし、ラップをせずに電子レンジで1分温める（1個あたり）。蒸したようにふっくらと仕上がります。"),
         ],
+        "storage": "冷凍（−18℃以下）で保存",
+        # 製造者の住所は袋の表示で確認中（2026-12-12）。確認が取れたら「飲茶フーズ（住所）」の形に足す。
+        "supplier_note": "製造者: 飲茶フーズ",
         "tag": "ボリューム",
         # 一時お休み（2026-12-10 社長承認）。商品ページ・商品一覧・リンク集に「ただいまお休み中」の札とこの文を出し、
         # 商品ページの「通販で注文」「LINEで注文」を外す。再開する時はこの1行を消して生成し直す
@@ -266,8 +290,12 @@ PRODUCTS = [
             "salt": "0.75g",
         },
         "cooking_methods": [
-            ("simple", "おすすめの調理方法", "蒸し器で約8〜10分蒸し上げるか、電子レンジで温めてお召し上がりください。"),
+            ("simple", "電子レンジの場合", "皮を軽く水で濡らし、ラップをせずに電子レンジで1分温める（1個あたり）。蒸したようにふっくらと仕上がります。"),
+            ("simple", "蒸し器の場合", "蒸し器で約8〜10分蒸し上げる。"),
         ],
+        "storage": "冷凍（−18℃以下）で保存",
+        # 製造者の住所は袋の表示で確認中（2026-12-12）。確認が取れたら「飲茶フーズ（住所）」の形に足す。
+        "supplier_note": "製造者: 飲茶フーズ",
         "tag": "おやつ",
     },
     {
@@ -295,6 +323,8 @@ PRODUCTS = [
         "cooking_methods": [
             ("simple", "おすすめの召し上がり方", "そのままお召し上がりいただけます。ラーメンの具、ご飯のお供、お酒の肴にどうぞ。要冷蔵（10℃以下で保存）。"),
         ],
+        # 3サイズとも「要冷蔵」で通す（2026-09-17 社長判断・蒸し返さない）
+        "storage": "要冷蔵（10℃以下で保存）",
         "supplier_note": "製造者: マニハ食品株式会社（群馬県）",
         "tag": "やみつき",
         # 内容量ごとの実額（税込）。倍率ではないのでサイズごとに定価・HP価格を持つ。
@@ -336,6 +366,31 @@ PRODUCTS = [
             # {"label": "1kg", "price_original": 5714, "price_hp": 5428},
         ],
     },
+    {
+        # モンゴル茶（2026-12-12 社長決定でページを作った）。点心ではないので 5%OFF の対象外＝定価（price_original）は持たない。
+        # 値段はトップ index.html の注文フォーム（1袋 ¥4,000・2袋 ¥7,500・3袋 ¥10,800）と同じ。変える時は両方を一緒に。
+        # 保存方法は常温（社長 2026-12-12）。製造者（加藤さん）の正式な名前・住所、原材料・アレルゲンは袋の表示で確認中＝
+        # 確認が取れたら "supplier_note"・"ingredients"・"allergens_icons"・"allergens_full" を足して生成し直す
+        # （キーが無い間は、その行・その欄をページに出さない。仮の名前や「確認中」は書かない）。
+        "slug": "mongol-tea",
+        "name": "モンゴル茶",
+        "name_en": "Mongolian Tea",
+        "image": "/images/mongol-tea.jpg",
+        "tagline": "モンゴル伝統のお茶、1袋30個入り",
+        "description": "モンゴル伝統のお茶。1袋30個入り。まとめ買いがお得です。",
+        "weight": "1袋30個入",
+        "price_hp": 4000,
+        "unit_text": "1袋30個入（税込）",
+        "size_variants": [
+            {"label": "1袋セット", "price_hp": 4000},
+            {"label": "2袋セット", "price_hp": 7500},
+            {"label": "3袋セット", "price_hp": 10800},
+        ],
+        "weight_note": "1袋30個入",
+        "no_discount": True,
+        "storage": "常温（直射日光・高温多湿を避けて）で保存",
+        "tag": "新商品",
+    },
 ]
 
 
@@ -352,7 +407,7 @@ def render_product_lp(p):
     canonical = f"https://aikaro.jp/products/{p['slug']}/"
 
     allergens_icons_html = "".join(
-        f'<span class="pp-allergen-icon">{escape(a)}</span>' for a in p["allergens_icons"]
+        f'<span class="pp-allergen-icon">{escape(a)}</span>' for a in p.get("allergens_icons", [])
     )
 
     cook_blocks = []
@@ -365,9 +420,9 @@ def render_product_lp(p):
         <p>{escape(body)}</p>
       </div>""")
     cook_html = "\n".join(cook_blocks)
-    nut = p["nutrition"]
+    nut = p.get("nutrition")
     supplier_note_html = f'<p class="pp-supplier-note">{escape(p["supplier_note"])}</p>' if p.get("supplier_note") else ""
-    nut_note = nut.get("note") or f"1個{p['weight'].split(' ')[1] if ' ' in p['weight'] else p['weight']}当たり"
+    nut_note = (nut.get("note") or f"1個{p['weight'].split(' ')[1] if ' ' in p['weight'] else p['weight']}当たり") if nut else ""
 
     # 内容量ごとに価格が違う商品（ザーサイ）は、サイズ別の価格表を出す
     variants = p.get("size_variants") or []
@@ -376,8 +431,8 @@ def render_product_lp(p):
     if variants:
         rows = "".join(
             f'\n      <tr><th>{escape(v["label"])}</th>'
-            f'<td><span class="pp-variant-original">¥{v["price_original"]:,}</span> '
-            f'<span class="pp-variant-hp">¥{v["price_hp"]:,}</span></td></tr>'
+            + (f'<td><span class="pp-variant-original">¥{v["price_original"]:,}</span> ' if v.get("price_original") else '<td>')
+            + f'<span class="pp-variant-hp">¥{v["price_hp"]:,}</span></td></tr>'
             for v in variants
         )
         variants_html = (
@@ -446,6 +501,72 @@ def render_product_lp(p):
         ]
     schema_json = json.dumps(schema, ensure_ascii=False, indent=2)
 
+    # 定価（打ち消し線の値段）と 5%OFF の注記は、割引のある品だけ
+    if p.get("price_original"):
+        price_original_html = f"\n      <span class=\"pp-price-original\">¥{p['price_original']:,}</span>"
+    else:
+        price_original_html = ""
+    if p.get("no_discount"):
+        price_note = f"内容量: {weight_note}"
+    else:
+        price_note = f"※ HP価格は催事リピーター 5%OFF 適用後の表示価格です。内容量: {weight_note}"
+
+    # 保存方法（2026-12-12 社長決定・全商品に出す）
+    storage_html = f"""
+  <section class="pp-section">
+    <h2>保存方法</h2>
+    <p class="pp-desc">{escape(p['storage'])}</p>
+  </section>
+""" if p.get("storage") else ""
+
+    allergen_html = f"""
+  <section class="pp-section">
+    <h2>アレルゲン</h2>
+    <div class="pp-allergen-row">{allergens_icons_html}</div>
+    <div class="pp-allergen-full"><strong>含まれるアレルゲン</strong>{escape(p['allergens_full'])}</div>
+  </section>
+""" if p.get("allergens_full") else ""
+
+    cook_section_html = f"""
+  <section class="pp-section">
+    <h2>調理方法</h2>
+    <div class="pp-cook-grid">{cook_html}
+    </div>
+  </section>
+""" if cook_blocks else ""
+
+    if p.get("ingredients"):
+        ingredients_html = f"""
+  <section class="pp-section">
+    <h2>原材料名</h2>
+    <p class="pp-ingredients">{escape(p['ingredients'])}</p>
+    {supplier_note_html}
+  </section>
+"""
+    elif supplier_note_html:
+        ingredients_html = f"""
+  <section class="pp-section">
+    <h2>製造者</h2>
+    {supplier_note_html}
+  </section>
+"""
+    else:
+        ingredients_html = ""
+
+    nutrition_html = f"""
+  <section class="pp-section">
+    <h2>栄養成分（{escape(nut_note)}）</h2>
+    <table class="pp-nutrition">
+      <tr><th>エネルギー</th><td>{escape(nut['kcal'])}</td></tr>
+      <tr><th>たんぱく質</th><td>{escape(nut['protein'])}</td></tr>
+      <tr><th>脂質</th><td>{escape(nut['fat'])}</td></tr>
+      <tr><th>炭水化物</th><td>{escape(nut['carb'])}</td></tr>
+      <tr><th>食塩相当量</th><td>{escape(nut['salt'])}</td></tr>
+    </table>
+    <p class="pp-nutrition-note">この表示値は、目安です。</p>
+  </section>
+""" if nut else ""
+
     return f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -492,45 +613,14 @@ def render_product_lp(p):
 
   <section class="pp-section">
     <h2>価格・内容量</h2>
-    <div class="pp-price-row">
-      <span class="pp-price-original">¥{p['price_original']}</span>
-      <span class="pp-price-hp">¥{p['price_hp']}</span>
+    <div class="pp-price-row">{price_original_html}
+      <span class="pp-price-hp">¥{p['price_hp']:,}</span>
       <span class="pp-price-unit">/ {escape(p['unit_text'])}</span>
       <span class="pp-tag">{escape(p['tag'])}</span>
     </div>
-    <p class="pp-nutrition-note">※ HP価格は催事リピーター 5%OFF 適用後の表示価格です。内容量: {escape(weight_note)}</p>{variants_html}
+    <p class="pp-nutrition-note">{escape(price_note)}</p>{variants_html}
   </section>
-
-  <section class="pp-section">
-    <h2>アレルゲン</h2>
-    <div class="pp-allergen-row">{allergens_icons_html}</div>
-    <div class="pp-allergen-full"><strong>含まれるアレルゲン</strong>{escape(p['allergens_full'])}</div>
-  </section>
-
-  <section class="pp-section">
-    <h2>調理方法</h2>
-    <div class="pp-cook-grid">{cook_html}
-    </div>
-  </section>
-
-  <section class="pp-section">
-    <h2>原材料名</h2>
-    <p class="pp-ingredients">{escape(p['ingredients'])}</p>
-    {supplier_note_html}
-  </section>
-
-  <section class="pp-section">
-    <h2>栄養成分（{escape(nut_note)}）</h2>
-    <table class="pp-nutrition">
-      <tr><th>エネルギー</th><td>{escape(nut['kcal'])}</td></tr>
-      <tr><th>たんぱく質</th><td>{escape(nut['protein'])}</td></tr>
-      <tr><th>脂質</th><td>{escape(nut['fat'])}</td></tr>
-      <tr><th>炭水化物</th><td>{escape(nut['carb'])}</td></tr>
-      <tr><th>食塩相当量</th><td>{escape(nut['salt'])}</td></tr>
-    </table>
-    <p class="pp-nutrition-note">この表示値は、目安です。</p>
-  </section>
-
+{allergen_html}{cook_section_html}{storage_html}{ingredients_html}{nutrition_html}
 {cta_html}
 </div>
 </div>
@@ -553,7 +643,7 @@ def render_products_index():
                 f'<small>/ ' + '・'.join(escape(v["label"]) for v in variants) + '（税込）</small>'
             )
         else:
-            price_html = f'¥{p["price_hp"]} <small>/ {escape(p["unit_text"])}</small>'
+            price_html = f'¥{p["price_hp"]:,} <small>/ {escape(p["unit_text"])}</small>'
         # 一時お休みの品は、品名の横に小さな札（キーが無い品は従来どおり）
         fuda_html = ' <span class="pi-card-oyasumi">ただいまお休み中</span>' if p.get("oyasumi") else ""
         cards_html.append(f"""

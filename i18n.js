@@ -51,12 +51,15 @@
 
     // 札
     '店長イチオシ': ['Manager’s Pick', '店长推荐', '점장 추천', 'Quản lý khuyên dùng'],
-    '人気No.1': ['#1 Most Popular', '人气No.1', '인기 No.1', 'Yêu thích số 1'],
+    '人気の品': ['Popular Item', '人气商品', '인기 상품', 'Món được ưa chuộng'],
     '定番': ['Classic', '经典', '대표 메뉴', 'Món quen thuộc'],
     'おすすめ': ['Recommended', '推荐', '추천', 'Gợi ý'],
     '人気': ['Popular', '人气', '인기', 'Được ưa chuộng'],
     'お手頃': ['Good Value', '实惠', '부담 없는 가격', 'Giá phải chăng'],
     '要冷蔵': ['Keep Refrigerated', '需冷藏', '냉장 보관', 'Bảo quản ngăn mát'],
+    // 保存の印（2026-12-12 社長決定：冷凍／要冷蔵／常温が分かるように）
+    '冷凍': ['Frozen', '冷冻', '냉동', 'Đông lạnh'],
+    '常温': ['Room Temperature', '常温', '상온', 'Nhiệt độ thường'],
     '新商品': ['New', '新品', '신상품', 'Sản phẩm mới'],
     'お得': ['Save', '更划算', '할인', 'Tiết kiệm'],
     '最安': ['Best Price', '最划算', '최저가', 'Rẻ nhất'],
@@ -134,7 +137,7 @@
     '12個入：家族で・3人前の目安': ['12 pcs: for the family, about 3 servings', '12个装：适合全家，约3人份', '12개입: 가족용, 약 3인분', 'Gói 12 cái: cho cả gia đình, khoảng 3 phần ăn'],
     '生冷凍': ['Frozen raw', '冷冻生制', '생냉동', 'Đông lạnh sống'],
     '調理済み': ['Precooked', '已熟制', '조리 완료', 'Đã nấu chín'],
-    '生冷凍：凍ったまま15分蒸して出来上がり': ['Frozen raw: steam from frozen for 15 minutes and they are ready', '冷冻生制：无需解冻，直接蒸15分钟即可', '생냉동: 언 상태 그대로 15분 찌면 완성', 'Đông lạnh sống: để nguyên đông lạnh, hấp 15 phút là xong'],
+    '生冷凍：凍ったまま10〜15分蒸して出来上がり': ['Frozen raw: steam from frozen for 10–15 minutes and they are ready', '冷冻生制：无需解冻，直接蒸10～15分钟即可', '생냉동: 언 상태 그대로 10~15분 찌면 완성', 'Đông lạnh sống: để nguyên đông lạnh, hấp 10–15 phút là xong'],
     '調理済み：電子レンジ500Wで1分温める': ['Precooked: heat in a 500W microwave for 1 minute', '已熟制：用微波炉500W加热1分钟', '조리 완료: 전자레인지 500W로 1분 데우기', 'Đã nấu chín: hâm bằng lò vi sóng 500W trong 1 phút'],
     '調理済み：凍ったまま油も水も使わず、フライパンで中火5〜6分焼くだけ（電子レンジ500Wで1分でも）': [
       'Precooked: just pan-fry from frozen over medium heat for 5–6 min, with no oil or water (or heat in a 500W microwave for 1 minute)',
@@ -162,10 +165,12 @@
     '確認する': ['your order', '订单内容', '확인하기', 'đơn hàng'],
 
     // 温め方の章
-    '焼き小籠包・焼売・にら饅頭など': ['Pan-fried soup dumplings, shumai, chive dumplings, etc.', '生煎小笼包、烧卖、韭菜饼等', '구운 샤오롱바오, 샤오마이, 부추만두 등', 'Tiểu long bao áp chảo, xíu mại, bánh hẹ, v.v.'],
+    '焼売・にら饅頭など': ['Shumai, chive dumplings, etc.', '烧卖、韭菜饼等', '샤오마이, 부추만두 등', 'Xíu mại, bánh hẹ, v.v.'],
     '冷凍商品': ['Frozen items', '冷冻商品', '냉동 상품', 'Sản phẩm đông lạnh'],
     '冷凍商品 ／ 電子レンジ（ラップ不要）': ['Frozen items / Microwave (no plastic wrap needed)', '冷冻商品 ／ 微波炉（无需保鲜膜）', '냉동 상품 / 전자레인지(랩 불필요)', 'Sản phẩm đông lạnh / Lò vi sóng (không cần màng bọc)'],
-    '冷凍商品 ／ 電子レンジ': ['Frozen items / Microwave', '冷冻商品 ／ 微波炉', '냉동 상품 / 전자레인지', 'Sản phẩm đông lạnh / Lò vi sóng'],
+    '冷凍商品 ／ 電子レンジ・蒸し器': ['Frozen items / Microwave or steamer', '冷冻商品 ／ 微波炉・蒸锅', '냉동 상품 / 전자레인지·찜기', 'Sản phẩm đông lạnh / Lò vi sóng hoặc xửng hấp'],
+    '冷凍商品 ／ フライパン': ['Frozen items / Frying pan', '冷冻商品 ／ 平底锅', '냉동 상품 / 프라이팬', 'Sản phẩm đông lạnh / Chảo'],
+    '焼き小籠包の焼き方': ['How to pan-fry soup dumplings', '生煎小笼包的煎法', '구운 샤오롱바오 굽는 법', 'Cách áp chảo tiểu long bao'],
     '<strong>電子レンジの場合</strong>：500Wで<strong class="t">1分</strong>温める': [
       '<strong>Microwave</strong>: heat at 500W for <strong class="t">1 min</strong>',
       '<strong>使用微波炉时</strong>：500W加热<strong class="t">1分钟</strong>',
@@ -221,11 +226,11 @@
       '水开后，将烧卖<strong>无需解冻</strong>直接摆入',
       '물이 끓으면 샤오마이를 <strong>언 상태 그대로</strong> 올립니다',
       'Khi nước sôi, xếp xíu mại vào <strong>khi còn đông lạnh</strong>'],
-    'フタをして<strong class="t">15分</strong>蒸して出来上がり': [
-      'Cover and steam for <strong class="t">15 min</strong>, and they are ready',
-      '盖上锅盖蒸<strong class="t">15分钟</strong>即可',
-      '뚜껑을 덮고 <strong class="t">15분</strong> 찌면 완성',
-      'Đậy nắp, hấp <strong class="t">15 phút</strong> là xong'],
+    'フタをして<strong class="t">10〜15分</strong>蒸して出来上がり': [
+      'Cover and steam for <strong class="t">10–15 min</strong>, and they are ready',
+      '盖上锅盖蒸<strong class="t">10～15分钟</strong>即可',
+      '뚜껑을 덮고 <strong class="t">10~15분</strong> 찌면 완성',
+      'Đậy nắp, hấp <strong class="t">10–15 phút</strong> là xong'],
     'お皿に移し、<strong>ラップをかけずに</strong>温める': [
       'Place on a plate and heat <strong>without plastic wrap</strong>',
       '移到盘中，<strong>不盖保鲜膜</strong>加热',
@@ -246,31 +251,51 @@
       '※ 鼓得太大时，面皮可能破裂，汤汁流出。请边观察边加热',
       '※ 너무 부풀면 피가 터져 육즙이 흘러나올 수 있습니다. 상태를 보면서 데워 주세요',
       '* Nếu phồng quá mức, vỏ bánh có thể rách và nước súp chảy ra. Hãy vừa hâm vừa quan sát'],
-    '皮を軽く<strong>水で濡らす</strong>': [
-      'Lightly <strong>wet the surface with water</strong>',
-      '将面皮稍微<strong>用水沾湿</strong>',
-      '피를 살짝 <strong>물에 적십니다</strong>',
-      '<strong>Thấm nước</strong> nhẹ lên vỏ bánh'],
-    '<strong>ラップをせずに</strong>電子レンジで<strong class="t">1分</strong>温める（1個あたり）': [
-      'Heat in the microwave <strong>without plastic wrap</strong> for <strong class="t">1 min</strong> (for 1 piece)',
-      '<strong>不盖保鲜膜</strong>，用微波炉加热<strong class="t">1分钟</strong>（每1个）',
-      '<strong>랩을 씌우지 않고</strong> 전자레인지로 <strong class="t">1분</strong> 데웁니다(1개 기준)',
-      'Hâm bằng lò vi sóng trong <strong class="t">1 phút</strong>, <strong>không bọc màng bọc thực phẩm</strong> (cho 1 cái)'],
-    '※ 蒸したようにふっくらと仕上がります': [
-      '* They come out soft and fluffy, as if steamed',
-      '※ 口感松软，如同蒸出来的一样',
-      '※ 찐 것처럼 폭신하게 완성됩니다',
-      '* Bánh sẽ mềm xốp như vừa hấp'],
-    '軽く<strong>水にくぐらせて</strong>お皿に移す': [
-      '<strong>Dip briefly in water</strong> and place on a plate',
-      '稍微<strong>过一下水</strong>，移到盘中',
-      '가볍게 <strong>물에 적신 뒤</strong> 접시에 옮깁니다',
-      '<strong>Nhúng nhanh qua nước</strong> rồi cho ra đĩa'],
-    '電子レンジで<strong class="t">1分30秒</strong>温めて出来上がり（1個あたり）': [
-      'Heat in the microwave for <strong class="t">1 min 30 sec</strong>, and it is ready (for 1 piece)',
-      '用微波炉加热<strong class="t">1分30秒</strong>即可（每1个）',
-      '전자레인지로 <strong class="t">1분 30초</strong> 데우면 완성(1개 기준)',
-      'Hâm bằng lò vi sóng trong <strong class="t">1 phút 30 giây</strong> là xong (cho 1 cái)']
+    '※ 手軽に温めるなら電子レンジ、よりおいしく召し上がるならフライパンの蒸し焼き（焼き小籠包の焼き方）がおすすめです': [
+      '* For a quick option use the microwave; for the best taste we recommend steam-frying in a frying pan (see how to pan-fry soup dumplings)',
+      '※ 想方便的话用微波炉加热，想吃得更美味的话推荐用平底锅焖煎（见生煎小笼包的煎法）',
+      '※ 간편하게 데우려면 전자레인지, 더 맛있게 드시려면 프라이팬에 찌듯이 굽는 방법(구운 샤오롱바오 굽는 법)을 추천합니다',
+      '* Muốn nhanh gọn thì dùng lò vi sóng, muốn ngon hơn thì nên chiên hấp bằng chảo (xem cách áp chảo tiểu long bao)'],
+    'フライパンに油をひき、焼き小籠包を<strong>凍ったまま</strong>並べる': [
+      'Oil a frying pan and arrange the soup dumplings in it <strong>while still frozen</strong>',
+      '平底锅内抹油，将生煎小笼包<strong>无需解冻</strong>直接摆入',
+      '프라이팬에 기름을 두르고 구운 샤오롱바오를 <strong>언 상태 그대로</strong> 올립니다',
+      'Tráng dầu vào chảo, xếp tiểu long bao vào <strong>khi còn đông lạnh</strong>'],
+    '差し水を入れ、<strong>フタをして</strong><strong class="t">3〜5分</strong>蒸し焼きにする': [
+      'Add a little water, <strong>cover</strong> and steam-fry for <strong class="t">3–5 min</strong>',
+      '加入少量水，<strong>盖上锅盖</strong>焖煎<strong class="t">3～5分钟</strong>',
+      '물을 조금 붓고 <strong>뚜껑을 덮어</strong> <strong class="t">3~5분</strong> 찌듯이 굽습니다',
+      'Thêm một ít nước, <strong>đậy nắp</strong> và chiên hấp trong <strong class="t">3–5 phút</strong>'],
+    '水分が飛んだらフタを取り、底面が<strong>カリッとするまで</strong>焼き上げる': [
+      'When the water has cooked off, take off the lid and fry <strong>until the bottoms are crisp</strong>',
+      '水分收干后取下锅盖，煎至底部<strong>焦脆</strong>',
+      '물기가 날아가면 뚜껑을 열고 바닥이 <strong>바삭해질 때까지</strong> 굽습니다',
+      'Khi nước cạn, mở nắp và chiên <strong>đến khi đáy giòn</strong>'],
+    '<strong>電子レンジの場合</strong>：皮を軽く<strong>水で濡らし</strong>、<strong>ラップをせずに</strong><strong class="t">1分</strong>温める（1個あたり）': [
+      '<strong>Microwave</strong>: lightly <strong>wet the surface with water</strong> and heat <strong>without plastic wrap</strong> for <strong class="t">1 min</strong> (for 1 piece)',
+      '<strong>使用微波炉时</strong>：将面皮稍微<strong>用水沾湿</strong>，<strong>不盖保鲜膜</strong>加热<strong class="t">1分钟</strong>（每1个）',
+      '<strong>전자레인지</strong>: 피를 살짝 <strong>물에 적시고</strong> <strong>랩을 씌우지 않고</strong> <strong class="t">1분</strong> 데웁니다(1개 기준)',
+      '<strong>Lò vi sóng</strong>: <strong>thấm nước</strong> nhẹ lên vỏ bánh, hâm <strong>không bọc màng bọc thực phẩm</strong> trong <strong class="t">1 phút</strong> (cho 1 cái)'],
+    '<strong>蒸し器の場合</strong>：肉まんは約<strong class="t">10〜15分</strong>、叉焼まんは約<strong class="t">8〜10分</strong>蒸し上げる': [
+      '<strong>Steamer</strong>: steam pork buns for about <strong class="t">10–15 min</strong> and char siu buns for about <strong class="t">8–10 min</strong>',
+      '<strong>使用蒸锅时</strong>：肉包约蒸<strong class="t">10～15分钟</strong>，叉烧包约蒸<strong class="t">8～10分钟</strong>',
+      '<strong>찜기</strong>: 고기 찐빵은 약 <strong class="t">10~15분</strong>, 차슈 찐빵은 약 <strong class="t">8~10분</strong> 찝니다',
+      '<strong>Xửng hấp</strong>: hấp bánh bao nhân thịt khoảng <strong class="t">10–15 phút</strong>, bánh bao xá xíu khoảng <strong class="t">8–10 phút</strong>'],
+    '※ 電子レンジでも、蒸したようにふっくらと仕上がります': [
+      '* Even in the microwave, they come out soft and fluffy, as if steamed',
+      '※ 用微波炉加热，口感也如同蒸出来的一样松软',
+      '※ 전자레인지로도 찐 것처럼 폭신하게 완성됩니다',
+      '* Dù dùng lò vi sóng, bánh vẫn mềm xốp như vừa hấp'],
+    '<strong>電子レンジの場合</strong>：軽く<strong>水にくぐらせて</strong>お皿に移し、<strong class="t">1分30秒</strong>温める（1個あたり）': [
+      '<strong>Microwave</strong>: <strong>dip briefly in water</strong>, place on a plate and heat for <strong class="t">1 min 30 sec</strong> (for 1 piece)',
+      '<strong>使用微波炉时</strong>：稍微<strong>过一下水</strong>，移到盘中，加热<strong class="t">1分30秒</strong>（每1个）',
+      '<strong>전자레인지</strong>: 가볍게 <strong>물에 적신 뒤</strong> 접시에 옮겨 <strong class="t">1분 30초</strong> 데웁니다(1개 기준)',
+      '<strong>Lò vi sóng</strong>: <strong>nhúng nhanh qua nước</strong>, cho ra đĩa rồi hâm trong <strong class="t">1 phút 30 giây</strong> (cho 1 cái)'],
+    '<strong>蒸し器の場合</strong>：約<strong class="t">10分</strong>蒸す': [
+      '<strong>Steamer</strong>: steam for about <strong class="t">10 min</strong>',
+      '<strong>使用蒸锅时</strong>：约蒸<strong class="t">10分钟</strong>',
+      '<strong>찜기</strong>: 약 <strong class="t">10분</strong> 찝니다',
+      '<strong>Xửng hấp</strong>: hấp khoảng <strong class="t">10 phút</strong>']
   };
 
   // アレルゲンの名前（「小麦・卵・ごま」のような並びは、1つずつ引いて、その言葉の区切りでつなぐ）
