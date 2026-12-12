@@ -3,8 +3,9 @@
 見張ること:
   1. 全商品の商品ページに「保存方法」がある（冷凍品＝冷凍（−18℃以下）で保存／ザーサイ＝要冷蔵／モンゴル茶＝常温）。
      トップの各カードにも 冷凍／要冷蔵／常温 の札がある。
-  2. 製造者：自社3品＝株式会社今津屋（福津市花見が丘）・仕入れ4品＝飲茶フーズ・焼き小籠包＝王府井・ザーサイ＝マニハ食品。
-     モンゴル茶は製造者の正式名を確認中なので、仮の名前を出さない。
+  2. 製造者：自社3品＝株式会社今津屋（福津市花見が丘）・焼き小籠包＝王府井・ザーサイ＝マニハ食品・モンゴル茶＝芳子のお茶本舗。
+     仕入れ4品（ちまき・肉まん・角煮バーガー・チャーシューまん）は「販売者: 株式会社今津屋」だけ。仕入れ先の名前は
+     HPに一切載せない（社長決定 2026-12-12）＝公開物全体に仕入れ先の名前が無いことも見張る。
   3. 焼売の蒸し時間はトップも商品ページも 10〜15分。焼き小籠包は電子レンジとフライパンの両方。
      肉まん・ちまき・チャーシューまんは、トップにも商品ページにも 電子レンジと蒸し器の両方。
   4. モンゴル茶の商品ページがあり、商品一覧・リンク集にも載っている。
@@ -33,10 +34,15 @@ STORAGE = {
     'mongol-tea': '常温（直射日光・高温多湿を避けて）で保存',
 }
 IMAZUYA = '製造者: 株式会社今津屋（福岡県福津市花見が丘3-22-20）'
+HANBAI = '販売者: 株式会社今津屋'
+SHIIRE = ('chimaki', 'nikuman', 'kakuni-burger', 'charshuman')
+# 載せない仕入れ先の名前（「飲茶」だけだと料理名の「飲茶」も拾うので、会社名の形で見る）
+HIDDEN_NAMES = ('飲茶フーズ', 'ヤムチャフーズ', 'ヤムチャ')
 SUPPLIER = {
     'nikushumai': IMAZUYA, 'ebi-shumai': IMAZUYA, 'niraniku': IMAZUYA,
-    'chimaki': '製造者: 飲茶フーズ', 'nikuman': '製造者: 飲茶フーズ',
-    'kakuni-burger': '製造者: 飲茶フーズ', 'charshuman': '製造者: 飲茶フーズ',
+    'chimaki': HANBAI, 'nikuman': HANBAI,
+    'kakuni-burger': HANBAI, 'charshuman': HANBAI,
+    'mongol-tea': '製造者: 芳子のお茶本舗',
     'yakishoronpo': '製造者: 株式会社 王府井（神奈川県横浜市）',
     'zasai': '製造者: マニハ食品株式会社（群馬県）',
 }
@@ -91,11 +97,30 @@ class SupplierTest(unittest.TestCase):
             self.assertIn(f'<p class="pp-supplier-note">{line}</p>', page(slug), slug)
         self.assertIn('花見が丘', IMAZUYA)
 
-    def test_mongol_tea_has_no_made_up_supplier(self):
+    def test_shiire_shows_seller_only(self):
+        for slug in SHIIRE:
+            html = page(slug)
+            self.assertNotIn('製造者', html, slug)
+            self.assertNotIn('福津市', html.split('pp-supplier-note', 1)[1].split('</p>', 1)[0], slug)
+
+    def test_mongol_tea_maker_name_only(self):
         html = page('mongol-tea')
-        self.assertNotIn('pp-supplier-note', html)
-        self.assertNotIn('製造者', html)
+        self.assertIn('<h2>製造者</h2>', html)
+        self.assertNotIn('横浜', html)
         self.assertNotIn('確認中', html)
+        self.assertNotIn('原材料', html)
+        self.assertNotIn('アレルゲン', html)
+
+    def test_no_hidden_supplier_name_anywhere(self):
+        # 公開物全体（HTML・JS・CSS・元帳）に、載せない仕入れ先の名前が無い
+        files = [f for ext in ('*.html', '*.js', '*.css', '*.xml', '*.txt') for f in ROOT.rglob(ext)]
+        files.append(ROOT / 'scripts' / 'generate_product_lps.py')
+        for f in files:
+            if any(part in ('.git', 'node_modules', 'tests') for part in f.relative_to(ROOT).parts):
+                continue
+            text = f.read_text(encoding='utf-8', errors='ignore')
+            for name in HIDDEN_NAMES:
+                self.assertNotIn(name, text, f'{f.relative_to(ROOT)}: {name}')
 
 
 class CookingTest(unittest.TestCase):
@@ -158,7 +183,7 @@ class WordsTest(unittest.TestCase):
                 self.assertNotIn(w, body, f'{f.relative_to(ROOT)}: {w}')
 
     def test_kakuni_simmer_wording_kept(self):
-        # 飲茶フーズが煮込んでいる＝そのまま残す（2026-12-12 社長）
+        # 仕入れ先が実際に煮込んでいる＝そのまま残す（2026-12-12 社長）
         self.assertIn('じっくりコトコト', page('kakuni-burger'))
         self.assertIn('じっくりコトコト', top_card('p07'))
 
