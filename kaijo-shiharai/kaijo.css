@@ -1,0 +1,43 @@
+/* 会場でのお支払い（kaijo-shiharai/）だけで使う見た目。色は sub.css の :root をそのまま使う。
+   金（--gold）は「完了画面の金額」1か所だけ。ボタンは朱華（--red）。 */
+.kp-main{max-width:520px;margin:0 auto;padding:24px 16px 48px;width:100%}
+.kp-card{border:1px solid var(--hl);background:var(--panel);padding:28px 20px;text-align:center}
+.kp-venue{font-family:var(--mincho);font-size:16px;color:var(--mut);letter-spacing:.06em}
+.kp-title{font-family:var(--mincho);font-weight:600;font-size:22px;line-height:1.6;margin-top:6px;color:#fff}
+.kp-text,.kp-lead{margin-top:10px;line-height:1.8}
+.kp-sub{margin-top:18px;color:var(--mut);font-size:14px;line-height:1.8}
+.kp-note{margin-top:8px;color:var(--mut);font-size:15px}
+.kp-err{margin-top:10px;color:#FF9C94;font-weight:700;min-height:1.5em}
+.kp-amount-box{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:22px auto 0;padding:10px 14px;border-bottom:2px solid var(--tx);max-width:300px}
+.kp-yen{font-size:28px;font-weight:700}
+.kp-amount-box input{all:unset;width:100%;font-size:44px;font-weight:700;text-align:right;letter-spacing:.02em;color:#fff;font-variant-numeric:tabular-nums}
+.kp-amount-box input::placeholder{color:var(--edge)}
+.kp-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin-top:20px;border:0;border-radius:4px;background:var(--red);color:#fff;font-size:19px;font-weight:700;letter-spacing:.08em;font-family:var(--sans);cursor:pointer}
+.kp-btn:disabled{background:#3A3A42;color:var(--mut);cursor:default}
+.kp-btn:active:not(:disabled){background:var(--red-d)}
+.kp-link{all:unset;display:block;margin:14px auto 0;min-height:44px;line-height:44px;color:var(--tx);text-decoration:underline;cursor:pointer}
+.kp-confirm{margin-top:6px;font-size:18px}
+.kp-confirm strong{font-size:30px;color:#fff;margin-left:6px}
+.kp-pe{margin-top:18px;text-align:left}
+
+/* 完了画面：遠くのスタッフにも見える大きさ・動いている印 */
+.kp-done{position:relative;overflow:hidden;border-color:var(--gold)}
+.kp-pulse{position:absolute;inset:0;border:3px solid var(--gold);opacity:.0;animation:kpPulse 2s ease-in-out infinite;pointer-events:none}
+@keyframes kpPulse{0%,100%{opacity:0}50%{opacity:.9}}
+.kp-state{font-size:20px;font-weight:700;color:#fff}
+.kp-state.ok::before{content:"✓";display:inline-grid;place-items:center;width:34px;height:34px;margin-right:8px;border-radius:50%;background:var(--red);color:#fff;font-size:20px;vertical-align:middle}
+.kp-state.ng{color:#FF9C94}
+.kp-done-amount{margin-top:10px;font-size:52px;font-weight:800;line-height:1.2;color:var(--gold);font-variant-numeric:tabular-nums}
+.kp-facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.kp-facts div{background:var(--night);padding:10px 6px}
+.kp-facts dt{font-size:13px;color:var(--mut)}
+.kp-facts dd{margin:0;font-size:24px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.kp-clock-box{margin-top:18px;padding:12px 6px;background:var(--night)}
+.kp-clock{font-size:40px;font-weight:800;color:#fff;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.kp-elapsed{font-size:15px;color:var(--mut)}
+.kp-elapsed.old{color:#FF9C94;font-weight:700}
+.kp-show{margin-top:18px;font-size:18px;font-weight:700;color:#fff}
+.kp-done.stale{border-color:var(--edge)}
+.kp-done.stale .kp-pulse{display:none}
+.kp-done.stale .kp-done-amount{color:var(--mut)}
+.kp .hd{position:static}

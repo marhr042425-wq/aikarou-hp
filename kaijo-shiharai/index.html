@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>会場でのお支払い｜本格中華 愛華楼</title>
+<!-- 催事の会場でQRを読んだ方だけが来るページ。検索結果には出さない -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0D0D0F">
+<link rel="stylesheet" href="/sub.css?v=20261212a">
+<link rel="stylesheet" href="/kaijo-shiharai/kaijo.css?v=20261213a">
+</head>
+<body class="kp">
+<header class="hd">
+  <div class="hd-in">
+    <span class="brand">愛華楼</span>
+  </div>
+</header>
+
+<main id="main" class="kp-main">
+  <h1 class="sr">会場でのお支払い</h1>
+
+  <!-- 読み込み中 -->
+  <section class="kp-card" id="kpLoading">
+    <p class="kp-lead">読み込んでいます…</p>
+  </section>
+
+  <!-- 使えない時（QRの期間外・時間外・止めている） -->
+  <section class="kp-card" id="kpClosed" hidden>
+    <p class="kp-title">いまは、このページでお支払いできません</p>
+    <p class="kp-text" id="kpClosedMsg"></p>
+  </section>
+
+  <!-- ① 金額を入れる -->
+  <section class="kp-card" id="kpStep1" hidden>
+    <p class="kp-venue" id="kpVenue1"></p>
+    <p class="kp-title">お支払い金額を入れてください</p>
+    <p class="kp-text">スタッフがお伝えした金額（税込）を入れてください。</p>
+    <label class="kp-amount-box" for="kpAmount">
+      <span class="kp-yen">¥</span>
+      <input id="kpAmount" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" aria-label="お支払い金額（円）">
+    </label>
+    <p class="kp-note" id="kpRange"></p>
+    <p class="kp-err" id="kpErr1" role="alert"></p>
+    <button class="kp-btn" id="kpNext" type="button" disabled>カードで払う</button>
+    <p class="kp-sub">PayPayでお支払いの方は、レジ横のPayPayのQRコードをお使いください。</p>
+  </section>
+
+  <!-- ② カードの情報を入れる -->
+  <section class="kp-card" id="kpStep2" hidden>
+    <p class="kp-venue" id="kpVenue2"></p>
+    <p class="kp-confirm">お支払い金額 <strong id="kpAmount2"></strong></p>
+    <div id="payment-element" class="kp-pe"></div>
+    <p class="kp-err" id="kpErr2" role="alert"></p>
+    <button class="kp-btn" id="kpPay" type="button">支払う</button>
+    <button class="kp-link" id="kpBack" type="button">金額を直す</button>
+    <p class="kp-sub">カードの情報は、決済会社（Stripe）が直接お預かりします。愛華楼には届きません。</p>
+  </section>
+
+  <!-- ③ 完了（スタッフに見せる画面） -->
+  <section class="kp-card kp-done" id="kpStep3" hidden aria-live="polite">
+    <div class="kp-pulse" aria-hidden="true"></div>
+    <p class="kp-state" id="kpState">お支払いを確かめています…</p>
+    <p class="kp-done-amount" id="kpDoneAmount"></p>
+    <p class="kp-venue" id="kpDoneVenue"></p>
+    <dl class="kp-facts">
+      <div><dt>受付番号</dt><dd id="kpReceipt">―</dd></div>
+      <div><dt>お支払い時刻</dt><dd id="kpPaidAt">―</dd></div>
+    </dl>
+    <div class="kp-clock-box">
+      <p class="kp-clock" id="kpClock">--:--:--</p>
+      <p class="kp-elapsed" id="kpElapsed"></p>
+    </div>
+    <p class="kp-show">この画面を、スタッフにお見せください。</p>
+    <p class="kp-sub">時計が動いていることが、いまの画面である印です。</p>
+  </section>
+</main>
+
+<footer class="ft">
+  <p class="ft-links"><a href="/tokushoho.html">特定商取引法に基づく表記</a></p>
+  <p class="ft-copy">© 本格中華 愛華楼</p>
+</footer>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script src="/kaijo-shiharai/kaijo.js?v=20261213a" defer></script>
+</body>
+</html>
