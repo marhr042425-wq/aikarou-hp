@@ -142,7 +142,10 @@
         btn.disabled = false;
         $('kpErr2').textContent = res.error.type === 'validation_error'
           ? 'カードの情報を最後まで入れてください。'
-          : 'お支払いができませんでした。カードをお確かめのうえ、もう一度お試しいただくか、別のお支払い方法をお願いします。';
+          : res.error.code === 'payment_intent_unexpected_state'
+            // カードの失敗が3回続いて、この支払いを取り消した時
+            ? 'このお支払いは受け付けを終了しました。お手数ですが、スタッフにお声がけください。'
+            : 'お支払いができませんでした。カードをお確かめのうえ、もう一度お試しいただくか、別のお支払い方法をお願いします。';
         return;
       }
       goDone(current.pi);
@@ -200,10 +203,17 @@
           tick();
           return;
         }
-        if (b.status === 'failed' || b.status === 'unknown') {
+        // 取り消し・知らない支払いは、もう払われることがないので見に行くのをやめる
+        if (b.status === 'canceled' || b.status === 'unknown') {
           $('kpState').textContent = 'お支払いは完了していません';
           $('kpState').className = 'kp-state ng';
           return;
+        }
+        // 'failed'＝直前のカードが断られた。同じ支払いで別のカードで払い直して
+        // 成功することがあるので、ここでは止めずに見に行き続ける（2026-12-13 巨匠の点検で直した）
+        if (b.status === 'failed') {
+          $('kpState').textContent = 'お支払いは完了していません（確認を続けています）';
+          $('kpState').className = 'kp-state ng';
         }
         if (n < 40) setTimeout(function () { poll(pi, n + 1); }, 1500);
         else $('kpState').textContent = '確認に時間がかかっています。スタッフにお声がけください。';
