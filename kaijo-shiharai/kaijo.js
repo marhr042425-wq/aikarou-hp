@@ -75,10 +75,12 @@
     }).then(function (res) {
       if (!res.ok) throw new Error(res.b.error || 'カード払いの準備ができませんでした。');
       current = { pi: res.b.payment_intent, amount: res.b.amount, client_secret: res.b.client_secret };
-      mountCard(res.b.publishable_key);
       $('kpAmount2').textContent = yen(current.amount);
       $('kpPay').textContent = yen(current.amount) + ' を支払う';
+      // 言葉を消すのは入力欄を作る「前」。読み込めなかった時の言葉を残すため
+      // （2026-12-14 公開用の鍵の食い違いで、言葉が出た直後に消えていた）
       $('kpErr2').textContent = '';
+      mountCard(res.b.publishable_key);
       show('kpStep2');
     }).catch(function (e) {
       $('kpErr1').textContent = (e && e.message && e.message !== 'Failed to fetch')
@@ -88,31 +90,53 @@
   });
 
   // ---------- ② カード ----------
+  // 入力欄を読み込めなかった時は、言葉を残し、支払うボタンを押せなくする
+  var cardBroken = false;
+  function cardLoadFailed(why) {
+    cardBroken = true;
+    if (window.console) console.warn('kaijo card load error', why || '');
+    $('kpErr2').textContent = 'カードの入力欄を読み込めませんでした。ページを読み込み直してください。'
+      + '直らない時は、お手数ですが別のお支払い方法をお願いします。';
+    $('kpPay').disabled = true;
+  }
   function mountCard(pk) {
+    cardBroken = false;
+    $('kpPay').disabled = false;
     if (!window.Stripe || !pk) {
-      $('kpErr2').textContent = 'カードの入力欄を読み込めませんでした。ページを読み込み直してください。';
-      return;
+      cardLoadFailed(!window.Stripe ? 'no Stripe.js' : 'no publishable key');
+      return false;
     }
-    stripe = stripe || window.Stripe(pk);
-    elements = stripe.elements({
-      clientSecret: current.client_secret,
-      locale: 'ja',
-      appearance: {
-        theme: 'night',
-        variables: {
-          colorPrimary: '#FFD27A', colorBackground: '#16161C', colorText: '#EDEBE6',
-          colorDanger: '#FF9C94', fontSizeBase: '16px', borderRadius: '2px',
+    var pe;
+    try {
+      stripe = stripe || window.Stripe(pk);
+      elements = stripe.elements({
+        clientSecret: current.client_secret,
+        locale: 'ja',
+        appearance: {
+          theme: 'night',
+          variables: {
+            colorPrimary: '#FFD27A', colorBackground: '#16161C', colorText: '#EDEBE6',
+            colorDanger: '#FF9C94', fontSizeBase: '16px', borderRadius: '2px',
+          },
         },
-      },
-    });
-    var pe = elements.create('payment', {
-      layout: 'tabs',
-      // お名前・住所などは聞かない（カードの番号・期限・裏の3桁だけ）
-      fields: { billingDetails: { name: 'never', email: 'never', phone: 'never', address: 'never' } },
-      wallets: { applePay: 'auto', googlePay: 'auto', link: 'never' },
+      });
+      pe = elements.create('payment', {
+        layout: 'tabs',
+        // お名前・住所などは聞かない（カードの番号・期限・裏の3桁だけ）
+        fields: { billingDetails: { name: 'never', email: 'never', phone: 'never', address: 'never' } },
+        wallets: { applePay: 'auto', googlePay: 'auto', link: 'never' },
+      });
+    } catch (e) {
+      cardLoadFailed('elements failed ' + (e && e.message));
+      return false;
+    }
+    // 鍵の種類の食い違いなどで入力欄そのものが出ない時（Stripe の loaderror）
+    pe.on('loaderror', function (ev) {
+      cardLoadFailed('loaderror ' + ((ev && ev.error && ev.error.type) || ''));
     });
     $('payment-element').innerHTML = '';
     pe.mount('#payment-element');
+    return true;
   }
 
   $('kpBack').addEventListener('click', function () {
@@ -122,7 +146,7 @@
   });
 
   $('kpPay').addEventListener('click', function () {
-    if (!stripe || !elements || !current) return;
+    if (cardBroken || !stripe || !elements || !current) return;
     var btn = this;
     btn.disabled = true;
     $('kpErr2').textContent = '';
@@ -139,7 +163,7 @@
     }).then(function (res) {
       if (res.error) {
         if (window.console) console.warn('kaijo confirm error', res.error.type, res.error.code || '', res.error.message || '');
-        btn.disabled = false;
+        btn.disabled = cardBroken;
         $('kpErr2').textContent = res.error.type === 'validation_error'
           ? 'カードの情報を最後まで入れてください。'
           : res.error.code === 'payment_intent_unexpected_state'
@@ -151,6 +175,7 @@
       goDone(current.pi);
     }).catch(function (e) {
       if (window.console) console.warn('kaijo confirm exception', e && e.message);
+      if (cardBroken) return; // 読み込めなかった言葉を上書きしない
       btn.disabled = false;
       $('kpErr2').textContent = 'お支払いができませんでした。もう一度お試しください。';
     });
