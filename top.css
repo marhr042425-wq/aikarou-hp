@@ -729,8 +729,9 @@ a.card-no::after{content:"";position:absolute;right:0;top:0;width:12px;height:12
 .card-head{gap:8px 12px}
 /* 品 → その品の温め方（湯気のしるし＋温め方の題そのまま） */
 .heat{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:8px}
-.heat a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:16px;line-height:1.5;color:var(--tx);text-decoration:underline;text-decoration-color:var(--edge);text-decoration-thickness:1px;text-underline-offset:6px;transition:text-decoration-color .3s}
-.heat a:hover{text-decoration-color:var(--gold)}
+.heat a,.product-detail a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:16px;line-height:1.5;color:var(--tx);text-decoration:underline;text-decoration-color:var(--edge);text-decoration-thickness:1px;text-underline-offset:6px;transition:text-decoration-color .3s}
+.heat a:hover,.product-detail a:hover{text-decoration-color:var(--gold)}
+.product-detail{margin-top:8px}
 .heat svg{flex:none;width:14px;height:22px;fill:none;stroke:var(--gold);stroke-width:1.2;stroke-linecap:round}
 /* 注文の行 → その品の説明へ戻る（品の番号＋品名がリンク。番号は短冊・番号札と同じ） */
 .row-no{margin-right:.7em;font-size:16px;letter-spacing:.08em;color:var(--mut)}

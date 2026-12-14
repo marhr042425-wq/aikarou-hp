@@ -1814,7 +1814,25 @@
 
   const SHIPPING_DEFAULT_NOTE = '※ 送料 全国一律¥1,200（税込・冷凍便／常温便とも）／税込¥8,000以上で送料無料／北海道・沖縄・離島は送料を別途ご案内／ご注文は税込¥2,000から';
 
+  // 点心の温度帯は画面の翻訳や商品名に依存せず、各注文行の属性で判定する。
+  function syncDeliveryTemperature() {
+    const hasFrozen = Array.from(document.querySelectorAll('.order-product-row')).some(row =>
+      row.dataset.storage === 'frozen' && getRowQty(row) > 0);
+    const delivery = document.getElementById('orderDelivery');
+    // 配送会社はそのままに、常温便から冷凍便へ切り替える。
+    if (hasFrozen && (delivery.value === 'sagawa_ambient' || delivery.value === 'yamato_ambient')) {
+      delivery.value = delivery.value.replace('_ambient', '');
+    }
+    ['sagawaAmbientOption', 'yamatoAmbientOption'].forEach(id => {
+      const option = document.getElementById(id);
+      option.disabled = hasFrozen;
+      option.hidden = hasFrozen;
+    });
+    document.getElementById('orderDeliveryNote').hidden = !hasFrozen;
+  }
+
   function updateTotal() {
+    syncDeliveryTemperature();
     const subtotal = getOrderSubtotal();
     const ship = calcShipping(subtotal);
     const paymentEl = document.getElementById('orderPayment');
