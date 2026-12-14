@@ -431,3 +431,19 @@ test('確認画面の部品に top.css の名前が付く（合計の表・ポ�
   (function walk(n) { if (n.className) found.push(n.className); n.children.forEach(walk); })(h.node('orderReviewSummary'));
   assert.deepEqual(found, ['tot', 'rev-pt', 'rev-pt-b']);
 });
+
+const topHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+test('お薦め海老焼売は選択欄へ、各商品は対応する実在の詳細ページへ進む', () => {
+  const featured = topHtml.match(/<section class="feat"[\s\S]*?<\/section>/)[0];
+  assert.match(featured, /href="#p03" class="btn btn-red"/);
+  const slugs = ['yakishoronpo','nikushumai','ebi-shumai','niraniku','chimaki','nikuman','kakuni-burger','charshuman','zasai','mongol-tea'];
+  slugs.forEach((slug, index) => {
+    const id = 'p' + String(index + 1).padStart(2, '0');
+    const card = topHtml.match(new RegExp('<article[^>]*id="' + id + '"[\\s\\S]*?</article>'))[0];
+    assert.ok(card.includes('href="/products/' + slug + '/"'));
+    assert.match(card, /class="product-detail"><a[^>]*target="_blank"[^>]*rel="noopener"/);
+    const page = fs.readFileSync(path.join(__dirname, '..', 'products', slug, 'index.html'), 'utf8');
+    if (index < 9) { assert.match(card, /商品詳細・原材料を見る/); assert.match(page, /原材料名/); }
+    else assert.match(card, />商品詳細を見る</);
+  });
+});
