@@ -419,7 +419,7 @@ test('少しだけ違う関数は、違いが「決めた所」だけ', { skip: 
   const DIFF = {
     lookupPoints: [["fetch(" + API + "point-check", "fetch(HP_CONFIG.apiBase + '/orders/api/point-check"]],
     checkPointBalance: [["fetch(" + API + "point-check", "fetch(HP_CONFIG.apiBase + '/orders/api/point-check"]],
-    updateTotal: [["' ＋ \u{1F389} 送料無料（¥8,000以上）'", "' ＋ 送料無料（¥8,000以上）'"]],                 // 絵文字を使わない
+    updateTotal: [["function updateTotal() {", "function updateTotal() {\n    syncDeliveryTemperature();"], ["' ＋ \u{1F389} 送料無料（¥8,000以上）'", "' ＋ 送料無料（¥8,000以上）'"]],                 // 絵文字を使わない
     _copyAndOpenLine: [["'✓ コピーしました'", "'コピーしました'"]],                                        // 同上
     applyPointDiscount: [["textEl.style.color = '#aaa';", "infoEl.classList.add('low');"],                       // 色は top.css で付ける
       ["textEl.style.color = '#E84040';", "infoEl.classList.remove('low');"]],

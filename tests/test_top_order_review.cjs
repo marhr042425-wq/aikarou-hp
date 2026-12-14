@@ -17,6 +17,7 @@ function segment(start, end) {
 const code = [
   'let reviewedOrder = null, orderSubmissionInProgress = false, shippingAddressPending = false;',
   segment('  function getRowMultiplier(row)', '  // その行の「1袋あたりの個数」'),
+  segment('  function getRowQty(row)', '  function findOrderRow('),
   segment('  const FREE_SHIPPING_LINE', '  function getStripe()'),
   segment('  function getOrderTotalNum()', '  function useAllPoints()'),
   segment('  function buildOrderPayload()', '  function showOrderCompleteScreen('),
@@ -430,4 +431,63 @@ test('確認画面の部品に top.css の名前が付く（合計の表・ポ�
   const found = [];
   (function walk(n) { if (n.className) found.push(n.className); n.children.forEach(walk); })(h.node('orderReviewSummary'));
   assert.deepEqual(found, ['tot', 'rev-pt', 'rev-pt-b']);
+});
+
+// 冷凍商品は、数量変更時・確認時・確定時のどこでも常温便に戻らない。
+const topHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const orderRowTags = [...topHtml.matchAll(/<div class="order-product-row[^>]*>/g)].map(m => m[0]);
+const frozenRowTags = orderRowTags.filter(tag => /data-card="p0[1-8]"/.test(tag));
+test('全33行の冷凍点心（生・調理済み、全入数）に温度帯を指定する', () => {
+  assert.equal(frozenRowTags.length, 33);
+  for (const tag of frozenRowTags) assert.match(tag, /data-storage="frozen"/);
+  for (const tag of orderRowTags.filter(tag => /data-card="p(?:09|10)"/.test(tag))) {
+    assert.doesNotMatch(tag, /data-storage="frozen"/);
+  }
+});
+for (const carrier of ['sagawa', 'yamato']) test(`${carrier}：常温便選択後に冷凍品を追加すると配送会社を保って冷凍便になる`, () => {
+  const h = harness(); h.node('orderDelivery').value = carrier + '_ambient';
+  h.context.updateTotal();
+  assert.equal(h.node('orderDelivery').value, carrier + '_ambient');
+  h.row.dataset.storage = 'frozen'; h.context.updateTotal();
+  assert.equal(h.node('orderDelivery').value, carrier);
+  assert.equal(h.node('sagawaAmbientOption').disabled, true);
+  assert.equal(h.node('yamatoAmbientOption').disabled, true);
+  assert.equal(h.node('orderDeliveryNote').hidden, false);
+  h.open(); assert.match(h.summary(), /冷凍便/); assert.doesNotMatch(h.summary(), /常温便/);
+  h.node('orderDelivery').value = carrier + '_ambient';
+  h.confirm();
+  assert.equal(h.log.orders.length, 1);
+  assert.match(h.log.orders[0].payload.delivery, /冷凍便/);
+});
+test('最後の冷凍品を外すと常温便を再び選べる。混在中は常温便を選べない', () => {
+  const h = harness(); h.row.dataset.storage = 'frozen';
+  const tea = { dataset: {}, querySelector: () => ({ textContent: '1' }) };
+  h.context.document.querySelectorAll = () => [h.row, tea];
+  h.context.syncDeliveryTemperature();
+  assert.equal(h.node('yamatoAmbientOption').disabled, true);
+  h.node('qty').textContent = '0'; h.context.syncDeliveryTemperature();
+  assert.equal(h.node('yamatoAmbientOption').disabled, false);
+  assert.equal(h.node('sagawaAmbientOption').hidden, false);
+  assert.equal(h.node('orderDeliveryNote').hidden, true);
+});
+test('冷凍便への切替でヤマトの代引き・金額・ポイント計算を変えない', () => {
+  const h = harness({ payment: 'cod', points: 200 });
+  h.context.updateTotal(); const before = h.context.buildOrderPayload();
+  h.node('orderDelivery').value = 'yamato_ambient'; h.row.dataset.storage = 'frozen';
+  h.context.updateTotal();
+  assert.deepEqual(h.context.buildOrderPayload(), before);
+});
+test('お薦め海老焼売は選択欄へ、各商品は対応する実在の詳細ページへ進む', () => {
+  const featured = topHtml.match(/<section class="feat"[\s\S]*?<\/section>/)[0];
+  assert.match(featured, /href="#p03" class="btn btn-red"/);
+  const slugs = ['yakishoronpo','nikushumai','ebi-shumai','niraniku','chimaki','nikuman','kakuni-burger','charshuman','zasai','mongol-tea'];
+  slugs.forEach((slug, index) => {
+    const id = 'p' + String(index + 1).padStart(2, '0');
+    const card = topHtml.match(new RegExp('<article[^>]*id="' + id + '"[\\s\\S]*?</article>'))[0];
+    assert.ok(card.includes('href="/products/' + slug + '/"'));
+    assert.match(card, /class="product-detail"><a[^>]*target="_blank"[^>]*rel="noopener"/);
+    const page = fs.readFileSync(path.join(__dirname, '..', 'products', slug, 'index.html'), 'utf8');
+    if (index < 9) { assert.match(card, /商品詳細・原材料を見る/); assert.match(page, /原材料名/); }
+    else assert.match(card, />商品詳細を見る</);
+  });
 });
