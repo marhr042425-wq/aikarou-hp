@@ -14,3 +14,9 @@ test('代金引換の出し入れ：disabled の変化を見て置き場と一�
 test('出し入れの仕組みは最初の updatePaymentOptions() より前に置く', () => {
   assert.ok(js.indexOf('placeCodOption();') < js.lastIndexOf('updatePaymentOptions();'));
 });
+
+// 2026-12-15 龍星さん指摘：カード・銀行振込のまま佐川→ヤマトにすると代金引換に変わっていた。
+// 置き場にいる間に代金引換へ「選ばれた」印が付き、一覧へ戻すとそのまま選ばれる（Chrome で再現）。
+test('代金引換を一覧へ戻しても、お客様が選んだ支払い方法は変えない', () => {
+  assert.match(js, /const keepPayment = paymentSelect\.value;\n\s+paymentSelect\.appendChild\(codOption\);\n\s+if \(paymentSelect\.value !== keepPayment\) paymentSelect\.value = keepPayment;/);
+});

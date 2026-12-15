@@ -160,3 +160,9 @@ test('つなぎ方：カートが変わるたびに通る updateFloatingCart の
   assert.doesNotMatch(fn('updateTotal'), /updateDeliveryOptions/);
   assert.doesNotMatch(fn('updatePaymentOptions'), /updateDeliveryOptions/);
 });
+
+// 2026-12-15：冷凍の品を外して常温便を一覧へ戻した時も、同じ原因で配送方法が常温便へ勝手に変わっていた（Chrome で再現）。
+test('常温便を一覧へ戻しても、お客様が選んだ配送方法は変えない', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'top.js'), 'utf8');
+  assert.match(src, /const keepDelivery = select\.value;[\s\S]*?home\.appendChild\(opt\);[\s\S]*?if \(select\.value !== keepDelivery\) select\.value = keepDelivery;/);
+});

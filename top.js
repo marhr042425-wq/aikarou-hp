@@ -637,11 +637,15 @@
     if (note) note.hidden = !frozen;
     const switchTo = frozen ? AMBIENT_TO_FROZEN[select.value] : null;
     if (switchTo) select.value = switchTo;
+    // 一覧へ戻すと、置き場で「選ばれた」印が付いたまま戻り、勝手にその品が選ばれてしまう（Chrome で確認）。
+    // 戻す前の選択を控えて、戻した後に元へ戻す（2026-12-15 龍星さん指摘の代金引換と同じ原因）
+    const keepDelivery = select.value;
     ambientDeliveryOptions.forEach(opt => {
       opt.disabled = frozen;
       const home = frozen ? ambientDeliveryParking : select;
       if (opt.parentNode !== home) home.appendChild(opt);
     });
+    if (select.value !== keepDelivery) select.value = keepDelivery;
     // 配送方法が変わった＝注文の中身（カード欄の準備・合計）も作り直す。切り替えた後は常温便ではないので、ここへは戻らない
     if (switchTo) updatePaymentOptions();
   }
@@ -2721,7 +2725,12 @@
       if (codOption.disabled) {
         if (codOption.parentNode !== parking) parking.appendChild(codOption);
       } else if (codOption.parentNode !== paymentSelect) {
+        // 置き場にいる間に「選ばれた」印が付くため、そのまま戻すと代金引換が勝手に選ばれる
+        // （2026-12-15 龍星さん指摘：カード・銀行振込のまま佐川→ヤマトにすると代金引換に変わった）。
+        // 戻す前の支払い方法を控えて、戻した後に元へ戻す。
+        const keepPayment = paymentSelect.value;
         paymentSelect.appendChild(codOption);
+        if (paymentSelect.value !== keepPayment) paymentSelect.value = keepPayment;
       }
     }
     new MutationObserver(placeCodOption).observe(codOption, { attributes: true, attributeFilter: ['disabled'] });
