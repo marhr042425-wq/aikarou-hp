@@ -19,9 +19,9 @@
 .rs-link{display:block;margin:22px auto 0;min-height:48px;padding:0 12px;color:var(--gold);text-decoration:underline;font-size:15px;background:none;border:0}
 #rsDone{margin-top:8px}
 
-/* ── 画面で見るときの紙（A4・幅に合わせて縮めるのは ryoshusho.js） ── */
+/* ── 画面で見るときの紙（A4・幅に合わせて縮めるのは ryoshusho.js）。text-align は left でなく start（left だと表の見出し「品名」が紙の型の真ん中から左へずれる） ── */
 .rc-view{margin:32px auto 0;overflow:hidden}
-.rc-sheet{width:210mm;padding:14mm 15mm;background:#fff;box-shadow:0 0 0 1px #ccd3da,0 6px 24px rgba(0,0,0,.35);transform-origin:0 0;text-align:left}
+.rc-sheet{width:210mm;padding:14mm 15mm;background:#fff;box-shadow:0 0 0 1px #ccd3da,0 6px 24px rgba(0,0,0,.35);transform-origin:0 0;text-align:start}
 
 /* ── ここから紙の型と同じ ── */
 .rc-sheet,.rc-sheet *{box-sizing:border-box}
@@ -69,4 +69,12 @@
   .oc-main{max-width:none;margin:0;padding:0}
   .rc-view{margin:0;overflow:visible;height:auto !important;width:auto !important}
   .rc-sheet{width:auto;padding:0;box-shadow:none;transform:none !important}
+  /* sub.css の印刷の決まり（*{color:#000!important;background:none!important}）が紙の型の字の色・薄い地の色を
+     消してしまうので、紙の型と同じ色に戻す（足す色は無い。紙の型の <style> にある色だけ） */
+  .rc-sheet{color:#2c3542 !important}
+  .rc-sheet *{color:inherit !important}
+  .rc-sheet .amount-label,.rc-sheet .tax-note{color:#5a6675 !important}
+  .rc-sheet .amount-box{background:#f4f7fa !important}
+  .rc-sheet th{background:#eef2f6 !important}
+  .rc-sheet .sums tr:last-child td{background:#eef2f6 !important}
 }

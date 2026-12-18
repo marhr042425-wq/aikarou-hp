@@ -70,6 +70,23 @@ test('印刷は領収書だけ（入力の画面・上下の帯は出さない�
   assert.match(css, /@media print\{[\s\S]*\.hd,\.ft,\.skip,\.rs-card\{display:none !important\}/);
 });
 
+test('印刷しても紙の型の色のまま（sub.css の「印刷は黒字・地の色なし」を紙の部分だけ戻す）・表の見出しは紙と同じ真ん中', () => {
+  const flat = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
+  const print = flat.slice(flat.indexOf('@media print{'));
+  assert.match(print, /\.rc-sheet\{color:#2c3542 !important\}/);
+  assert.match(print, /\.rc-sheet \*\{color:inherit !important\}/);
+  assert.match(print, /\.rc-sheet \.amount-label,\.rc-sheet \.tax-note\{color:#5a6675 !important\}/);
+  assert.match(print, /\.rc-sheet \.amount-box\{background:#f4f7fa !important\}/);
+  assert.match(print, /\.rc-sheet th\{background:#eef2f6 !important\}/);
+  assert.match(print, /\.rc-sheet \.sums tr:last-child td\{background:#eef2f6 !important\}/);
+  // 紙の型に無い色を足していない（印刷の決まりに出てくる色は、型の <style> にある色だけ）
+  const paperColors = new Set(paperStyle.match(/#[0-9a-f]{3,6}\b/gi).map(c => c.toLowerCase()));
+  for (const c of print.match(/#[0-9a-f]{3,6}\b/gi)) assert.ok(paperColors.has(c.toLowerCase()) || c.toLowerCase() === '#fff', c);
+  // text-align:left だと th の「品名」が左に寄る（紙は真ん中）
+  assert.match(flat, /\.rc-sheet\{width:210mm;[^}]*text-align:start\}/);
+  assert.ok(!/\.rc-sheet\{[^}]*text-align:left/.test(flat));
+});
+
 // トップの完了画面の入口（top.js の該当部分だけを取り出して動かす）
 function topHarness() {
   const source = read('top.js');
