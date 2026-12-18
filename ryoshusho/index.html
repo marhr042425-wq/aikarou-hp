@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>領収書の発行｜本格中華 愛華楼</title>
+<meta name="description" content="本格中華 愛華楼 オンライン注文の領収書を発行するページです。">
+<!-- ご注文ごとの専用リンクで開くページ。検索結果には出さない。リンク（合図）をよそへ渡さない -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0D0D0F">
+<link rel="preload" href="/fonts/smb1-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/sub.css?v=20261212a">
+<link rel="stylesheet" href="/ryoshusho/ryoshusho.css?v=20261218b">
+</head>
+<body>
+<a class="skip" href="#main">本文へ</a>
+<header class="hd">
+  <div class="hd-in">
+    <a href="/" class="brand">愛華楼</a>
+  </div>
+</header>
+
+<main id="main" class="oc-main rs-main">
+  <h1 class="sr">本格中華 愛華楼 領収書の発行</h1>
+  <div class="oc-card rs-card">
+    <p class="oc-title" id="rsTitle">領収書の発行</p>
+    <p class="oc-text" id="rsMsg" role="status">確認しています。少々お待ちください。</p>
+
+    <form id="rsForm" class="rs-form" hidden novalidate>
+      <p class="rs-note" id="rsIssuedNote" hidden></p>
+      <label class="rs-label" for="rsCompany">会社名<span class="rs-opt">（必要な方のみ）</span></label>
+      <input class="rs-input" id="rsCompany" name="company" type="text" maxlength="40" autocomplete="organization">
+      <label class="rs-label" for="rsName">お名前</label>
+      <input class="rs-input" id="rsName" name="name" type="text" maxlength="30" autocomplete="name">
+      <p class="rs-help">宛名は「会社名 お名前 様」の形で入ります。</p>
+      <p class="rs-err" id="rsErr" role="alert" hidden></p>
+      <button type="submit" class="oc-btn rs-btn" id="rsSubmit">領収書を発行する</button>
+    </form>
+
+    <div id="rsDone" hidden>
+      <button type="button" class="oc-btn rs-btn" id="rsPrint">印刷する・PDFで保存する</button>
+      <p class="rs-help">印刷の画面で、プリンターの代わりに「PDFに保存」（または「ファイルに保存」）を選ぶと、PDFで保存できます。</p>
+      <button type="button" class="rs-link" id="rsAgain">宛名を直して発行し直す</button>
+    </div>
+  </div>
+
+  <!-- 領収書（紙の型 愛華楼_領収書/receipt.html と同じ中身・同じ形）。印刷はこの部分だけ -->
+  <div class="rc-view" id="rcView" hidden>
+    <div class="rc-sheet" id="rcSheet">
+<!-- ↓ 紙の型の <body> をそのまま写した（tests/fixtures/receipt_paper_body.html と同じ。足したのは「再発行」の印の空の箱 #reissue だけ） -->
+
+<div class="date">発行日：<span id="issue-date"></span><span id="reissue"></span></div>
+<h1>領収書</h1>
+<div class="rule"></div>
+
+<div class="head">
+  <div class="to"><span id="customer"></span> 様</div>
+  <div class="from">
+    <b>株式会社今津屋</b><br>
+    屋号：愛華楼<br>
+    〒811-3214 福岡県福津市花見が丘3-22-20<br>
+    TEL: 092-577-5096<br>
+    登録番号: T8290001062391
+  </div>
+</div>
+
+<div class="amount-box">
+  <div class="amount-label">領収金額</div>
+  <div class="amount">¥<span id="total"></span> -</div>
+  <div class="note">但：通信販売 商品代金として（<span id="paymethod"></span>にてお支払い済）</div>
+</div>
+
+<h2>領収内訳</h2>
+<table>
+  <thead>
+    <tr><th>品名</th><th class="num">数量</th><th class="yen">金額 (税込)</th></tr>
+  </thead>
+  <tbody id="rows"></tbody>
+</table>
+
+<div class="bottom">
+  <div class="tax-note">
+    ※は軽減税率(8%)対象商品です。<br>
+    【適格請求書(インボイス)内訳】<br>
+    ・10%対象（送料等）：¥<span id="t10"></span> (内消費税等 ¥<span id="v10"></span>)<br>
+    ・8%対象（商品代）：¥<span id="t8"></span> (内消費税等 ¥<span id="v8"></span>)
+  </div>
+  <div class="sums">
+    <table>
+      <tr><td>商品合計</td><td class="yen">¥<span id="sum-items"></span></td></tr>
+      <tr><td>送料</td><td class="yen">¥<span id="sum-ship"></span></td></tr>
+      <tr><td>合計金額</td><td class="yen">¥<span id="sum-all"></span></td></tr>
+    </table>
+  </div>
+</div>
+<!-- ↑ ここまで紙の型と同じ -->
+    </div>
+  </div>
+</main>
+
+<footer class="ft">
+  <a class="ft-brand" href="/"><span class="pre">本格中華</span><span class="name">愛華楼</span></a>
+  <p class="ft-links"><a href="/tokushoho.html">特定商取引法に基づく表記</a></p>
+  <p class="ft-copy">© 本格中華 愛華楼 ｜ <a href="/">aikaro.jp</a></p>
+</footer>
+
+<script src="/ryoshusho/ryoshusho.js?v=20261218a"></script>
+</body>
+</html>
