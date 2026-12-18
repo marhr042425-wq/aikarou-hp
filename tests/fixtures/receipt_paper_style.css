@@ -1,0 +1,37 @@
+  @page { size: A4; margin: 14mm 15mm; }
+  *{ box-sizing:border-box; }
+  body{
+    font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;
+    color:#2c3542; margin:0; font-size:3.3mm; line-height:1.7;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .date{ text-align:right; font-size:3.1mm; }
+  h1{
+    text-align:center; font-size:8mm; letter-spacing:.5em;
+    margin:.5mm 0 3mm; text-indent:.5em; font-weight:700;
+  }
+  .rule{ border-top:.6mm solid #2c3542; margin-bottom:5mm; }
+  .head{ display:flex; justify-content:space-between; align-items:flex-start; }
+  .to{ font-size:6mm; font-weight:700; padding-bottom:1.5mm;
+       border-bottom:.3mm solid #2c3542; min-width:75mm; }
+  .from{ text-align:right; font-size:3.1mm; line-height:1.75; }
+  .from b{ font-size:4.2mm; }
+  .amount-box{
+    margin:7mm 0 6mm; padding:4mm 5mm;
+    background:#f4f7fa; border-left:1.2mm solid #2c3542;
+  }
+  .amount-label{ font-size:3.1mm; color:#5a6675; }
+  .amount{ text-align:center; font-size:11mm; font-weight:700; letter-spacing:.02em; margin:1mm 0 2mm; }
+  .note{ border-top:.25mm dashed #b9c2cc; padding-top:2mm; font-size:3.2mm; }
+  h2{ font-size:3.6mm; margin:0 0 2mm; }
+  table{ width:100%; border-collapse:collapse; font-size:3.2mm; }
+  th,td{ border:.25mm solid #ccd3da; padding:2mm 3mm; }
+  th{ background:#eef2f6; font-weight:700; }
+  td.num,th.num{ text-align:center; width:18mm; }
+  td.yen,th.yen{ text-align:right; width:28mm; }
+  .bottom{ display:flex; justify-content:space-between; gap:8mm; margin-top:3mm; }
+  .tax-note{ font-size:2.9mm; color:#5a6675; line-height:1.75; }
+  .sums{ width:78mm; }
+  .sums table{ font-size:3.3mm; }
+  .sums td{ border:none; border-bottom:.25mm solid #ccd3da; padding:2mm 3mm; }
+  .sums tr:last-child td{ background:#eef2f6; font-weight:700; font-size:3.9mm; border-bottom:none; }

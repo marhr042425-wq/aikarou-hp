@@ -1,0 +1,72 @@
+/* 電子領収書のページ（2026-12-18 下書き）。
+   .rc-sheet の中は、紙の型（~/Documents/業務/チラシ・販促物/愛華楼_領収書/receipt.html）の
+   <style> をそのまま写したもの（.rc-sheet の中だけに効くように頭を付けただけ。色・大きさ・線は同じ）。
+   飾りを足さない（対外に出る書類は元本どおり）。画面で見るときの白い紙の影だけは画面用（印刷には出ない）。 */
+
+/* ── 入力の画面（サイトの見た目に合わせる） ── */
+.rs-main{text-align:left}
+.rs-card .oc-title{text-align:center}
+.rs-card .oc-text{text-align:center}
+.rs-form{margin-top:26px}
+.rs-label{display:block;margin-top:18px;font-weight:700;font-size:16px}
+.rs-opt{font-weight:400;color:var(--mut);font-size:14px;margin-left:.3em}
+.rs-input{display:block;width:100%;min-height:52px;margin-top:8px;padding:0 14px;font-size:17px;color:var(--ink,#0D0D0F);background:#fff;border:1px solid var(--hl);border-radius:2px}
+.rs-input:focus{outline:3px solid var(--gold);outline-offset:1px}
+.rs-help{margin-top:10px;color:var(--mut);font-size:14px;line-height:1.8}
+.rs-note{margin-top:4px;padding:12px 14px;border:1px solid var(--hl);line-height:1.8;font-size:15px}
+.rs-err{margin-top:14px;color:#FF9B93;font-weight:700;line-height:1.8}
+.rs-btn{display:flex;width:100%}
+.rs-link{display:block;margin:22px auto 0;min-height:48px;padding:0 12px;color:var(--gold);text-decoration:underline;font-size:15px;background:none;border:0}
+#rsDone{margin-top:8px}
+
+/* ── 画面で見るときの紙（A4・幅に合わせて縮めるのは ryoshusho.js） ── */
+.rc-view{margin:32px auto 0;overflow:hidden}
+.rc-sheet{width:210mm;padding:14mm 15mm;background:#fff;box-shadow:0 0 0 1px #ccd3da,0 6px 24px rgba(0,0,0,.35);transform-origin:0 0;text-align:left}
+
+/* ── ここから紙の型と同じ ── */
+.rc-sheet,.rc-sheet *{box-sizing:border-box}
+.rc-sheet{
+  font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;
+  color:#2c3542; margin:0; font-size:3.3mm; line-height:1.7;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+.rc-sheet .date{ text-align:right; font-size:3.1mm; }
+.rc-sheet h1{
+  text-align:center; font-size:8mm; letter-spacing:.5em;
+  margin:.5mm 0 3mm; text-indent:.5em; font-weight:700;
+}
+.rc-sheet .rule{ border-top:.6mm solid #2c3542; margin-bottom:5mm; }
+.rc-sheet .head{ display:flex; justify-content:space-between; align-items:flex-start; }
+.rc-sheet .to{ font-size:6mm; font-weight:700; padding-bottom:1.5mm;
+     border-bottom:.3mm solid #2c3542; min-width:75mm; }
+.rc-sheet .from{ text-align:right; font-size:3.1mm; line-height:1.75; }
+.rc-sheet .from b{ font-size:4.2mm; }
+.rc-sheet .amount-box{
+  margin:7mm 0 6mm; padding:4mm 5mm;
+  background:#f4f7fa; border-left:1.2mm solid #2c3542;
+}
+.rc-sheet .amount-label{ font-size:3.1mm; color:#5a6675; }
+.rc-sheet .amount{ text-align:center; font-size:11mm; font-weight:700; letter-spacing:.02em; margin:1mm 0 2mm; }
+.rc-sheet .note{ border-top:.25mm dashed #b9c2cc; padding-top:2mm; font-size:3.2mm; }
+.rc-sheet h2{ font-size:3.6mm; margin:0 0 2mm; }
+.rc-sheet table{ width:100%; border-collapse:collapse; font-size:3.2mm; }
+.rc-sheet th,.rc-sheet td{ border:.25mm solid #ccd3da; padding:2mm 3mm; }
+.rc-sheet th{ background:#eef2f6; font-weight:700; }
+.rc-sheet td.num,.rc-sheet th.num{ text-align:center; width:18mm; }
+.rc-sheet td.yen,.rc-sheet th.yen{ text-align:right; width:28mm; }
+.rc-sheet .bottom{ display:flex; justify-content:space-between; gap:8mm; margin-top:3mm; }
+.rc-sheet .tax-note{ font-size:2.9mm; color:#5a6675; line-height:1.75; }
+.rc-sheet .sums{ width:78mm; }
+.rc-sheet .sums table{ font-size:3.3mm; }
+.rc-sheet .sums td{ border:none; border-bottom:.25mm solid #ccd3da; padding:2mm 3mm; }
+.rc-sheet .sums tr:last-child td{ background:#eef2f6; font-weight:700; font-size:3.9mm; border-bottom:none; }
+
+/* ── 印刷：領収書だけを A4 に（余白は紙の型と同じ） ── */
+@page { size: A4; margin: 14mm 15mm; }
+@media print{
+  html,body{background:#fff !important;color:#2c3542 !important}
+  .hd,.ft,.skip,.rs-card{display:none !important}
+  .oc-main{max-width:none;margin:0;padding:0}
+  .rc-view{margin:0;overflow:visible;height:auto !important;width:auto !important}
+  .rc-sheet{width:auto;padding:0;box-shadow:none;transform:none !important}
+}

@@ -1,0 +1,46 @@
+
+<div class="date">発行日：<span id="issue-date"></span></div>
+<h1>領収書</h1>
+<div class="rule"></div>
+
+<div class="head">
+  <div class="to"><span id="customer"></span> 様</div>
+  <div class="from">
+    <b>株式会社今津屋</b><br>
+    屋号：愛華楼<br>
+    〒811-3214 福岡県福津市花見が丘3-22-20<br>
+    TEL: 092-577-5096<br>
+    登録番号: T8290001062391
+  </div>
+</div>
+
+<div class="amount-box">
+  <div class="amount-label">領収金額</div>
+  <div class="amount">¥<span id="total"></span> -</div>
+  <div class="note">但：通信販売 商品代金として（<span id="paymethod"></span>にてお支払い済）</div>
+</div>
+
+<h2>領収内訳</h2>
+<table>
+  <thead>
+    <tr><th>品名</th><th class="num">数量</th><th class="yen">金額 (税込)</th></tr>
+  </thead>
+  <tbody id="rows"></tbody>
+</table>
+
+<div class="bottom">
+  <div class="tax-note">
+    ※は軽減税率(8%)対象商品です。<br>
+    【適格請求書(インボイス)内訳】<br>
+    ・10%対象（送料等）：¥<span id="t10"></span> (内消費税等 ¥<span id="v10"></span>)<br>
+    ・8%対象（商品代）：¥<span id="t8"></span> (内消費税等 ¥<span id="v8"></span>)
+  </div>
+  <div class="sums">
+    <table>
+      <tr><td>商品合計</td><td class="yen">¥<span id="sum-items"></span></td></tr>
+      <tr><td>送料</td><td class="yen">¥<span id="sum-ship"></span></td></tr>
+      <tr><td>合計金額</td><td class="yen">¥<span id="sum-all"></span></td></tr>
+    </table>
+  </div>
+</div>
+

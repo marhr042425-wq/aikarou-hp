@@ -1634,8 +1634,44 @@
       orderLineBox.style.display = 'none';
     }
 
+    showReceiptEntry(respData && respData.receipt_token, orderData.payment === '銀行振込'
+      ? '宛名を入れて発行・保存できます。銀行振込のご注文は、ご入金の確認後に発行できます。'
+      : '宛名を入れて、その場で発行・保存できます。');
+
     openOrderComplete();
     resetOrderForm();
+  }
+
+  // ── 電子領収書の入口（2026-12-18 下書き）────────────────────────────
+  // サーバー（催事アプリ）が合図 receipt_token を返した時だけ、完了画面に「領収書が必要な方はこちら」を出す。
+  // 合図は URL の # の後ろに載せる（/ryoshusho/#t=…）＝この HP の置き場には送られない。
+  // カード・PayPay は決済の準備（create-intent）の時に届くので覚えておき、PayPay の画面から戻った
+  // /order-complete/ でも出せるよう、この端末のこのタブの中（sessionStorage）にも置く。
+  const RECEIPT_STORE_KEY = 'aikaroReceipt';
+  let pendingReceiptToken = '';
+  function isReceiptToken(t) {
+    return typeof t === 'string' && /^[A-Za-z0-9_-]{40,64}$/.test(t);
+  }
+  function rememberReceiptToken(t) {
+    pendingReceiptToken = isReceiptToken(t) ? t : '';
+    try {
+      if (pendingReceiptToken) {
+        sessionStorage.setItem(RECEIPT_STORE_KEY, JSON.stringify({ t: pendingReceiptToken, at: Date.now() }));
+      } else {
+        sessionStorage.removeItem(RECEIPT_STORE_KEY);
+      }
+    } catch (e) { /* 保存できない端末では完了画面の入口だけ（メールにも同じ入口が届く） */ }
+  }
+  function showReceiptEntry(token, note) {
+    const box = document.getElementById('orderCompleteReceipt');
+    if (!box) return;
+    if (!isReceiptToken(token)) {
+      box.style.display = 'none';
+      return;
+    }
+    document.getElementById('orderCompleteReceiptLink').href = '/ryoshusho/#t=' + token;
+    document.getElementById('orderCompleteReceiptNote').textContent = note;
+    box.style.display = '';
   }
 
   function showOrderCompletePending(orderData) {
@@ -1643,6 +1679,7 @@
     // 「確認中」の趣旨で表示する（実際の入金確定はサーバー側Webhookで行う）。
     hideOrderProcessingOverlay();
     renderOrderCompleteSummary(orderData, true);
+    showReceiptEntry(pendingReceiptToken, 'お支払いの確認が取れ次第、宛名を入れて発行・保存できます。');
     openOrderComplete();
     resetOrderForm();
   }
@@ -1829,6 +1866,8 @@
     // 古い入力欄が残っていたら破棄してから新しく作る（金額変更時の再マウント）
     unmountCardPaymentElement();
     currentClientSecret = data.client_secret;
+    // 電子領収書の入口の合図（スイッチが入っている時だけ届く。無ければ消す）
+    rememberReceiptToken(data.receipt_token);
 
     // locale: 'ja' … 表示を日本語に固定（ブラウザ言語まかせにしない）
     // theme: 'night' … サイトの黒背景でもラベル・入力欄が読めるダーク配色。色は top.css の金（--gold）・地（--panel）に合わせる
@@ -2326,6 +2365,8 @@
     document.getElementById('orderCompletePoint').style.display = 'none';
     const orderLineBox = document.getElementById('orderCompleteLineLink');
     if (orderLineBox) orderLineBox.style.display = 'none';
+    const receiptBox = document.getElementById('orderCompleteReceipt');
+    if (receiptBox) receiptBox.style.display = 'none';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 

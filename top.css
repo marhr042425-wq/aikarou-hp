@@ -493,6 +493,10 @@ a.ev:hover .ar{transform:translateX(6px)}
 .done-line b{display:block;font-weight:700;word-break:auto-phrase}
 .done-line button{width:100%;min-height:52px;margin-top:12px;border:1px solid var(--ink);border-radius:2px;font-weight:700;color:var(--ink);transition:background .3s,color .3s}
 .done-line button:hover{background:var(--ink);color:var(--paper)}
+/* 電子領収書の入口（2026-12-18 下書き）。LINE連携の箱と同じ形 */
+.done-rcpt span{display:block}
+.done-rcpt-a{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:12px;border:1px solid var(--ink);border-radius:2px;font-weight:700;color:var(--ink);text-decoration:none;transition:background .3s,color .3s}
+.done-rcpt-a:hover{background:var(--ink);color:var(--paper)}
 .done-close{display:block;width:100%;min-height:60px;margin-top:26px;background:var(--ink);color:var(--paper);border-radius:2px;font-family:var(--serif);font-weight:800;font-size:19px;letter-spacing:.3em;transition:background .3s}
 .done-close:hover{background:var(--red-d)}
 

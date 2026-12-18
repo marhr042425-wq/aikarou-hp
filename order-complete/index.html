@@ -54,6 +54,11 @@
       ※ この画面を閉じていただいて問題ありません。<br>
       ※ ご不明な点は、LINEまたはお電話でお気軽にお問い合わせください。
     </p>
+    <!-- 電子領収書の入口（2026-12-18 下書き）。お支払いの画面へ移る前に、この端末のこのタブに覚えた合図がある時だけ出す -->
+    <div class="oc-rcpt" id="ocReceipt" style="margin-top:28px;padding-top:6px;border-top:1px solid var(--hl)" hidden>
+      <p class="oc-text"><strong>領収書が必要な方はこちら</strong><br>お支払いの確認が取れ次第、宛名を入れて発行・保存できます。</p>
+      <a class="oc-btn" id="ocReceiptLink" href="/ryoshusho/" target="_blank" rel="noopener noreferrer">領収書を発行する</a>
+    </div>
     <a class="oc-btn" href="/">トップページへ戻る</a>
   </div>
 </main>
@@ -79,7 +84,19 @@
 
   if (status === 'succeeded' || status === 'pending' || status === 'processing') {
     // 表示はそのまま（「確認しています」）
+    showReceiptEntry();
     return;
+  }
+
+  // 電子領収書の入口（2026-12-18 下書き）。トップの注文フォーム（top.js rememberReceiptToken）が
+  // 決済の準備の時にこのタブへ覚えた合図を読む。1日より古い物・形の違う物は使わない。
+  function showReceiptEntry() {
+    var saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem('aikaroReceipt') || 'null'); } catch (e) { saved = null; }
+    if (!saved || typeof saved.t !== 'string' || !/^[A-Za-z0-9_-]{40,64}$/.test(saved.t)) return;
+    if (!(Date.now() - Number(saved.at || 0) < 24 * 60 * 60 * 1000)) return;
+    document.getElementById('ocReceiptLink').href = '/ryoshusho/#t=' + saved.t;
+    document.getElementById('ocReceipt').hidden = false;
   }
 
   if (status === 'failed' || status === 'canceled') {
