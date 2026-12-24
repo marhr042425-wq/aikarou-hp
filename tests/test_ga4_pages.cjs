@@ -9,7 +9,7 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
-const counted = ['links/index.html'];
+const counted = ['links/index.html', 'privacy.html'];
 for (const dir of ['products', 'events']) {
   counted.push(dir + '/index.html');
   for (const d of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {

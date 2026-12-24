@@ -8,14 +8,15 @@ sub.css を直したら、下の SUB_CSS_VERSION の目印を上げて、3つの
   python3 scripts/generate_product_lps.py
   python3 scripts/generate_event_lps.py
   python3 scripts/generate_links_page.py
-手で書いている 404.html・tokushoho.html・order-complete/index.html の目印も同じ値にそろえる
+手で書いている 404.html・tokushoho.html・privacy.html・order-complete/・kaijo-shiharai/・ryoshusho/ の
+目印と下の看板（特定商取引法・プライバシーポリシーへのリンク）も同じにそろえる
 （tests/test_subpages.cjs が見張っている）。
 """
 
 import re
 from pathlib import Path
 
-SUB_CSS_VERSION = "20261212a"
+SUB_CSS_VERSION = "20261224a"
 _IMAGES = Path(__file__).resolve().parent.parent / "images"
 
 
@@ -79,7 +80,7 @@ def footer_html():
     """下の看板（トップのフッターと対になる小さい版）。"""
     return """<footer class="ft">
   <a class="ft-brand" href="/"><span class="pre">本格中華</span><span class="name">愛華楼</span></a>
-  <p class="ft-links"><a href="/tokushoho.html">特定商取引法に基づく表記</a></p>
+  <p class="ft-links"><a href="/tokushoho.html">特定商取引法に基づく表記</a><a href="/privacy.html">プライバシーポリシー</a></p>
   <p class="ft-copy">© 本格中華 愛華楼 ｜ <a href="/">aikaro.jp</a></p>
 </footer>"""
 
