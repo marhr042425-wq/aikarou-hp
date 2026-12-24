@@ -187,5 +187,18 @@
   <p class="ft-links"><a href="/tokushoho.html">特定商取引法に基づく表記</a></p>
   <p class="ft-copy">© 本格中華 愛華楼 ｜ <a href="/">aikaro.jp</a></p>
 </footer>
+<!-- Google Analytics (GA4)。手元・確認用ページでは数えない。出どころは scripts/sub_parts.py の GA_TAG -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  if (['aikaro.jp', 'www.aikaro.jp'].indexOf(location.hostname) !== -1 && !document.querySelector('meta[name="aikaro-preview"]')) {
+    var gaScript = document.createElement('script');
+    gaScript.async = true;
+    gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-H5MT5P6XZH';
+    document.head.appendChild(gaScript);
+    gtag('js', new Date());
+    gtag('config', 'G-H5MT5P6XZH');
+  }
+</script>
 </body>
 </html>

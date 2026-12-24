@@ -82,3 +82,22 @@ def footer_html():
   <p class="ft-links"><a href="/tokushoho.html">特定商取引法に基づく表記</a></p>
   <p class="ft-copy">© 本格中華 愛華楼 ｜ <a href="/">aikaro.jp</a></p>
 </footer>"""
+
+
+# 訪問者の集計（Google Analytics 4）。</body> の直前に入れる。中身はトップ（index.html）の末尾と一字一句同じ。
+# 手元で開いた時（aikaro.jp 以外）と「見るだけ」の印（aikaro-preview）付きのページでは読み込まない＝数えない。
+# 【入れないページ】order-complete・kaijo-shiharai・ryoshusho は、住所（URL）に決済の番号や合言葉が付き、
+# 読み込むと Google に渡ってしまうので、絶対に入れない（tests/test_ga4_pages.cjs が見張っている）。
+GA_TAG = """<!-- Google Analytics (GA4)。手元・確認用ページでは数えない。出どころは scripts/sub_parts.py の GA_TAG -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  if (['aikaro.jp', 'www.aikaro.jp'].indexOf(location.hostname) !== -1 && !document.querySelector('meta[name="aikaro-preview"]')) {
+    var gaScript = document.createElement('script');
+    gaScript.async = true;
+    gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-H5MT5P6XZH';
+    document.head.appendChild(gaScript);
+    gtag('js', new Date());
+    gtag('config', 'G-H5MT5P6XZH');
+  }
+</script>"""
