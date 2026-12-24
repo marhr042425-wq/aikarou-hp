@@ -196,6 +196,21 @@ main{flex:1 0 auto;width:100%}
 
 .tk-hero h1{font-size:clamp(26px,4.6vw,64px);letter-spacing:.06em}
 
+/* ---------- プライバシーポリシー（特定商取引法のページと同じ形：左に金の見出し、右に本文、線で区切る） ---------- */
+.pv-title span{display:block;margin-top:12px;font-size:clamp(17px,1.5vw,21px);letter-spacing:.06em;color:var(--tx)}
+.pv-lead{margin-bottom:clamp(32px,4vw,48px);line-height:2}
+.pv-row{display:grid;grid-template-columns:13em minmax(0,1fr);column-gap:32px;padding:26px 0;border-bottom:1px solid var(--hl);line-height:1.9}
+.pv-lead + .pv-row{border-top:1px solid var(--gold)}
+.pv-row h2{font-size:17px;font-weight:400;line-height:1.8;letter-spacing:.06em;color:var(--gold)}
+.pv-row div > * + *{margin-top:16px}
+.pv-row li{position:relative;padding-left:1.2em}
+.pv-row li + li{margin-top:10px}
+.pv-row li::before{content:"・";position:absolute;left:0;color:var(--gold)}
+.pv-row strong{color:#fff}
+.pv-row a{color:var(--gold);border-bottom:1px solid var(--hl);overflow-wrap:anywhere}
+.pv-row a:hover{border-color:var(--gold)}
+.tk-note p + p{margin-top:12px}
+
 /* ---------- ページが見つからない時・お支払いの確認（まん中に1枚） ---------- */
 .nf-main,.oc-main{max-width:calc(640px + var(--m) * 2);margin:0 auto;padding:clamp(56px,8vw,112px) var(--m) clamp(72px,9vw,136px);text-align:center}
 .nf-main h1{font-size:clamp(28px,3.4vw,40px);line-height:1.6}
@@ -224,6 +239,7 @@ main{flex:1 0 auto;width:100%}
 .ft-brand .name{display:block;font-weight:800;font-size:clamp(56px,8vw,104px);letter-spacing:.1em;margin-right:-.1em;color:var(--gold);text-shadow:0 0 70px rgba(255,210,122,.22)}
 .ft-links{margin-top:30px}
 .ft-links a,.ft-copy a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);border-bottom:1px solid var(--hl);transition:border-color .3s}
+.ft-links a{margin:0 14px}
 .ft-links a:hover,.ft-copy a:hover{border-color:var(--gold)}
 .ft-copy{margin-top:10px;color:var(--mut)}
 
@@ -247,6 +263,7 @@ main{flex:1 0 auto;width:100%}
   .tk-table,.tk-table tbody,.tk-table tr,.tk-table th,.tk-table td{display:block;width:auto}
   .tk-table th{padding:18px 0 0;border-bottom:0}
   .tk-table td{padding:6px 0 18px}
+  .pv-row{grid-template-columns:minmax(0,1fr);row-gap:10px;padding:24px 0}
 }
 @media (max-width:599px){
   .pi-list{grid-template-columns:minmax(0,1fr)}

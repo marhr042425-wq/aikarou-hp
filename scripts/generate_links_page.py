@@ -21,7 +21,7 @@ LINKS_DIR.mkdir(exist_ok=True)
 sys.path.insert(0, str(ROOT / "scripts"))
 from generate_product_lps import PRODUCTS  # noqa: E402
 from generate_event_lps import clean_display_name, is_venue_decided  # noqa: E402
-from sub_parts import HEAD_LINKS, header_html, footer_html, small_image  # noqa: E402
+from sub_parts import GA_TAG, HEAD_LINKS, header_html, footer_html, small_image  # noqa: E402
 
 API_URL = "https://akira042425-1.onrender.com/events/api/public/schedule"
 
@@ -160,6 +160,7 @@ def render_page():
 </main>
 
 {footer_html()}
+{GA_TAG}
 </body>
 </html>
 """

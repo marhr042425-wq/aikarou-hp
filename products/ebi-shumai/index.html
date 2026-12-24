@@ -37,7 +37,7 @@
 </script>
 <meta name="theme-color" content="#0D0D0F">
 <link rel="preload" href="/fonts/smb1-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/sub.css?v=20261212a">
+<link rel="stylesheet" href="/sub.css?v=20261224a">
 </head>
 <body>
 <a class="skip" href="#main">本文へ</a>
@@ -159,8 +159,21 @@
 
 <footer class="ft">
   <a class="ft-brand" href="/"><span class="pre">本格中華</span><span class="name">愛華楼</span></a>
-  <p class="ft-links"><a href="/tokushoho.html">特定商取引法に基づく表記</a></p>
+  <p class="ft-links"><a href="/tokushoho.html">特定商取引法に基づく表記</a><a href="/privacy.html">プライバシーポリシー</a></p>
   <p class="ft-copy">© 本格中華 愛華楼 ｜ <a href="/">aikaro.jp</a></p>
 </footer>
+<!-- Google Analytics (GA4)。手元・確認用ページでは数えない。出どころは scripts/sub_parts.py の GA_TAG -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  if (['aikaro.jp', 'www.aikaro.jp'].indexOf(location.hostname) !== -1 && !document.querySelector('meta[name="aikaro-preview"]')) {
+    var gaScript = document.createElement('script');
+    gaScript.async = true;
+    gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-H5MT5P6XZH';
+    document.head.appendChild(gaScript);
+    gtag('js', new Date());
+    gtag('config', 'G-H5MT5P6XZH');
+  }
+</script>
 </body>
 </html>

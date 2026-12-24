@@ -26,7 +26,7 @@ EVENTS_DIR = ROOT / "events"
 
 # 上の帯・下の看板・見た目の読み込みは、下のページ共通の部品（scripts/sub_parts.py）から
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sub_parts import ARROW, HEAD_LINKS, header_html, footer_html  # noqa: E402
+from sub_parts import ARROW, GA_TAG, HEAD_LINKS, header_html, footer_html  # noqa: E402
 
 WEEKDAY_JA = ["月", "火", "水", "木", "金", "土", "日"]
 
@@ -260,6 +260,7 @@ def render_event_lp(event):
 </main>
 
 {footer_html()}
+{GA_TAG}
 </body>
 </html>
 """
@@ -315,6 +316,7 @@ def render_events_index(events):
 </main>
 
 {footer_html()}
+{GA_TAG}
 </body>
 </html>
 """

@@ -400,7 +400,7 @@ a.ev:hover .ar{transform:translateX(6px)}
 .ft-brand.unlit .name{color:transparent;text-shadow:none}
 .ft-tag{font-family:var(--serif);font-size:clamp(18px,1.6vw,22px);letter-spacing:.2em;margin-top:34px}
 .ft-links{margin-top:34px}
-.ft-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);border-bottom:1px solid var(--hl);transition:border-color .3s}
+.ft-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);border-bottom:1px solid var(--hl);transition:border-color .3s;margin:0 14px}
 .ft-links a:hover{border-color:var(--gold)}
 .ft-copy{margin-top:18px;color:var(--mut)}
 

@@ -8,14 +8,15 @@ sub.css を直したら、下の SUB_CSS_VERSION の目印を上げて、3つの
   python3 scripts/generate_product_lps.py
   python3 scripts/generate_event_lps.py
   python3 scripts/generate_links_page.py
-手で書いている 404.html・tokushoho.html・order-complete/index.html の目印も同じ値にそろえる
+手で書いている 404.html・tokushoho.html・privacy.html・order-complete/・kaijo-shiharai/・ryoshusho/ の
+目印と下の看板（特定商取引法・プライバシーポリシーへのリンク）も同じにそろえる
 （tests/test_subpages.cjs が見張っている）。
 """
 
 import re
 from pathlib import Path
 
-SUB_CSS_VERSION = "20261212a"
+SUB_CSS_VERSION = "20261224a"
 _IMAGES = Path(__file__).resolve().parent.parent / "images"
 
 
@@ -79,6 +80,25 @@ def footer_html():
     """下の看板（トップのフッターと対になる小さい版）。"""
     return """<footer class="ft">
   <a class="ft-brand" href="/"><span class="pre">本格中華</span><span class="name">愛華楼</span></a>
-  <p class="ft-links"><a href="/tokushoho.html">特定商取引法に基づく表記</a></p>
+  <p class="ft-links"><a href="/tokushoho.html">特定商取引法に基づく表記</a><a href="/privacy.html">プライバシーポリシー</a></p>
   <p class="ft-copy">© 本格中華 愛華楼 ｜ <a href="/">aikaro.jp</a></p>
 </footer>"""
+
+
+# 訪問者の集計（Google Analytics 4）。</body> の直前に入れる。中身はトップ（index.html）の末尾と一字一句同じ。
+# 手元で開いた時（aikaro.jp 以外）と「見るだけ」の印（aikaro-preview）付きのページでは読み込まない＝数えない。
+# 【入れないページ】order-complete・kaijo-shiharai・ryoshusho は、住所（URL）に決済の番号や合言葉が付き、
+# 読み込むと Google に渡ってしまうので、絶対に入れない（tests/test_ga4_pages.cjs が見張っている）。
+GA_TAG = """<!-- Google Analytics (GA4)。手元・確認用ページでは数えない。出どころは scripts/sub_parts.py の GA_TAG -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  if (['aikaro.jp', 'www.aikaro.jp'].indexOf(location.hostname) !== -1 && !document.querySelector('meta[name="aikaro-preview"]')) {
+    var gaScript = document.createElement('script');
+    gaScript.async = true;
+    gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-H5MT5P6XZH';
+    document.head.appendChild(gaScript);
+    gtag('js', new Date());
+    gtag('config', 'G-H5MT5P6XZH');
+  }
+</script>"""

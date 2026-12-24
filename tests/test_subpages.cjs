@@ -10,7 +10,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const exists = (p) => fs.existsSync(path.join(root, p));
 
 function listPages() {
-  const out = ['404.html', 'tokushoho.html', 'order-complete/index.html', 'links/index.html'];
+  const out = ['404.html', 'tokushoho.html', 'privacy.html', 'order-complete/index.html', 'links/index.html'];
   for (const dir of ['products', 'events']) {
     out.push(dir + '/index.html');
     for (const d of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {

@@ -20,7 +20,7 @@ PRODUCTS_DIR = ROOT / "products"
 
 # 上の帯・下の看板・見た目の読み込みは、下のページ共通の部品（scripts/sub_parts.py）から
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sub_parts import HEAD_LINKS, header_html, footer_html  # noqa: E402
+from sub_parts import GA_TAG, HEAD_LINKS, header_html, footer_html  # noqa: E402
 
 PRODUCTS = [
     {
@@ -628,6 +628,7 @@ def render_product_lp(p):
 </main>
 
 {footer_html()}
+{GA_TAG}
 </body>
 </html>
 """
@@ -687,6 +688,7 @@ def render_products_index():
 </main>
 
 {footer_html()}
+{GA_TAG}
 </body>
 </html>
 """
