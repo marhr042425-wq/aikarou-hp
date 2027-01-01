@@ -397,7 +397,7 @@ test('お金と送信の関数は、今の app.js と一字一句同じ', { skip
   const app = read('app.js');
   const SAME = ['getRowMultiplier', 'getRowPrice', 'getRowProductName', 'getRowPieces',
     'calcShipping', 'calcCodFee', 'getDestPrefecture', 'getOrderSubtotal', 'getOrderTotalNum', 'resolveUsablePoints', 'useAllPoints',
-    'hidePointUseBox', 'buildOrderPayload', 'getOrderReviewDetails', 'handleOrderSubmit', 'confirmReviewedOrder',
+    'hidePointUseBox', 'getOrderReviewDetails', 'handleOrderSubmit', 'confirmReviewedOrder',
     'handleCardPaymentSubmit', 'cardPrepErrorMsg', 'updateCardPaymentUI', 'scheduleCardRemount', 'unmountCardPaymentElement',
     'showCardError', 'clearCardError', 'hideCardChargeAmount', 'closeOrderReview', 'isOrderReviewOpen',
     'shouldShowReviewPointGuide', 'goToPointUseFromReview', 'getOrderProgressTarget', 'linkLineWithPhone', 'linkLineFromOrder', 'handleSubmit'];
@@ -421,13 +421,19 @@ test('少しだけ違う関数は、違いが「決めた所」だけ', { skip: 
     checkPointBalance: [["fetch(" + API + "point-check", "fetch(HP_CONFIG.apiBase + '/orders/api/point-check"]],
     updateTotal: [["' ＋ \u{1F389} 送料無料（¥8,000以上）'", "' ＋ 送料無料（¥8,000以上）'"]],                 // 絵文字を使わない
     _copyAndOpenLine: [["'✓ コピーしました'", "'コピーしました'"]],                                        // 同上
-    applyPointDiscount: [["textEl.style.color = '#aaa';", "infoEl.classList.add('low');"],                       // 色は top.css で付ける
+    // 2027-01-01 領収書の要る・要らない：備考の頭に目印を付けて運ぶ。明細・合計・line_items の組み立ては同じまま
+    buildOrderPayload: [["const note = document.getElementById('orderNote').value || 'なし';", "const note = withReceiptMark(document.getElementById('orderNote').value);"]],
+    applyPointDiscount: [["function applyPointDiscount() {\n", "function applyPointDiscount() {\n"
+      + "    // ポイント・お支払い方法・お届け先のどれが変わってもここを通る（updateTotal からも呼ばれる）\n    syncReceiptOptions();\n"],
+      ["textEl.style.color = '#aaa';", "infoEl.classList.add('low');"],                       // 色は top.css で付ける
       ["textEl.style.color = '#E84040';", "infoEl.classList.remove('low');"]],
     updatePaymentOptions: [["codOption.style.display = '';\n", "codOption.style.display = '';\n      codOption.disabled = false;\n"],   // Safari でも代金引換を選べなくする
       ["codOption.style.display = 'none';\n", "codOption.style.display = 'none';\n      codOption.disabled = true;\n"]],
     getStripe: [['window.Stripe) {', 'window.Stripe && HP_CONFIG.stripeKey) {'], ['window.Stripe(STRIPE_PUBLISHABLE_KEY)', 'window.Stripe(HP_CONFIG.stripeKey)']],
     renderOrderReview: [["const totals = add('dl', '');\n", "const totals = add('dl', '');\n    totals.className = 'tot';\n"],   // top.css の名前を付けるだけ
-      ["'order-review-point-guide'", "'rev-pt'"], ["'order-review-point-guide-btn'", "'rev-pt-b'"]],
+      ["'order-review-point-guide'", "'rev-pt'"], ["'order-review-point-guide-btn'", "'rev-pt-b'"],
+      ["    row(info, '備考', details.payload.note);\n", "    // 送る備考の頭には領収書の目印が付いているので、ここでは分けて見せる\n"
+        + "    row(info, '領収書', RECEIPT_LABELS[getReceiptChoice()]);\n    row(info, '備考', document.getElementById('orderNote').value || 'なし');\n"]],   // 2027-01-01 領収書
   };
   for (const [name, swaps] of Object.entries(DIFF)) {
     let a = fnBody(app, name);

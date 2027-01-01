@@ -208,7 +208,13 @@ function buildCase(spec) {
     for (const row of h.rows.filter(r => r.dataset.sizeIndex === '0')) h.pick(row.dataset.productName, 1);
   }
   for (const [name, qty, size] of spec.picks || []) h.pick(name, qty, size);
-  return { id: spec.id, payload: h.payload() };
+  return { id: spec.id, payload: withoutReceiptMark(h.payload()) };
+}
+// 2027-01-01：備考の頭に領収書の目印が付くようになった（何も選ばなければ「不要」）。黄金データは催事アプリ側と共用なので
+// 書き換えず、目印を確かめてから外して比べる（＝目印のほかは一字一句同じ、の証拠）。
+function withoutReceiptMark(payload) {
+  assert.equal(payload.note, '【領収書】不要');
+  return { ...payload, note: 'なし' };
 }
 
 test('注文フォームの行をページから読めている（1品×1入数の38行・最初は全部隠れている）', () => {
@@ -397,5 +403,5 @@ test('全部の行を翻訳された状態で注文しても、黄金データ�
   for (const row of h.rows.filter(r => r.dataset.sizeIndex === '0')) row.querySelector('.order-qty-num').textContent = '1';
   const golden = JSON.parse(fs.readFileSync(OLD_GOLDEN_PATH, 'utf8'));
   const expected = golden.cases.find(c => c.id === '全商品を1つずつ（サイズは初期のまま）');
-  assert.deepEqual(h.payload(), withXlbAsUnitSize(expected).payload);
+  assert.deepEqual(withoutReceiptMark(h.payload()), withXlbAsUnitSize(expected).payload);
 });
