@@ -202,6 +202,16 @@ test('名前・住所・備考の記号はHTMLとして解釈せず文字で表�
   h.node('orderNote').value = '<img src=x onerror=alert(1)>'; h.open();
   assert.match(h.summary(), /<確認 & お客様>/); assert.match(h.summary(), /<img src=x/);
 });
+test('確認画面：領収書の選択を1行で出し、備考には目印を混ぜない。送る備考には目印が付く', () => {
+  const h = harness(); h.node('orderReceiptPaper').checked = true; h.node('orderNote').value = '夕方希望'; h.open();
+  assert.match(h.summary(), /領収書\n紙で箱に入れてほしい/); assert.match(h.summary(), /備考\n夕方希望/);
+  assert.doesNotMatch(h.summary(), /【領収書】/);
+  h.confirm(); assert.equal(h.log.orders[0].payload.note, '【領収書】紙で同封を希望　／　夕方希望');
+});
+test('確認中に領収書の選択が変わったら、送らずにもう一度確認してもらう', () => {
+  const h = harness(); h.open(); h.node('orderReceiptPaper').checked = true; h.confirm();
+  assert.equal(h.log.orders.length, 0); assert.match(h.summary(), /紙で箱に入れてほしい/);
+});
 test('カードはサーバー請求額を確認画面と最終ボタンに出す', () => {
   const h = harness({ payment: 'credit', points: 200 }); h.readyCard(); h.open();
   assert.equal(h.node('orderConfirmBtn').textContent, '¥4,000を支払う');

@@ -934,6 +934,8 @@
   }
 
   function applyPointDiscount() {
+    // ポイント・お支払い方法・お届け先のどれが変わってもここを通る（updateTotal からも呼ばれる）
+    syncReceiptOptions();
     const inputEl = document.getElementById('pointUseAmount');
     const infoEl = document.getElementById('pointDiscountInfo');
     const textEl = document.getElementById('pointDiscountText');
@@ -1553,7 +1555,7 @@
     const paymentMap = { bank: '銀行振込', credit: 'クレジットカード', paypay: 'PayPay', cod: '代金引換（クロネコヤマト）' };
     const payment = paymentMap[document.getElementById('orderPayment').value];
     const date = document.getElementById('orderDate').value || '指定なし';
-    const note = document.getElementById('orderNote').value || 'なし';
+    const note = withReceiptMark(document.getElementById('orderNote').value);
     const member_id = document.getElementById('orderMemberId').value.trim();
     // 残高上限・合計金額上限・50pt下限を通した「実際に使えるポイント数」を送る。
     // サーバー側も同じルール（resolve_usable_points）で再判定するので、
@@ -1562,6 +1564,81 @@
       document.getElementById('pointUseAmount').value
     );
     return { items, total, name, phone, email, address, delivery, payment, date, note, member_id, use_points: validUsePoints, line_items: lineItems };
+  }
+
+  // ── 領収書の要る・要らない（2027-01-01 社長の発案・見本）──
+  // 電子の領収書を出せないご注文の理由（出せる時は ''）。催事アプリ側 order_mgmt/hp_receipt.py の judge と同じ決まり：
+  // 代金引換・ポイント利用・送料が別途ご案内（北海道・沖縄など）は電子では出ない。
+  function receiptDenshiNgReason() {
+    if (document.getElementById('orderPayment').value === 'cod') return '代金引換のご注文';
+    if (resolveUsablePoints(document.getElementById('pointUseAmount').value) > 0) return 'ポイントをお使いのご注文';
+    if (calcShipping(getOrderSubtotal()).separate) return '送料を別途ご案内するご注文';
+    return '';
+  }
+
+  // いま選ばれている物。電子を出せないご注文で「電子」が残っていたら、紙として扱う（欲しい方に届かないのを防ぐ）。
+  function getReceiptChoice() {
+    if (document.getElementById('orderReceiptPaper').checked) return 'paper';
+    if (document.getElementById('orderReceiptDenshi').checked) return receiptDenshiNgReason() ? 'paper' : 'denshi';
+    return 'none';
+  }
+
+  // 画面に出す言葉と、備考の頭に付ける目印（注文の記録・社内のお知らせ LINE／メールにそのまま出る）
+  const RECEIPT_LABELS = { none: '要らない', denshi: '自分で受け取る（電子）', paper: '紙で箱に入れてほしい' };
+  const RECEIPT_NOTE_MARKS = {
+    none: '【領収書】不要',
+    denshi: '【領収書】電子で受け取る（紙は入れない）',
+    paper: '【領収書】紙で同封を希望',
+  };
+
+  // 領収書の選択は備考の頭に付けて運ぶ。明細（items）に足すと、サーバーの台帳との突き合わせで合わなくなるため。
+  function withReceiptMark(customerNote) {
+    const mark = RECEIPT_NOTE_MARKS[getReceiptChoice()];
+    return customerNote.trim() ? mark + '　／　' + customerNote : mark;
+  }
+
+  let receiptAutoSwitched = false; // 「電子」をこちらで「紙」に切り替えた印（出せるようになったら戻す）
+
+  // お客様がご自分で選んだ
+  function onReceiptChosen() {
+    receiptAutoSwitched = false;
+    syncReceiptOptions();
+  }
+
+  // 「電子」を選べる・選べないと、下の一言をそろえる
+  function syncReceiptOptions() {
+    const denshi = document.getElementById('orderReceiptDenshi');
+    const paper = document.getElementById('orderReceiptPaper');
+    const note = document.getElementById('orderReceiptNote');
+    if (!denshi || !paper || !note) return;
+    const ng = receiptDenshiNgReason();
+    if (ng && denshi.checked) {
+      paper.checked = true;
+      receiptAutoSwitched = true;
+    } else if (!ng && receiptAutoSwitched) {
+      if (paper.checked) denshi.checked = true;
+      receiptAutoSwitched = false;
+    }
+    denshi.disabled = !!ng;
+    const bank = document.getElementById('orderPayment').value === 'bank';
+    let text;
+    if (ng && receiptAutoSwitched) {
+      text = '※ ' + ng + 'は電子の領収書をお出しできないため、「紙で箱に入れてほしい」に切り替えました。';
+    } else if (paper.checked) {
+      text = '※ 商品と一緒に箱にお入れします。宛名のご希望は備考にお書きください。';
+    } else if (ng) {
+      text = '※ ' + ng + 'は電子の領収書をお出しできません。必要な方は「紙で箱に入れてほしい」をお選びください。';
+    } else if (denshi.checked) {
+      text = bank
+        ? '※ ご入金の確認後に、ご注文確認のメールから、宛名を入れてご自身で発行できます。メールアドレスをご入力ください。'
+        : '※ ご注文完了の画面やご注文確認のメールから、宛名を入れてご自身で発行できます。';
+    } else {
+      text = bank
+        ? '※ あとで必要になったときも、ご入金の確認後に、ご注文確認のメールからご自身で発行できます。'
+        : '※ あとで必要になったときも、ご注文完了の画面やご注文確認のメールから、ご自身で発行できます。';
+    }
+    // 同じ文を書き直さない（読み上げが何度も鳴らないように）
+    if (note.textContent !== text) note.textContent = text;
   }
 
   // 完了画面の「注文内容」。文字はすべて文字として入れる（お名前・ご住所をHTMLとして解釈させない）。
@@ -2190,7 +2267,9 @@
     row(info, 'お支払い方法', details.online ? 'クレジットカード・PayPay' : details.payload.payment);
     row(info, '希望日（目安）', details.payload.date);
     if (details.payload.member_id) row(info, '会員番号', details.payload.member_id);
-    row(info, '備考', details.payload.note);
+    // 送る備考の頭には領収書の目印が付いているので、ここでは分けて見せる
+    row(info, '領収書', RECEIPT_LABELS[getReceiptChoice()]);
+    row(info, '備考', document.getElementById('orderNote').value || 'なし');
     const finalBtn = document.getElementById('orderConfirmBtn');
     finalBtn.textContent = details.online ? yen(details.amount) + 'を支払う'
       : details.ship.separate ? '送料別途で注文を確定する' : 'この内容で注文を確定する';
@@ -2351,6 +2430,7 @@
       });
     });
     // フォームリセット（住所も消えるので送料込みの合計・内訳表示も作り直す）
+    receiptAutoSwitched = false;
     document.getElementById('orderForm').reset();
     document.getElementById('orderSubmitBtn').textContent = '注文内容を確認する';
     // 電話番号も消えるので、前のお客様のポイントの枠・残高を残さない

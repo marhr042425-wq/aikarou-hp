@@ -1259,3 +1259,10 @@ html:not(:lang(ja)) .ck strong.t{white-space:nowrap}
 .kago-btn:disabled:active{transform:none}
 .order-product-row .sb:disabled{opacity:.4;cursor:not-allowed}
 @media print{.yasumi{background:none;border-color:#8A847A}}
+
+/* --- 領収書の要る・要らない（2027-01-01 見本）。枠・色・高さはほかの記入欄（.in）のまま、丸い印を足すだけ --- */
+.rcpt-h{font-size:16px;line-height:1.6;letter-spacing:.04em}
+.rcpt{display:flex;align-items:center;gap:12px;padding:8px 16px;cursor:pointer}
+.rcpt input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--gold)}
+.rcpt:has(input:checked){border-color:var(--gold)}
+.rcpt:has(input:disabled){color:var(--mut);opacity:.6;cursor:not-allowed}
